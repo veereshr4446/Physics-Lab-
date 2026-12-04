@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projectile Motion</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f8f4;color:#17332b}header{background:linear-gradient(150deg,#0f4c3a,#1f7a5a);color:#fff;padding:18px;border-radius:0 0 26px 26px}header a{color:#ffd9a0;text-decoration:none}h1{font-size:1.4rem;margin:10px 0 0}
+main{max-width:760px;margin:auto;padding:14px}section{background:#fff;border:1px solid #dfe8e1;border-radius:20px;padding:14px;margin-bottom:12px}label{display:block;margin:8px 0}input{width:100%;accent-color:#1f7a5a}
+button{font:inherit;font-weight:600;background:#f28c6a;border:0;border-radius:99px;padding:12px 26px;width:100%}canvas{width:100%;display:block}#out{line-height:1.8}table{width:100%;border-collapse:collapse;text-align:right;font-size:.9rem}td,th{padding:5px;border-bottom:1px solid #dfe8e1}</style></head><body>
+<header><a href="../index.html">← Back to lab</a><h1>Projectile Motion</h1></header><main><section>x = u cosθ · t<br>y = u sinθ · t − ½gt²<br><small>Air resistance is ignored.</small></section><section><label>Initial speed u (m/s) <b id="uv"></b><input type="range" id="u" min="10" max="100" step="1" value="80"></label><label>Angle θ (degrees) <b id="av"></b><input type="range" id="a" min="5" max="85" step="1" value="45"></label><label>Gravity g (m/s²) <b id="gv"></b><input type="range" id="g" min="1.6" max="20" step="0.1" value="9.8"></label><button id="go">▶ Play animation</button></section><section id="out" aria-live="polite"></section><section><canvas id="c" width="720" height="420"></canvas></section><section><table id="tb"></table></section></main><script>
+const $=i=>document.getElementById(i),c=$('c').getContext('2d'),V=i=>+$(i).value,f=n=>n.toFixed(2);let raf;
+function frame(){c.clearRect(0,0,720,420);c.strokeStyle='#9db3a8';c.lineWidth=2;c.beginPath();c.moveTo(50,20);c.lineTo(50,380);c.lineTo(700,380);c.stroke();c.fillStyle='#17332b';c.font='20px system-ui'}
+function line(p,col){c.strokeStyle=col;c.lineWidth=4;c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke()}
+function dot(x,y){c.fillStyle='#f28c6a';c.beginPath();c.arc(x,y,11,0,7);c.fill();c.fillStyle='#17332b'}
+function table(h,r){$('tb').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}
+function draw(p){const u=V('u'),r=V('a')*Math.PI/180,g=V('g'),vx=u*Math.cos(r),vy=u*Math.sin(r),T=2*vy/g,R=vx*T,H=vy*vy/(2*g),k=Math.min(630/R,340/H),X=t=>50+vx*t*k,Y=t=>380-(vy*t-g*t*t/2)*k;frame();const q=[];for(let i=0;i<=100;i++){const t=T*p*i/100;q.push([X(t),Y(t)])}line(q,'#1f7a5a');dot(...q[100]);c.fillText('height vs distance',60,30);
+$('out').innerHTML='Time of flight: <b>'+f(T)+' s</b><br>Maximum height: <b>'+f(H)+' m</b><br>Range: <b>'+f(R)+' m</b>';table(['t (s)','x (m)','y (m)','speed (m/s)'],[...Array(11)].map((_,i)=>{const t=T*i/10;return[f(t),f(vx*t),f(Math.abs(vy*t-g*t*t/2)),f(Math.hypot(vx,vy-g*t))]}))}
+function show(p){for(const e of document.querySelectorAll('input'))$(e.id+'v').textContent=e.value;draw(p)}
+function stop(){cancelAnimationFrame(raf)}
+for(const e of document.querySelectorAll('input'))e.oninput=()=>{stop();show(1)};
+$('go').onclick=()=>{stop();let s;const step=t=>{s??=t;const p=Math.min((t-s)/4000,1);show(p);if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};show(1)
+</script></body></html>

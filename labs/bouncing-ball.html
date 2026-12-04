@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bouncing Ball</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f8f4;color:#17332b}header{background:linear-gradient(150deg,#0f4c3a,#1f7a5a);color:#fff;padding:18px;border-radius:0 0 26px 26px}header a{color:#ffd9a0;text-decoration:none}h1{font-size:1.4rem;margin:10px 0 0}
+main{max-width:760px;margin:auto;padding:14px}section{background:#fff;border:1px solid #dfe8e1;border-radius:20px;padding:14px;margin-bottom:12px}label{display:block;margin:8px 0}input{width:100%;accent-color:#1f7a5a}
+button{font:inherit;font-weight:600;background:#f28c6a;border:0;border-radius:99px;padding:12px 26px;width:100%}canvas{width:100%;display:block}#out{line-height:1.8}table{width:100%;border-collapse:collapse;text-align:right;font-size:.9rem}td,th{padding:5px;border-bottom:1px solid #dfe8e1}</style></head><body>
+<header><a href="../index.html">← Back to lab</a><h1>Bouncing Ball</h1></header><main><section>H₂ = k × H₁<br><small>Each bounce reaches k times the previous height. Row 1 is the starting height.</small></section><section><label>Starting height (m) <b id="hv"></b><input type="range" id="h" min="1" max="50" step="1" value="20"></label><label>Bounce factor k <b id="kv"></b><input type="range" id="k" min="0.1" max="0.95" step="0.05" value="0.8"></label><label>Number of rows <b id="nv"></b><input type="range" id="n" min="3" max="15" step="1" value="10"></label><button id="go">▶ Play animation</button></section><section id="out" aria-live="polite"></section><section><canvas id="c" width="720" height="420"></canvas></section><section><table id="tb"></table></section></main><script>
+const $=i=>document.getElementById(i),c=$('c').getContext('2d'),V=i=>+$(i).value,f=n=>n.toFixed(2);let raf;
+function frame(){c.clearRect(0,0,720,420);c.strokeStyle='#9db3a8';c.lineWidth=2;c.beginPath();c.moveTo(50,20);c.lineTo(50,380);c.lineTo(700,380);c.stroke();c.fillStyle='#17332b';c.font='20px system-ui'}
+function line(p,col){c.strokeStyle=col;c.lineWidth=4;c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke()}
+function dot(x,y){c.fillStyle='#f28c6a';c.beginPath();c.arc(x,y,11,0,7);c.fill();c.fillStyle='#17332b'}
+function table(h,r){$('tb').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}
+function draw(p){const h=V('h'),k=V('k'),n=V('n'),H=[...Array(n)].map((_,i)=>h*k**i),w=630/n;frame();const q=[],m=Math.max(1,Math.round(p*n*30));for(let j=0;j<=m;j++){const z=Math.min(j/30,n-1e-6),i=Math.floor(z),s=z-i;const y=i==0?H[0]*(1-s*s):H[i]*4*s*(1-s);q.push([50+z*w,380-340*y/h])}line(q,'#1f7a5a');dot(...q[q.length-1]);c.fillText('height vs bounce (not to time scale)',250,30);
+$('out').innerHTML='Height in row '+n+': <b>'+H[n-1].toFixed(3)+' m</b>';table(['Row','Height (m)'],H.map((x,i)=>[i+1,x.toFixed(3)]))}
+function show(p){for(const e of document.querySelectorAll('input'))$(e.id+'v').textContent=e.value;draw(p)}
+function stop(){cancelAnimationFrame(raf)}
+for(const e of document.querySelectorAll('input'))e.oninput=()=>{stop();show(1)};
+$('go').onclick=()=>{stop();let s;const step=t=>{s??=t;const p=Math.min((t-s)/4000,1);show(p);if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};show(1)
+</script></body></html>
