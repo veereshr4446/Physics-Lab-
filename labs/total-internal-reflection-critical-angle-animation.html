@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Total Internal Reflection & Critical Angle Animation — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp VTU Physics formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range].amber-slider::-webkit-slider-thumb {
+            background: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+        }
+        input[type=range].emerald-slider::-webkit-slider-thumb {
+            background: #34d399;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Header with Creator Attribution -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-emerald-400 to-amber-400 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+                    <span class="font-mono font-bold text-slate-950 text-sm">TIR</span>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Total Internal Reflection & Critical Angle Lab</h1>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+                            DSCE Photonics
+                        </span>
+                    </div>
+                    <p class="text-xs text-amber-300 font-medium mt-0.5">
+                        Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4-Scene Guided Animation Switcher -->
+            <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                <button onclick="setTirScene(0)" id="tir-tab-0" class="tir-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap transition">
+                    1. θᵢ &lt; θc (Refraction)
+                </button>
+                <button onclick="setTirScene(1)" id="tir-tab-1" class="tir-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    2. θᵢ = θc (Critical Angle)
+                </button>
+                <button onclick="setTirScene(2)" id="tir-tab-2" class="tir-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    3. θᵢ &gt; θc (TIR)
+                </button>
+                <button onclick="setTirScene(3)" id="tir-tab-3" class="tir-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    4. Interactive Sweep
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Animated Lesson Storyboard & Video Recorder Bar -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 mb-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <button id="tirPlayBtn" onclick="toggleTirPlay()" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-sky-500/25">
+                        ❚❚ Pause Animation
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="tirSceneBadge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                Case 1 • θᵢ &lt; θc (Partial Reflection + Refraction)
+                            </span>
+                            <h2 id="tirSceneTitle" class="text-sm sm:text-base font-bold text-white">
+                                Light Travelling from Denser Medium (n₁) to Rarer Medium (n₂) Bends Away from Normal
+                            </h2>
+                        </div>
+                        <p id="tirSceneCaption" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                            According to Snell's Law ($n_1 \sin\theta_i = n_2 \sin\theta_r$), when $n_1 > n_2$ and $\theta_i < \theta_c$, the refracted ray bends away from the normal ($\theta_r > \theta_i$) into the rarer medium.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Auto-Story, Recording & Instant Angle Snap Buttons -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="tirAutoBtn" onclick="toggleTirAuto()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition">
+                        ▶ Auto-Lesson: ON
+                    </button>
+                    <button id="tirRecordBtn" onclick="toggleTirRecording()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition">
+                        ⏺ Record Video
+                    </button>
+                    <a id="tirDownloadLink" class="hidden px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-mono transition">
+                        ⬇ Save .webm
+                    </a>
+                    <button onclick="snapToCritical()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-mono font-semibold transition">
+                        🎯 Set θᵢ = θc
+                    </button>
+                </div>
+            </div>
+            <div id="tirVideoStatus" class="hidden mt-2 text-xs font-mono text-rose-300"></div>
+
+            <!-- Lesson Progress Bar -->
+            <div class="mt-3.5 w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                <div id="tirProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Live Calculated Physics Telemetry Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400 mb-1">Angle of Incidence ($\theta_i$)</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="readoutThetaI" class="text-xl sm:text-2xl font-bold font-mono text-white">30.0°</span>
+                    <span class="text-xs font-mono text-slate-400">in Denser ($n_1$)</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Measured from surface normal</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1">Critical Angle ($\theta_c$)</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="readoutThetaC" class="text-xl sm:text-2xl font-bold font-mono text-amber-300">41.81°</span>
+                    <span class="text-xs font-mono text-slate-400">$\arcsin(n_2/n_1)$</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Threshold where $\theta_r = 90^\circ$</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-purple-400 mb-1">Angle of Refraction ($\theta_r$)</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="readoutThetaR" class="text-xl sm:text-2xl font-bold font-mono text-purple-300">48.59°</span>
+                    <span class="text-xs font-mono text-slate-400">in Rarer ($n_2$)</span>
+                </div>
+                <p id="readoutRefractionNote" class="text-[11px] text-slate-400 mt-1">Refracts into rarer medium</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-1">Optical Regime</div>
+                <div id="readoutRegime" class="text-base sm:text-lg font-bold font-mono text-sky-300 mt-0.5">
+                    REFRACTION ($\theta_i < \theta_c$)
+                </div>
+                <p id="readoutPowerSplit" class="text-[11px] text-slate-400 font-mono mt-1">Refracted: 95% | Reflected: 5%</p>
+            </div>
+        </div>
+
+        <!-- Main Workspace: 12-Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 8 Cols: Denser-to-Rarer Interface Ray & Wavefront Canvas -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Denser Medium ($n_1$) $\rightarrow$ Rarer Medium ($n_2$) Interface</h3>
+                            <p class="text-xs text-slate-400">Drag the Incident Angle slider or click directly on the lower denser medium to aim the laser ray</p>
+                        </div>
+                        <div class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-300">
+                            Dr. Keshavamurthy K, DSCE
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-96 sm:h-[430px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden cursor-crosshair">
+                        <canvas id="tirCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Incident Ray ($\theta_i$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-purple-400 inline-block"></span> Refracted Ray ($\theta_r$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Reflected / TIR Ray</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t border-dashed border-amber-400 inline-block"></span> Critical Cone ($\pm\theta_c$)</span>
+                        </div>
+                        <span class="font-mono text-slate-300">$n_1 \sin\theta_i = n_2 \sin\theta_r$</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 4 Cols: Variable Incident Angle, Medium Presets & VTU Notes -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+
+                <!-- Interactive Sliders -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm sm:text-base font-bold text-white">Interactive Parameters</h3>
+                        <button onclick="resetTirDefaults()" class="text-xs font-mono text-sky-400 hover:text-sky-300 underline">Reset</button>
+                    </div>
+
+                    <!-- Variable Incident Angle θi -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Incident Angle ($\theta_i$)</span>
+                            <span id="labelThetaI" class="font-mono text-sky-400 font-bold">30.0°</span>
+                        </div>
+                        <input type="range" id="sliderThetaI" min="0" max="85" step="0.5" value="30" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>0° (Normal)</span>
+                            <span id="sliderCriticalMarker" class="text-amber-400">θc = 41.8°</span>
+                            <span>85°</span>
+                        </div>
+                    </div>
+
+                    <!-- Denser Medium Refractive Index n1 -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Denser Medium ($n_1$)</span>
+                            <span id="labelN1" class="font-mono text-amber-300 font-bold">1.50 (Glass)</span>
+                        </div>
+                        <input type="range" id="sliderN1" min="1.20" max="2.42" step="0.01" value="1.50" class="w-full amber-slider">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>1.33 (Water)</span>
+                            <span>1.50 (Glass)</span>
+                            <span>2.42 (Diamond)</span>
+                        </div>
+                    </div>
+
+                    <!-- Rarer Medium Refractive Index n2 -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Rarer Medium ($n_2$)</span>
+                            <span id="labelN2" class="font-mono text-emerald-300 font-bold">1.00 (Air)</span>
+                        </div>
+                        <input type="range" id="sliderN2" min="1.00" max="1.60" step="0.01" value="1.00" class="w-full emerald-slider">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>1.00 (Air)</span>
+                            <span>1.33 (Water)</span>
+                            <span>Must keep n₂ &lt; n₁</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick DSCE Photonics Lab Material Pairs -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-medium text-slate-300">Standard DSCE Photonics Lab Media Pairs</div>
+                        <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+                            <button onclick="setMediaPair(1.50, 1.00)" class="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-sky-300 border border-slate-800 transition">
+                                Glass→Air<br><span class="text-[10px] text-slate-400">θc=41.8°</span>
+                            </button>
+                            <button onclick="setMediaPair(1.33, 1.00)" class="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-emerald-300 border border-slate-800 transition">
+                                Water→Air<br><span class="text-[10px] text-slate-400">θc=48.8°</span>
+                            </button>
+                            <button onclick="setMediaPair(1.48, 1.44)" class="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-300 border border-slate-800 transition">
+                                Fibre Core<br><span class="text-[10px] text-slate-400">θc=76.7°</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DSCE Photonics Derivation & Conditions Summary -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm sm:text-base font-bold text-white">DSCE Photonics Notes</h3>
+                        <span class="text-[11px] font-mono text-indigo-300">Module: Optical Fibres</span>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-center space-y-1.5">
+                        <div>$$n_1 \sin\theta_i = n_2 \sin\theta_r \quad (n_1 > n_2)$$</div>
+                        <div>$$\text{At } \theta_i = \theta_c, \; \theta_r = 90^\circ \implies \theta_c = \sin^{-1}\!\left(\frac{n_2}{n_1}\right)$$</div>
+                    </div>
+
+                    <ul class="text-xs text-slate-400 space-y-1.5 list-disc pl-4 leading-relaxed">
+                        <li><strong class="text-sky-300">Condition 1:</strong> Light must travel from an optically <strong class="text-slate-200">denser medium ($n_1$)</strong> to an optically <strong class="text-slate-200">rarer medium ($n_2$)</strong>.</li>
+                        <li><strong class="text-amber-300">Condition 2:</strong> The angle of incidence in the denser medium must exceed the critical angle (<strong class="text-slate-200">$\theta_i > \theta_c$</strong>).</li>
+                        <li><strong class="text-emerald-300">Application:</strong> Forms the fundamental guiding mechanism of step-index and graded-index <strong class="text-slate-200">optical fibres</strong>.</li>
+                    </ul>
+
+                    <div class="pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400 flex items-center justify-between">
+                        <span>Creator: <strong class="text-amber-300">Dr. Keshavamurthy K</strong></span>
+                        <span>DSCE, Bengaluru</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * TOTAL INTERNAL REFLECTION & CRITICAL ANGLE ANIMATION LAB
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+         * Tailored for DSCE Photonics Students
+         */
+
+        const tirState = {
+            scene: 0,           // 0: Refraction (θi < θc), 1: Critical (θi = θc), 2: TIR (θi > θc), 3: Interactive Sweep
+            thetaIDeg: 30.0,    // Angle of incidence in denser medium (0..85 deg)
+            n1: 1.50,           // Denser medium refractive index
+            n2: 1.00,           // Rarer medium refractive index
+            isPlaying: true,
+            autoLesson: true,
+            sceneTimer: 0,
+            sceneDuration: 8.5,
+            pulsePhase: 0,
+            sweepDir: 1,
+            lastTimestamp: null,
+            mediaRecorder: null,
+            recordedChunks: [],
+            isRecording: false
+        };
+
+        const degToRad = (d) => (d * Math.PI) / 180;
+        const radToDeg = (r) => (r * 180) / Math.PI;
+
+        const TIR_SCENES = [
+            {
+                badge: 'Case 1 • θᵢ < θc (Refraction)',
+                title: 'Light Travelling from Denser (n₁) to Rarer Medium (n₂) Bends Away from Normal',
+                caption: 'For θᵢ < θc, most optical energy refracts into the rarer medium at angle θᵣ > θᵢ (Snell’s Law: n₁ sin θᵢ = n₂ sin θᵣ), accompanied by weak partial internal reflection.'
+            },
+            {
+                badge: 'Case 2 • θᵢ = θc (Critical Angle)',
+                title: 'At the Critical Angle (θᵢ = θc), the Refracted Ray Grazes the Interface (θᵣ = 90°)',
+                caption: 'Increasing θᵢ increases θᵣ until θᵣ reaches 90°. This specific incident angle is the Critical Angle θc = sin⁻¹(n₂/n₁), where the refracted ray travels along the boundary.'
+            },
+            {
+                badge: 'Case 3 • θᵢ > θc (Total Internal Reflection)',
+                title: 'Beyond Critical Angle (θᵢ > θc), 100% of Light Reflects Back into Denser Medium',
+                caption: 'When θᵢ > θc, sin θᵣ = (n₁/n₂) sin θᵢ > 1 has no real solution—no light enters the rarer medium and the entire beam undergoes Total Internal Reflection (θ_refl = θᵢ).'
+            },
+            {
+                badge: 'Case 4 • Continuous Angle Sweep',
+                title: 'Continuous Sweep Across Refraction, Critical Grazing & Total Internal Reflection',
+                caption: 'Watch how sweeping θᵢ continuously transitions the beam from refraction into critical boundary grazing at θc and complete reflection inside the denser medium.'
+            }
+        ];
+
+        function getMaterialName(n, isDenser) {
+            if (Math.abs(n - 1.00) < 0.01) return 'Air';
+            if (Math.abs(n - 1.33) < 0.015) return 'Water';
+            if (Math.abs(n - 1.44) < 0.015) return 'Cladding';
+            if (Math.abs(n - 1.48) < 0.015) return 'Fibre Core';
+            if (Math.abs(n - 1.50) < 0.015) return 'Crown Glass';
+            if (Math.abs(n - 2.42) < 0.02) return 'Diamond';
+            return isDenser ? 'Denser' : 'Rarer';
+        }
+
+        function computeTirPhysics() {
+            // Ensure n1 > n2 always so denser -> rarer condition holds
+            if (tirState.n2 >= tirState.n1) {
+                tirState.n2 = Math.max(1.00, +(tirState.n1 - 0.05).toFixed(2));
+                document.getElementById('sliderN2').value = tirState.n2;
+            }
+
+            const { thetaIDeg, n1, n2 } = tirState;
+            const thetaIRad = degToRad(thetaIDeg);
+
+            // Critical angle θc = arcsin(n2 / n1)
+            const sinThetaC = Math.min(1, Math.max(0, n2 / n1));
+            const thetaCRad = Math.asin(sinThetaC);
+            const thetaCDeg = radToDeg(thetaCRad);
+
+            // Snell's Law: n1 * sin(θi) = n2 * sin(θr)
+            const sinThetaR = (n1 / n2) * Math.sin(thetaIRad);
+            const diffFromCrit = thetaIDeg - thetaCDeg;
+
+            let regime = 'REFRACTION'; // 'REFRACTION' | 'CRITICAL' | 'TIR'
+            let thetaRRAD = Math.PI / 2;
+            let thetaRDeg = 90.0;
+            let reflectedPowerPct = 100;
+
+            if (Math.abs(diffFromCrit) <= 0.45) {
+                regime = 'CRITICAL';
+                thetaRRAD = Math.PI / 2;
+                thetaRDeg = 90.0;
+                reflectedPowerPct = 50;
+            } else if (sinThetaR < 1.0) {
+                regime = 'REFRACTION';
+                thetaRRAD = Math.asin(sinThetaR);
+                thetaRDeg = radToDeg(thetaRRAD);
+                // Fresnel unpolarized reflectance approximation for realistic visual brightness
+                const cosI = Math.cos(thetaIRad);
+                const cosR = Math.cos(thetaRRAD);
+                const rs = Math.pow((n1 * cosI - n2 * cosR) / (n1 * cosI + n2 * cosR), 2);
+                const rp = Math.pow((n1 * cosR - n2 * cosI) / (n1 * cosR + n2 * cosI), 2);
+                reflectedPowerPct = Math.min(95, Math.max(4, Math.round(((rs + rp) / 2) * 100)));
+            } else {
+                regime = 'TIR';
+                thetaRRAD = null;
+                thetaRDeg = null;
+                reflectedPowerPct = 100;
+            }
+
+            // Update UI Readouts
+            document.getElementById('readoutThetaI').textContent = `${thetaIDeg.toFixed(1)}°`;
+            document.getElementById('readoutThetaC').textContent = `${thetaCDeg.toFixed(2)}°`;
+            document.getElementById('sliderCriticalMarker').textContent = `θc = ${thetaCDeg.toFixed(1)}°`;
+
+            const rEl = document.getElementById('readoutThetaR');
+            const rNote = document.getElementById('readoutRefractionNote');
+            const regEl = document.getElementById('readoutRegime');
+            const splitEl = document.getElementById('readoutPowerSplit');
+
+            if (regime === 'REFRACTION') {
+                rEl.textContent = `${thetaRDeg.toFixed(2)}°`;
+                rEl.className = 'text-xl sm:text-2xl font-bold font-mono text-purple-300';
+                rNote.textContent = 'Bends away from normal (θᵣ > θᵢ)';
+                regEl.textContent = 'REFRACTION (θᵢ < θc)';
+                regEl.className = 'text-base sm:text-lg font-bold font-mono text-sky-300 mt-0.5';
+                splitEl.textContent = `Refracted: ${100 - reflectedPowerPct}% | Partial Refl: ${reflectedPowerPct}%`;
+            } else if (regime === 'CRITICAL') {
+                rEl.textContent = '90.00°';
+                rEl.className = 'text-xl sm:text-2xl font-bold font-mono text-amber-300';
+                rNote.textContent = 'Grazes boundary interface!';
+                regEl.textContent = 'CRITICAL ANGLE (θᵢ = θc)';
+                regEl.className = 'text-base sm:text-lg font-bold font-mono text-amber-300 mt-0.5';
+                splitEl.textContent = 'Grazing emergence along boundary';
+            } else {
+                rEl.textContent = 'None (TIR)';
+                rEl.className = 'text-xl sm:text-2xl font-bold font-mono text-emerald-300';
+                rNote.textContent = 'No ray enters rarer medium';
+                regEl.textContent = 'TOTAL INTERNAL REFLECTION';
+                regEl.className = 'text-base sm:text-lg font-bold font-mono text-emerald-300 mt-0.5';
+                splitEl.textContent = 'Refracted: 0% | Reflected: 100%';
+            }
+
+            document.getElementById('labelThetaI').textContent = `${thetaIDeg.toFixed(1)}°`;
+            document.getElementById('labelN1').textContent = `${n1.toFixed(2)} (${getMaterialName(n1, true)})`;
+            document.getElementById('labelN2').textContent = `${n2.toFixed(2)} (${getMaterialName(n2, false)})`;
+
+            return {
+                thetaIDeg, thetaIRad,
+                thetaCDeg, thetaCRad,
+                thetaRDeg, thetaRRAD,
+                regime, reflectedPowerPct
+            };
+        }
+
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function drawAngleArc(ctx, cx, cy, radius, startAng, endAng, color, label, labelRadiusOffset = 18) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, startAng, endAng, startAng > endAng);
+            ctx.stroke();
+
+            const midAng = (startAng + endAng) * 0.5;
+            const lx = cx + (radius + labelRadiusOffset) * Math.cos(midAng);
+            const ly = cy + (radius + labelRadiusOffset) * Math.sin(midAng);
+            ctx.fillStyle = color;
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, lx, ly);
+            ctx.restore();
+        }
+
+        function drawRayWithPulses(ctx, x1, y1, x2, y2, color, alpha, widthPx, pulseOffset) {
+            if (alpha <= 0.02) return;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = widthPx;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Direction arrowhead at midpoint
+            const mx = (x1 + x2) * 0.5;
+            const my = (y1 + y2) * 0.5;
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.translate(mx, my);
+            ctx.rotate(ang);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(7, 0);
+            ctx.lineTo(-5, -4.5);
+            ctx.lineTo(-5, 4.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Moving wavefront photon pulses along ray
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#ffffff';
+            const numPulses = 3;
+            for (let i = 0; i < numPulses; i++) {
+                const f = (pulseOffset + i / numPulses) % 1;
+                const px = x1 + f * (x2 - x1);
+                const py = y1 + f * (y2 - y1);
+                ctx.beginPath();
+                ctx.arc(px, py, 3.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function renderTirCanvas(phys) {
+            const canvas = document.getElementById('tirCanvas');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const cx = width * 0.5;
+            const cy = height * 0.48; // Horizontal interface line between Rarer (top) and Denser (bottom)
+            const rayLen = Math.min(width * 0.44, height * 0.44);
+
+            // 1. Top Half: RARER MEDIUM (n2)
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+            ctx.fillRect(0, 0, width, cy);
+
+            // 2. Bottom Half: DENSER MEDIUM (n1) — shaded deeper cyan/blue
+            const denserGrad = ctx.createLinearGradient(0, cy, 0, height);
+            denserGrad.addColorStop(0, 'rgba(14, 165, 233, 0.20)');
+            denserGrad.addColorStop(1, 'rgba(3, 105, 161, 0.34)');
+            ctx.fillStyle = denserGrad;
+            ctx.fillRect(0, cy, width, height - cy);
+
+            // Interface Boundary Line
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(16, cy);
+            ctx.lineTo(width - 16, cy);
+            ctx.stroke();
+
+            // Normal Line (Vertical dashed line through point of incidence O)
+            ctx.save();
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, 22);
+            ctx.lineTo(cx, height - 24);
+            ctx.stroke();
+            ctx.restore();
+
+            // Labels for Normal & Media
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('NORMAL (N)', cx, 16);
+            ctx.fillText("N'", cx, height - 10);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#34d399';
+            ctx.fillText(`RARER MEDIUM: n₂ = ${tirState.n2.toFixed(2)} (${getMaterialName(tirState.n2, false)})`, 18, 24);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(`DENSER MEDIUM: n₁ = ${tirState.n1.toFixed(2)} (${getMaterialName(tirState.n1, true)})`, 18, cy + 22);
+
+            // Watermark attribution on canvas for video recording export
+            ctx.textAlign = 'right';
+            ctx.fillStyle = 'rgba(253, 230, 138, 0.75)';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.fillText('Dr. Keshavamurthy K, DSCE Photonics, Bengaluru', width - 16, height - 10);
+
+            // 3. Critical Angle Reference Dashed Guide Lines in Denser Medium (±θc from downward normal)
+            const critLeftX = cx - rayLen * 0.92 * Math.sin(phys.thetaCRad);
+            const critLeftY = cy + rayLen * 0.92 * Math.cos(phys.thetaCRad);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(critLeftX, critLeftY);
+            ctx.stroke();
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`θc = ${phys.thetaCDeg.toFixed(1)}°`, critLeftX - 6, critLeftY + 4);
+            ctx.restore();
+
+            // 4. Incident Ray in Denser Medium (bottom-left -> interface center O)
+            const incStartX = cx - rayLen * Math.sin(phys.thetaIRad);
+            const incStartY = cy + rayLen * Math.cos(phys.thetaIRad);
+            drawRayWithPulses(ctx, incStartX, incStartY, cx, cy, '#38bdf8', 1.0, 3.0, tirState.pulsePhase);
+
+            // Angle arc for θi (between downward normal PI/2 and incident ray PI/2 + thetaIRad)
+            if (phys.thetaIDeg > 2) {
+                drawAngleArc(
+                    ctx, cx, cy, 46,
+                    Math.PI / 2,
+                    Math.PI / 2 + phys.thetaIRad,
+                    '#38bdf8',
+                    `θᵢ=${phys.thetaIDeg.toFixed(1)}°`,
+                    24
+                );
+            }
+
+            // 5. Refracted Ray (when θi < θc) or Critical Grazing Ray (when θi ≈ θc)
+            if (phys.regime === 'REFRACTION' && phys.thetaRRAD !== null) {
+                const refEndX = cx + rayLen * Math.sin(phys.thetaRRAD);
+                const refEndY = cy - rayLen * Math.cos(phys.thetaRRAD);
+                const refAlpha = Math.max(0.35, (100 - phys.reflectedPowerPct) / 100);
+                drawRayWithPulses(ctx, cx, cy, refEndX, refEndY, '#c084fc', refAlpha, 2.8, tirState.pulsePhase);
+
+                // Angle arc for θr (between upward normal -PI/2 and refracted ray -PI/2 + thetaRRAD)
+                if (phys.thetaRDeg > 2) {
+                    drawAngleArc(
+                        ctx, cx, cy, 48,
+                        -Math.PI / 2,
+                        -Math.PI / 2 + phys.thetaRRAD,
+                        '#c084fc',
+                        `θᵣ=${phys.thetaRDeg.toFixed(1)}°`,
+                        24
+                    );
+                }
+            } else if (phys.regime === 'CRITICAL') {
+                // Grazing ray right along the interface boundary to the right
+                const grazeEndX = cx + rayLen * 1.05;
+                drawRayWithPulses(ctx, cx, cy, grazeEndX, cy, '#fbbf24', 1.0, 3.2, tirState.pulsePhase);
+
+                drawAngleArc(
+                    ctx, cx, cy, 44,
+                    -Math.PI / 2,
+                    0,
+                    '#fbbf24',
+                    'θᵣ=90°',
+                    22
+                );
+            }
+
+            // 6. Reflected Ray in Denser Medium (Partial for θi <= θc, 100% TIR for θi > θc)
+            const reflEndX = cx + rayLen * Math.sin(phys.thetaIRad);
+            const reflEndY = cy + rayLen * Math.cos(phys.thetaIRad);
+            const isTir = phys.regime === 'TIR';
+            const reflAlpha = isTir ? 1.0 : Math.max(0.22, phys.reflectedPowerPct / 100);
+            const reflColor = isTir ? '#34d399' : 'rgba(52, 211, 153, 0.75)';
+            drawRayWithPulses(ctx, cx, cy, reflEndX, reflEndY, reflColor, reflAlpha, isTir ? 3.2 : 2.0, tirState.pulsePhase);
+
+            if (phys.thetaIDeg > 4) {
+                drawAngleArc(
+                    ctx, cx, cy, 46,
+                    Math.PI / 2 - phys.thetaIRad,
+                    Math.PI / 2,
+                    isTir ? '#34d399' : '#6ee7b7',
+                    isTir ? `TIR θ=${phys.thetaIDeg.toFixed(1)}°` : `θ=${phys.thetaIDeg.toFixed(1)}°`,
+                    26
+                );
+            }
+
+            // Point of Incidence O glowing node
+            ctx.save();
+            ctx.fillStyle = isTir ? '#34d399' : (phys.regime === 'CRITICAL' ? '#fbbf24' : '#38bdf8');
+            ctx.shadowColor = ctx.fillStyle;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Status Banner inside top-right of canvas
+            ctx.save();
+            const badgeText = isTir
+                ? `TOTAL INTERNAL REFLECTION (θᵢ = ${phys.thetaIDeg.toFixed(1)}° > θc = ${phys.thetaCDeg.toFixed(1)}°)`
+                : (phys.regime === 'CRITICAL'
+                    ? `CRITICAL ANGLE GRAZING (θᵢ = θc = ${phys.thetaCDeg.toFixed(1)}°, θᵣ = 90°)`
+                    : `REFRACTION INTO RARER MEDIUM (θᵢ = ${phys.thetaIDeg.toFixed(1)}° < θc = ${phys.thetaCDeg.toFixed(1)}°)`);
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            const textW = ctx.measureText(badgeText).width;
+            const boxW = textW + 20;
+            const boxX = width - boxW - 14;
+            const boxY = 12;
+
+            ctx.fillStyle = isTir
+                ? 'rgba(16, 185, 129, 0.18)'
+                : (phys.regime === 'CRITICAL' ? 'rgba(245, 158, 11, 0.20)' : 'rgba(56, 189, 248, 0.16)');
+            ctx.strokeStyle = isTir ? '#34d399' : (phys.regime === 'CRITICAL' ? '#fbbf24' : '#38bdf8');
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(boxX, boxY, boxW, 22);
+            ctx.strokeRect(boxX, boxY, boxW, 22);
+
+            ctx.fillStyle = isTir ? '#6ee7b7' : (phys.regime === 'CRITICAL' ? '#fde68a' : '#bae6fd');
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeText, boxX + boxW / 2, boxY + 15);
+            ctx.restore();
+        }
+
+        function setThetaI(deg) {
+            tirState.thetaIDeg = Math.max(0, Math.min(85, +deg.toFixed(1)));
+            document.getElementById('sliderThetaI').value = tirState.thetaIDeg;
+            const phys = computeTirPhysics();
+            renderTirCanvas(phys);
+        }
+
+        function applyTirSceneUI(idx) {
+            const sIdx = ((idx % TIR_SCENES.length) + TIR_SCENES.length) % TIR_SCENES.length;
+            tirState.scene = sIdx;
+            const sc = TIR_SCENES[sIdx];
+            document.getElementById('tirSceneBadge').textContent = sc.badge;
+            document.getElementById('tirSceneTitle').textContent = sc.title;
+            document.getElementById('tirSceneCaption').textContent = sc.caption;
+
+            document.querySelectorAll('.tir-tab').forEach((tab, i) => {
+                if (i === sIdx) {
+                    tab.className = 'tir-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap transition';
+                } else {
+                    tab.className = 'tir-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition';
+                }
+            });
+
+            // Set representative incident angle for scenes 0, 1, 2
+            const critDeg = radToDeg(Math.asin(Math.min(1, tirState.n2 / tirState.n1)));
+            if (sIdx === 0) {
+                setThetaI(Math.max(15, critDeg - 14));
+            } else if (sIdx === 1) {
+                setThetaI(critDeg);
+            } else if (sIdx === 2) {
+                setThetaI(Math.min(80, critDeg + 16));
+            }
+        }
+
+        function setTirScene(idx) {
+            tirState.sceneTimer = 0;
+            document.getElementById('tirProgressBar').style.width = '0%';
+            applyTirSceneUI(idx);
+        }
+
+        function snapToCritical() {
+            const critDeg = radToDeg(Math.asin(Math.min(1, tirState.n2 / tirState.n1)));
+            setThetaI(critDeg);
+        }
+
+        function setMediaPair(n1, n2) {
+            tirState.n1 = n1;
+            tirState.n2 = n2;
+            document.getElementById('sliderN1').value = n1;
+            document.getElementById('sliderN2').value = n2;
+            const phys = computeTirPhysics();
+            renderTirCanvas(phys);
+        }
+
+        function resetTirDefaults() {
+            setMediaPair(1.50, 1.00);
+            setThetaI(30.0);
+        }
+
+        function toggleTirPlay() {
+            tirState.isPlaying = !tirState.isPlaying;
+            document.getElementById('tirPlayBtn').textContent = tirState.isPlaying ? '❚❚ Pause Animation' : '▶ Play Animation';
+            if (tirState.isPlaying) {
+                tirState.lastTimestamp = performance.now();
+                requestAnimationFrame(tirLoop);
+            }
+        }
+
+        function toggleTirAuto() {
+            tirState.autoLesson = !tirState.autoLesson;
+            const btn = document.getElementById('tirAutoBtn');
+            btn.textContent = tirState.autoLesson ? '▶ Auto-Lesson: ON' : '❚❚ Auto-Lesson: OFF';
+            btn.className = tirState.autoLesson
+                ? 'px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono transition';
+            if (!tirState.autoLesson) {
+                tirState.sceneTimer = 0;
+                document.getElementById('tirProgressBar').style.width = '0%';
+            }
+        }
+
+        function setTirVideoStatus(msg) {
+            const el = document.getElementById('tirVideoStatus');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.classList.remove('hidden');
+                el.textContent = msg;
+            }
+        }
+
+        function toggleTirRecording() {
+            const btn = document.getElementById('tirRecordBtn');
+            const dlLink = document.getElementById('tirDownloadLink');
+            const canvas = document.getElementById('tirCanvas');
+
+            if (!tirState.isRecording) {
+                try {
+                    if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        setTirVideoStatus('Video recording is not supported in this browser/sandbox.');
+                        return;
+                    }
+                    const stream = canvas.captureStream(30);
+                    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                        ? 'video/webm;codecs=vp9'
+                        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+                    tirState.recordedChunks = [];
+                    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) tirState.recordedChunks.push(e.data);
+                    };
+
+                    recorder.onstop = () => {
+                        const blob = new Blob(tirState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        dlLink.href = url;
+                        dlLink.download = 'TIR_Critical_Angle_Dr_Keshavamurthy_K.webm';
+                        dlLink.classList.remove('hidden');
+                        setTirVideoStatus('Recording complete. Click "Save .webm" to download your TIR lesson video.');
+                    };
+
+                    recorder.start();
+                    tirState.mediaRecorder = recorder;
+                    tirState.isRecording = true;
+                    dlLink.classList.add('hidden');
+                    btn.textContent = '⏹ Stop Recording';
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-xs font-mono font-semibold animate-pulse transition';
+                    setTirVideoStatus('Recording TIR animation... Click "Stop Recording" when finished.');
+                } catch (err) {
+                    setTirVideoStatus(`Could not start recording: ${err.message}`);
+                }
+            } else {
+                try {
+                    if (tirState.mediaRecorder && tirState.mediaRecorder.state !== 'inactive') {
+                        tirState.mediaRecorder.stop();
+                    }
+                } catch (err) {
+                    setTirVideoStatus(`Error stopping recording: ${err.message}`);
+                }
+                tirState.isRecording = false;
+                btn.textContent = '⏺ Record Video';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition';
+            }
+        }
+
+        function tirLoop(now) {
+            if (!tirState.isPlaying) return;
+            if (tirState.lastTimestamp !== null) {
+                const dt = Math.min((now - tirState.lastTimestamp) / 1000, 0.05);
+                tirState.pulsePhase = (tirState.pulsePhase + dt * 0.45) % 1;
+
+                // Continuous incident angle sweep in Scene 4 (Interactive Sweep)
+                if (tirState.scene === 3) {
+                    let nextAng = tirState.thetaIDeg + tirState.sweepDir * dt * 11;
+                    if (nextAng >= 78) { nextAng = 78; tirState.sweepDir = -1; }
+                    if (nextAng <= 10) { nextAng = 10; tirState.sweepDir = 1; }
+                    tirState.thetaIDeg = +nextAng.toFixed(1);
+                    document.getElementById('sliderThetaI').value = tirState.thetaIDeg;
+                }
+
+                if (tirState.autoLesson) {
+                    tirState.sceneTimer += dt;
+                    const pct = Math.min(100, (tirState.sceneTimer / tirState.sceneDuration) * 100);
+                    document.getElementById('tirProgressBar').style.width = `${pct}%`;
+                    if (tirState.sceneTimer >= tirState.sceneDuration) {
+                        setTirScene(tirState.scene + 1);
+                    }
+                }
+            }
+            tirState.lastTimestamp = now;
+            const phys = computeTirPhysics();
+            renderTirCanvas(phys);
+            requestAnimationFrame(tirLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('sliderThetaI').addEventListener('input', (e) => {
+                setThetaI(parseFloat(e.target.value));
+            });
+
+            document.getElementById('sliderN1').addEventListener('input', (e) => {
+                tirState.n1 = parseFloat(e.target.value);
+                const phys = computeTirPhysics();
+                renderTirCanvas(phys);
+            });
+
+            document.getElementById('sliderN2').addEventListener('input', (e) => {
+                tirState.n2 = parseFloat(e.target.value);
+                const phys = computeTirPhysics();
+                renderTirCanvas(phys);
+            });
+
+            // Allow clicking/dragging inside denser medium on canvas to aim the incident angle directly
+            const canvas = document.getElementById('tirCanvas');
+            let isDraggingRay = false;
+            const aimFromPointer = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = rect.width * 0.5;
+                const cy = rect.height * 0.48;
+                const dx = cx - (clientX - rect.left);
+                const dy = (clientY - rect.top) - cy;
+                if (dy > 8) {
+                    const angDeg = radToDeg(Math.atan2(Math.max(0, dx), dy));
+                    setThetaI(angDeg);
+                }
+            };
+
+            canvas.addEventListener('mousedown', (e) => { isDraggingRay = true; aimFromPointer(e.clientX, e.clientY); });
+            window.addEventListener('mousemove', (e) => { if (isDraggingRay) aimFromPointer(e.clientX, e.clientY); });
+            window.addEventListener('mouseup', () => { isDraggingRay = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) aimFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) aimFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            applyTirSceneUI(0);
+            const phys = computeTirPhysics();
+            renderTirCanvas(phys);
+
+            window.addEventListener('resize', () => {
+                renderTirCanvas(computeTirPhysics());
+            });
+
+            tirState.lastTimestamp = performance.now();
+            requestAnimationFrame(tirLoop);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single-Qubit Quantum Gates (X, Y, Z, H, S, T) — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root {
+            --bg-obsidian: #060a14;
+            --card-indigo: #0d1424;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #060a14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .quantum-card {
+            background: rgba(13, 20, 36, 0.90);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .quantum-glow {
+            box-shadow: 0 20px 50px -15px rgba(6, 182, 212, 0.18);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #22d3ee;
+            border: 2px solid #060a14;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.85);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#04070f] via-[#060a14] to-[#0d1424]">
+
+    <!-- Top Academic Header Bar -->
+    <header class="quantum-card border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-violet-500 to-amber-400 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+                    <!-- Quantum Gate Circuit SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M2 12h4M18 12h4" />
+                        <rect x="6" y="6" width="12" height="12" rx="2.5" />
+                        <path stroke-linecap="round" d="M9.5 9v6M14.5 9v6M9.5 12h5" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Quantum Physics &amp; Applications
+                        </span>
+                        <span class="text-xs text-slate-400 hidden lg:inline">
+                            Unitary Operations, 3D Bloch Sphere Rotations &amp; Input → Output State Algebra for Engineering Students
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Quantum Physics &amp; Applications: Single-Qubit Quantum Gates (X, Y, Z, H, S, T)
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-950/90 border border-amber-500/50 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                    <p class="text-[11px] text-emerald-300 font-medium leading-tight">
+                        • Free Educational Resource
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top 12-Column Grid: Left 3D Bloch Sphere & Trajectory Stage | Right Input -> Gate -> Output Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 7 Columns: 3D Bloch Sphere & Gate Axis Stage -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                <section class="quantum-card rounded-2xl overflow-hidden quantum-glow flex flex-col">
+                    <!-- Viewport Toolbar -->
+                    <div class="px-4 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                                <span>3D Bloch Sphere Gate Transformation Stage</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit • Scroll to zoom • Watch Input |ψ_in⟩ rotate around Gate Axis to Output |ψ_out⟩</p>
+                        </div>
+
+                        <!-- Camera & Playback Controls -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button id="btnReplayGate" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/60 transition">
+                                ↻ Replay Gate
+                            </button>
+                            <button id="btnAutoRotate" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-violet-200 border border-slate-700 transition">
+                                Auto-Rotate: OFF
+                            </button>
+                            <button data-cam="overview" class="cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition">
+                                Overview
+                            </button>
+                            <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Top Z-Phase
+                            </button>
+                            <button data-cam="side" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Side X-Z
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Three.js Canvas Container -->
+                    <div id="threeViewport" class="relative w-full h-[430px] sm:h-[490px] bg-gradient-to-b from-[#04070f] via-[#060a14] to-[#0d1424] cursor-grab active:cursor-grabbing">
+
+                        <!-- Top-Left Vector & Axis Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block shadow shadow-amber-400/80"></span>
+                                <span class="text-amber-200 font-semibold">Input State |ψ_in⟩ (Ghosted Reference)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block shadow shadow-cyan-400/80"></span>
+                                <span class="text-cyan-200 font-semibold">Output State |ψ_out⟩ = U|ψ_in⟩ (Animated)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-full bg-violet-400 inline-block shadow shadow-violet-400/80"></span>
+                                <span id="legendAxisText" class="text-violet-200 font-semibold">Rotation Axis: +X Axis (Angle = π / 180°)</span>
+                            </div>
+                        </div>
+
+                        <!-- Top-Right Active Gate Badge -->
+                        <div class="absolute top-3 right-3 pointer-events-none z-10">
+                            <div id="hudGateBadge" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/70 text-rose-200 font-mono-tech text-xs font-extrabold shadow-lg">
+                                GATE: PAULI-X (R_x(π))
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Left Live Geometric Explanation -->
+                        <div class="absolute bottom-2.5 left-3 max-w-[54%] pointer-events-none z-10 hidden sm:block">
+                            <div id="hudGeoNote" class="text-xs text-slate-200 bg-slate-950/85 px-3 py-1.5 rounded-lg border border-slate-800 leading-snug">
+                                <strong>Pauli-X (Quantum NOT):</strong> Rotates Bloch vector by 180° (π rad) around the X-axis, swapping |0⟩ ↔ |1⟩.
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Right Prominent Creator Credentials Overlay -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/90 px-3 py-1 rounded-lg border border-amber-500/45 shadow-lg">
+                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dedicated Input -> Matrix -> Output Equation Pipeline Card -->
+                <section class="quantum-card rounded-2xl p-4 flex flex-col gap-3 border border-cyan-500/30">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                            Matrix Multiplication Pipeline: |ψ_out⟩ = U · |ψ_in⟩
+                        </h3>
+                        <button id="btnChainGate" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md shadow-amber-500/20 transition">
+                            ⏩ Apply Output as Next Input (Chain Gate)
+                        </button>
+                    </div>
+
+                    <!-- 3-Stage Matrix Equation: [Input Vector] x [2x2 Gate Matrix] = [Output Vector] -->
+                    <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center font-mono-tech text-xs bg-slate-950/90 p-3 rounded-xl border border-slate-800">
+                        <!-- Input 2x1 Vector -->
+                        <div class="md:col-span-3 bg-slate-900/90 p-2.5 rounded-lg border border-amber-500/40">
+                            <div class="text-[10px] font-bold text-amber-300 uppercase mb-1">Input |ψ_in⟩</div>
+                            <div class="border-l-2 border-r-2 border-amber-400 px-2 py-1 rounded text-[11px] leading-relaxed text-amber-100">
+                                <div id="eqInAlpha">1.000</div>
+                                <div id="eqInBeta">0.000</div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-1 text-center text-lg font-extrabold text-slate-400">×</div>
+
+                        <!-- 2x2 Unitary Matrix U -->
+                        <div class="md:col-span-3 bg-slate-900/90 p-2.5 rounded-lg border border-violet-500/40">
+                            <div id="eqGateTitle" class="text-[10px] font-bold text-violet-300 uppercase mb-1">Gate U = X</div>
+                            <div class="border-l-2 border-r-2 border-violet-400 px-2 py-1 rounded text-[11px] leading-relaxed text-violet-100 text-center">
+                                <div id="eqMatRow0">[ 0 , 1 ]</div>
+                                <div id="eqMatRow1">[ 1 , 0 ]</div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-1 text-center text-lg font-extrabold text-cyan-400">=</div>
+
+                        <!-- Output 2x1 Vector -->
+                        <div class="md:col-span-3 bg-slate-900/90 p-2.5 rounded-lg border border-cyan-500/50">
+                            <div class="text-[10px] font-bold text-cyan-300 uppercase mb-1">Output |ψ_out⟩</div>
+                            <div class="border-l-2 border-r-2 border-cyan-400 px-2 py-1 rounded text-[11px] leading-relaxed text-cyan-100">
+                                <div id="eqOutAlpha">0.000</div>
+                                <div id="eqOutBeta">1.000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gate Identity Verification Tips -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800/80">
+                        <span>💡 <strong>Try Gate Identities with "Chain Gate":</strong></span>
+                        <div class="flex flex-wrap gap-2 font-mono-tech text-emerald-300">
+                            <span>H·H = I</span> •
+                            <span>S·S = Z</span> •
+                            <span>T·T = S</span> •
+                            <span>H·Z·H = X</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right 5 Columns: Input Selector, Gate Selector & Side-by-Side State Telemetry -->
+            <aside class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- 1. Input State Selector (|ψ_in⟩) -->
+                <section class="quantum-card rounded-2xl p-4 flex flex-col gap-3 border border-amber-500/35">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Step 1: Select Input Qubit State |ψ_in⟩
+                        </h3>
+                        <span class="font-mono-tech text-[11px] text-slate-400">ℂ² Hilbert Space</span>
+                    </div>
+
+                    <!-- 6 Canonical Input Presets -->
+                    <div class="grid grid-cols-6 gap-1.5 font-mono-tech">
+                        <button data-in="0"  class="in-preset-btn active py-1.5 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-extrabold transition">|0⟩</button>
+                        <button data-in="1"  class="in-preset-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">|1⟩</button>
+                        <button data-in="+"  class="in-preset-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">|+⟩</button>
+                        <button data-in="-"  class="in-preset-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">|-⟩</button>
+                        <button data-in="+i" class="in-preset-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">|+i⟩</button>
+                        <button data-in="-i" class="in-preset-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">|-i⟩</button>
+                    </div>
+
+                    <!-- Custom Polar θ and Phase φ Sliders -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <label for="inThetaSlider" class="text-slate-300 font-semibold">Polar θ_in</label>
+                                <span id="inThetaLabel" class="font-mono-tech font-bold text-amber-300">0°</span>
+                            </div>
+                            <input id="inThetaSlider" type="range" min="0" max="180" step="1" value="0" class="w-full">
+                        </div>
+
+                        <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <label for="inPhiSlider" class="text-slate-300 font-semibold">Phase φ_in</label>
+                                <span id="inPhiLabel" class="font-mono-tech font-bold text-amber-300">0°</span>
+                            </div>
+                            <input id="inPhiSlider" type="range" min="0" max="360" step="1" value="0" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Quantum Gate Selector (X, Y, Z, H, S, T) -->
+                <section class="quantum-card rounded-2xl p-4 flex flex-col gap-3 border border-violet-500/35">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">
+                            Step 2: Select Single-Qubit Unitary Gate (U)
+                        </h3>
+                        <span class="font-mono-tech text-[11px] text-emerald-300">U†U = I</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 font-mono-tech">
+                        <button data-gate="X" class="gate-select-btn active p-2.5 rounded-xl bg-rose-500/25 border-2 border-rose-400 text-rose-100 flex flex-col items-center transition shadow-lg">
+                            <span class="text-base font-extrabold">X</span>
+                            <span class="text-[9px] text-rose-200 font-sans">Pauli-X</span>
+                        </button>
+                        <button data-gate="Y" class="gate-select-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-200 flex flex-col items-center transition">
+                            <span class="text-base font-extrabold">Y</span>
+                            <span class="text-[9px] text-slate-400 font-sans">Pauli-Y</span>
+                        </button>
+                        <button data-gate="Z" class="gate-select-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-200 flex flex-col items-center transition">
+                            <span class="text-base font-extrabold">Z</span>
+                            <span class="text-[9px] text-slate-400 font-sans">Pauli-Z</span>
+                        </button>
+                        <button data-gate="H" class="gate-select-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200 flex flex-col items-center transition">
+                            <span class="text-base font-extrabold">H</span>
+                            <span class="text-[9px] text-slate-400 font-sans">Hadamard</span>
+                        </button>
+                        <button data-gate="S" class="gate-select-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-violet-200 flex flex-col items-center transition">
+                            <span class="text-base font-extrabold">S</span>
+                            <span class="text-[9px] text-slate-400 font-sans">Phase π/2</span>
+                        </button>
+                        <button data-gate="T" class="gate-select-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-200 flex flex-col items-center transition">
+                            <span class="text-base font-extrabold">T</span>
+                            <span class="text-[9px] text-slate-400 font-sans">Phase π/4</span>
+                        </button>
+                    </div>
+
+                    <!-- Active Gate Engineering Properties Box -->
+                    <div id="gateDetailsCard" class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5">
+                        <!-- Dynamically populated -->
+                    </div>
+                </section>
+
+                <!-- 3. Side-by-Side Input vs. Output State Results Display -->
+                <section class="quantum-card rounded-2xl p-4 flex flex-col gap-3 border border-emerald-500/35">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                        Step 3: Input vs. Output Quantum State Comparison
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-tech text-xs">
+                        <!-- INPUT STATE RESULT CARD -->
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-amber-500/40 flex flex-col gap-2">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                                <span class="text-amber-300 font-extrabold">INPUT |ψ_in⟩</span>
+                                <span id="inBasisTag" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 text-[10px] font-bold">|0⟩</span>
+                            </div>
+                            <div id="inDiracText" class="text-[11px] text-amber-100 leading-snug break-words">
+                                |ψ_in⟩ = 1.000|0⟩ + 0.000|1⟩
+                            </div>
+                            <div id="inBlochCoords" class="text-[10px] text-slate-400">
+                                Bloch (x,y,z): (0.00, 0.00, +1.00)
+                            </div>
+                            <div class="space-y-1 pt-1 border-t border-slate-800/80 text-[11px]">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-300">P(|0⟩):</span>
+                                    <span id="inProb0" class="text-amber-300 font-bold">100.0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-300">P(|1⟩):</span>
+                                    <span id="inProb1" class="text-amber-300 font-bold">0.0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OUTPUT STATE RESULT CARD -->
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-cyan-500/50 flex flex-col gap-2">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                                <span class="text-cyan-300 font-extrabold">OUTPUT |ψ_out⟩</span>
+                                <span id="outBasisTag" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">|1⟩</span>
+                            </div>
+                            <div id="outDiracText" class="text-[11px] text-cyan-100 leading-snug break-words">
+                                |ψ_out⟩ = 0.000|0⟩ + 1.000|1⟩
+                            </div>
+                            <div id="outBlochCoords" class="text-[10px] text-slate-400">
+                                Bloch (x,y,z): (0.00, 0.00, -1.00)
+                            </div>
+                            <div class="space-y-1 pt-1 border-t border-slate-800/80 text-[11px]">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-300">P(|0⟩):</span>
+                                    <span id="outProb0" class="text-cyan-300 font-bold">0.0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-300">P(|1⟩):</span>
+                                    <span id="outProb1" class="text-cyan-300 font-bold">100.0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- Bottom Full-Width Interactive Reference Table for All 6 Single-Qubit Gates -->
+        <section class="quantum-card rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-white">
+                        Complete Engineering Reference Matrix: Single-Qubit Quantum Logic Gates (X, Y, Z, H, S, T)
+                    </h3>
+                    <p class="text-xs text-slate-400">Click any row below to load that gate and visualize its Bloch Sphere rotation and matrix action.</p>
+                </div>
+                <span class="text-[11px] font-mono-tech text-amber-300 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-amber-500/30">
+                    All gates satisfy Unitarity: U†U = UU† = I
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-700/90 text-slate-300 bg-slate-950/75 font-mono-tech text-[11px]">
+                            <th class="py-2.5 px-3">Gate</th>
+                            <th class="py-2.5 px-3">Full Name</th>
+                            <th class="py-2.5 px-3">2×2 Unitary Matrix U</th>
+                            <th class="py-2.5 px-3">Bloch Sphere Rotation</th>
+                            <th class="py-2.5 px-3">Action on |0⟩</th>
+                            <th class="py-2.5 px-3">Action on |1⟩</th>
+                            <th class="py-2.5 px-3">Key Algebraic Identity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gatesReferenceTbody" class="divide-y divide-slate-800/80 font-mono-tech">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * COMPLEX NUMBER & 2x2 UNITARY MATRIX ENGINE
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+        function c(re, im = 0) {
+            return { re, im };
+        }
+        function cAdd(a, b) {
+            return { re: a.re + b.re, im: a.im + b.im };
+        }
+        function cMul(a, b) {
+            return {
+                re: a.re * b.re - a.im * b.im,
+                im: a.re * b.im + a.im * b.re
+            };
+        }
+        function cAbs2(a) {
+            return a.re * a.re + a.im * a.im;
+        }
+        function formatComplex(z, decimals = 3) {
+            const re = Math.abs(z.re) < 1e-5 ? 0 : z.re;
+            const im = Math.abs(z.im) < 1e-5 ? 0 : z.im;
+            if (im === 0) return re.toFixed(decimals);
+            if (re === 0) {
+                if (Math.abs(im - 1) < 1e-4) return 'i';
+                if (Math.abs(im + 1) < 1e-4) return '-i';
+                return `${im.toFixed(decimals)}i`;
+            }
+            const sign = im >= 0 ? '+' : '-';
+            return `${re.toFixed(decimals)}${sign}${Math.abs(im).toFixed(decimals)}i`;
+        }
+
+        const INV_SQRT2 = Math.SQRT1_2;
+        const COS_PI4 = Math.cos(Math.PI / 4);
+        const SIN_PI4 = Math.sin(Math.PI / 4);
+
+        const GATE_CATALOG = {
+            X: {
+                symbol: 'X',
+                name: 'Pauli-X (Quantum NOT)',
+                badgeColor: 'rose',
+                hexColor: 0xf43f5e,
+                matrix: [
+                    [c(0, 0), c(1, 0)],
+                    [c(1, 0), c(0, 0)]
+                ],
+                matrixDisplay: ['[ 0 , 1 ]', '[ 1 , 0 ]'],
+                axisBloch: [1, 0, 0], // +X
+                angleRad: Math.PI,
+                rotationText: 'π rad (180°) around +X Axis',
+                action0: '|1⟩',
+                action1: '|0⟩',
+                identity: 'X² = I (Self-Inverse Bit-Flip)',
+                description: 'Equivalent to the classical NOT gate in the computational basis: flips |0⟩ → |1⟩ and |1⟩ → |0⟩ via a 180° rotation about the X-axis.'
+            },
+            Y: {
+                symbol: 'Y',
+                name: 'Pauli-Y Gate',
+                badgeColor: 'emerald',
+                hexColor: 0x10b981,
+                matrix: [
+                    [c(0, 0), c(0, -1)],
+                    [c(0, 1), c(0, 0)]
+                ],
+                matrixDisplay: ['[ 0 , -i ]', '[ i ,  0 ]'],
+                axisBloch: [0, 1, 0], // +Y
+                angleRad: Math.PI,
+                rotationText: 'π rad (180°) around +Y Axis',
+                action0: 'i|1⟩',
+                action1: '-i|0⟩',
+                identity: 'Y² = I,  Y = iXZ',
+                description: 'Performs a combined bit-flip and phase-flip by rotating the Bloch state vector 180° around the Y-axis: Y|0⟩ = i|1⟩ and Y|1⟩ = -i|0⟩.'
+            },
+            Z: {
+                symbol: 'Z',
+                name: 'Pauli-Z (Phase Flip)',
+                badgeColor: 'cyan',
+                hexColor: 0x22d3ee,
+                matrix: [
+                    [c(1, 0), c(0, 0)],
+                    [c(0, 0), c(-1, 0)]
+                ],
+                matrixDisplay: ['[ 1 ,  0 ]', '[ 0 , -1 ]'],
+                axisBloch: [0, 0, 1], // +Z
+                angleRad: Math.PI,
+                rotationText: 'π rad (180°) around +Z Axis',
+                action0: '|0⟩',
+                action1: '-|1⟩',
+                identity: 'Z² = I,  Z|+⟩ = |-⟩',
+                description: 'Leaves |0⟩ unchanged while applying a π phase shift (-1) to |1⟩. Rotates the equatorial superposition states |+⟩ ↔ |-⟩ by 180° around the Z-axis.'
+            },
+            H: {
+                symbol: 'H',
+                name: 'Hadamard Gate',
+                badgeColor: 'amber',
+                hexColor: 0xfbbf24,
+                matrix: [
+                    [c(INV_SQRT2, 0), c(INV_SQRT2, 0)],
+                    [c(INV_SQRT2, 0), c(-INV_SQRT2, 0)]
+                ],
+                matrixDisplay: ['(1/√2)[ 1 ,  1 ]', '(1/√2)[ 1 , -1 ]'],
+                axisBloch: [INV_SQRT2, 0, INV_SQRT2], // (X + Z)/√2
+                angleRad: Math.PI,
+                rotationText: 'π rad (180°) around (X+Z)/√2 Axis',
+                action0: '|+⟩ = (|0⟩+|1⟩)/√2',
+                action1: '|-⟩ = (|0⟩-|1⟩)/√2',
+                identity: 'H² = I,  HZH = X',
+                description: 'Fundamental superposition generator in quantum algorithms: maps computational basis states |0⟩ and |1⟩ onto the equator as |+⟩ and |-⟩ via a 180° rotation about the diagonal (X+Z)/√2 axis.'
+            },
+            S: {
+                symbol: 'S',
+                name: 'Phase Gate (S = √Z)',
+                badgeColor: 'violet',
+                hexColor: 0xa855f7,
+                matrix: [
+                    [c(1, 0), c(0, 0)],
+                    [c(0, 0), c(0, 1)]
+                ],
+                matrixDisplay: ['[ 1 , 0 ]', '[ 0 , i ]'],
+                axisBloch: [0, 0, 1], // +Z
+                angleRad: Math.PI / 2,
+                rotationText: 'π/2 rad (90°) around +Z Axis',
+                action0: '|0⟩',
+                action1: 'i|1⟩',
+                identity: 'S² = Z,  S|+⟩ = |+i⟩',
+                description: 'Applies a quarter-turn (90° or π/2) phase rotation around the Z-axis, adding a factor of i = e^(iπ/2) to the |1⟩ amplitude and mapping |+⟩ → |+i⟩.'
+            },
+            T: {
+                symbol: 'T',
+                name: 'T Gate (π/8 Gate = √S)',
+                badgeColor: 'indigo',
+                hexColor: 0x818cf8,
+                matrix: [
+                    [c(1, 0), c(0, 0)],
+                    [c(0, 0), c(COS_PI4, SIN_PI4)]
+                ],
+                matrixDisplay: ['[ 1 ,    0    ]', '[ 0 , e^(iπ/4) ]'],
+                axisBloch: [0, 0, 1], // +Z
+                angleRad: Math.PI / 4,
+                rotationText: 'π/4 rad (45°) around +Z Axis',
+                action0: '|0⟩',
+                action1: 'e^(iπ/4)|1⟩',
+                identity: 'T² = S,  T⁴ = Z,  T⁸ = I',
+                description: 'Essential non-Clifford gate for universal fault-tolerant quantum computing: rotates the Bloch vector by 45° (π/4) counter-clockwise around the Z-axis.'
+            }
+        };
+
+        const appState = {
+            inThetaDeg: 0,
+            inPhiDeg: 0,
+            activeGate: 'X',
+            autoRotate: false,
+            animProgress: 1.0,
+            // Stored current Input & Output spinors [alpha, beta] and Bloch vectors
+            inAlpha: c(1, 0),
+            inBeta: c(0, 0),
+            outAlpha: c(0, 0),
+            outBeta: c(1, 0),
+            inBloch: { x: 0, y: 0, z: 1 },
+            outBloch: { x: 0, y: 0, z: -1 }
+        };
+
+        const DEG2RAD = Math.PI / 180;
+        const RAD2DEG = 180 / Math.PI;
+
+        function wrap360(deg) {
+            let d = deg % 360;
+            if (d < 0) d += 360;
+            return Math.round(d * 10) / 10;
+        }
+
+        // Convert complex spinor [alpha, beta] to Cartesian Bloch vector (x, y, z)
+        // x = 2 Re(alpha* beta), y = 2 Im(alpha* beta), z = |alpha|^2 - |beta|^2
+        function spinorToBloch(alpha, beta) {
+            const alphaConj = c(alpha.re, -alpha.im);
+            const prod = cMul(alphaConj, beta);
+            return {
+                x: 2 * prod.re,
+                y: 2 * prod.im,
+                z: cAbs2(alpha) - cAbs2(beta)
+            };
+        }
+
+        function blochToAngles(bx, by, bz) {
+            const r = Math.hypot(bx, by, bz) || 1;
+            const nz = Math.max(-1, Math.min(1, bz / r));
+            const th = Math.acos(nz) * RAD2DEG;
+            let ph = Math.atan2(by, bx) * RAD2DEG;
+            if (ph < 0) ph += 360;
+            return {
+                thetaDeg: Math.round(th * 10) / 10,
+                phiDeg: Math.round(ph * 10) / 10
+            };
+        }
+
+        function classifyQuantumState(bx, by, bz) {
+            if (bz > 0.995) return '|0⟩';
+            if (bz < -0.995) return '|1⟩';
+            if (bx > 0.995) return '|+⟩';
+            if (bx < -0.995) return '|-⟩';
+            if (by > 0.995) return '|+i⟩';
+            if (by < -0.995) return '|-i⟩';
+            if (Math.abs(bz) < 0.02) return 'Equator';
+            return 'Superpos.';
+        }
+
+        function computeTransformation(triggerAnim = true) {
+            const th = appState.inThetaDeg * DEG2RAD;
+            const ph = appState.inPhiDeg * DEG2RAD;
+
+            // Input spinor: |ψ_in⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩
+            const alpha = c(Math.cos(th / 2), 0);
+            const sinHalf = Math.sin(th / 2);
+            const beta = c(sinHalf * Math.cos(ph), sinHalf * Math.sin(ph));
+
+            appState.inAlpha = alpha;
+            appState.inBeta = beta;
+            appState.inBloch = spinorToBloch(alpha, beta);
+
+            // Multiply 2x2 Unitary Matrix U by [alpha, beta]^T
+            const gate = GATE_CATALOG[appState.activeGate];
+            const U = gate.matrix;
+            const outA = cAdd(cMul(U[0][0], alpha), cMul(U[0][1], beta));
+            const outB = cAdd(cMul(U[1][0], alpha), cMul(U[1][1], beta));
+
+            appState.outAlpha = outA;
+            appState.outBeta = outB;
+            appState.outBloch = spinorToBloch(outA, outB);
+
+            if (triggerAnim) {
+                appState.animProgress = 0.0;
+            }
+
+            updateUIReadouts();
+            updateThreeSceneVectors();
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D BLOCH SPHERE, ROTATION AXIS & TRAJECTORY ARC ENGINE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let blochGroup;
+        let inShaft, inHead, inTipSphere;
+        let outShaft, outHead, outTipSphere, outTipHalo;
+        let axisRod, axisConePos, axisConeNeg, axisOrbitRing;
+        let trajectoryLine;
+        let camTween = null;
+
+        const R_SPHERE = 1.68;
+
+        const CAM_PRESETS = {
+            overview: { pos: [3.65, 2.75, 4.35], target: [0, 0.05, 0] },
+            top:      { pos: [0.01, 5.9, 0.01],   target: [0, 0, 0] },
+            side:     { pos: [0.0, 0.4, 5.8],     target: [0, 0.05, 0] }
+        };
+
+        // Map Quantum Bloch (bx, by, bz) -> Three.js (x: bx, y: bz, z: by)
+        function blochToThreeVec(bx, by, bz, radius = R_SPHERE) {
+            return new THREE.Vector3(bx, bz, by).normalize().multiplyScalar(radius);
+        }
+
+        function createAxisSprite(title, sub, borderHex, titleHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 360;
+            canvas.height = 116;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(6, 10, 20, 0.90)';
+            ctx.beginPath();
+            ctx.roundRect(10, 10, 340, 96, 16);
+            ctx.fill();
+
+            ctx.strokeStyle = borderHex;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.fillStyle = titleHex;
+            ctx.font = 'bold 34px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, 180, sub ? 52 : 68);
+
+            if (sub) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 19px system-ui, sans-serif';
+                ctx.fillText(sub, 180, 86);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(1.32, 0.43, 1);
+            return sprite;
+        }
+
+        function createPlaqueTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 140;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(6, 10, 20, 0.94)';
+            ctx.fillRect(0, 0, 1024, 140);
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 128);
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 24px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SINGLE-QUBIT QUANTUM GATES (X, Y, Z, H, S, T)', 512, 46);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 34px system-ui, sans-serif';
+            ctx.fillText('Dr. Keshavamurthy K • DSCE, Bengaluru', 512, 102);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 460;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x060a14, 0.03);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+            camera.position.set(...CAM_PRESETS.overview.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.target.set(...CAM_PRESETS.overview.target);
+            controls.minDistance = 2.6;
+            controls.maxDistance = 13.5;
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+            dirLight.position.set(6, 10, 8);
+            scene.add(dirLight);
+            const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.85);
+            rimLight.position.set(-6, -4, -6);
+            scene.add(rimLight);
+
+            const grid = new THREE.GridHelper(22, 22, 0x1e293b, 0x091020);
+            grid.position.y = -2.3;
+            scene.add(grid);
+
+            blochGroup = new THREE.Group();
+            scene.add(blochGroup);
+
+            // Translucent Bloch Sphere Shell
+            const sphereMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(R_SPHERE, 48, 36),
+                new THREE.MeshPhongMaterial({
+                    color: 0x0284c7,
+                    emissive: 0x0369a1,
+                    emissiveIntensity: 0.15,
+                    transparent: true,
+                    opacity: 0.13,
+                    shininess: 110,
+                    depthWrite: false
+                })
+            );
+            blochGroup.add(sphereMesh);
+
+            // Equatorial Superposition Disc & Glowing Ring
+            const eqDisc = new THREE.Mesh(
+                new THREE.CircleGeometry(R_SPHERE, 64),
+                new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.05,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            eqDisc.rotation.x = Math.PI / 2;
+            blochGroup.add(eqDisc);
+
+            const eqRing = new THREE.Mesh(
+                new THREE.TorusGeometry(R_SPHERE, 0.015, 16, 96),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+            );
+            eqRing.rotation.x = Math.PI / 2;
+            blochGroup.add(eqRing);
+
+            // Prime Meridian Rings
+            const wireMat = new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 });
+            const m1 = new THREE.Mesh(new THREE.TorusGeometry(R_SPHERE, 0.008, 12, 84), wireMat);
+            const m2 = new THREE.Mesh(new THREE.TorusGeometry(R_SPHERE, 0.008, 12, 84), wireMat);
+            m2.rotation.y = Math.PI / 2;
+            blochGroup.add(m1, m2);
+
+            // Coordinate Axes Lines (Z vertical, X right, Y front-depth)
+            function makeAxisLine(a, b, hex) {
+                const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+                return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.6 }));
+            }
+            blochGroup.add(makeAxisLine(new THREE.Vector3(0, -R_SPHERE * 1.18, 0), new THREE.Vector3(0, R_SPHERE * 1.18, 0), 0x22d3ee));
+            blochGroup.add(makeAxisLine(new THREE.Vector3(-R_SPHERE * 1.18, 0, 0), new THREE.Vector3(R_SPHERE * 1.18, 0, 0), 0xfbbf24));
+            blochGroup.add(makeAxisLine(new THREE.Vector3(0, 0, -R_SPHERE * 1.18), new THREE.Vector3(0, 0, R_SPHERE * 1.18), 0xc084fc));
+
+            // 6 Canonical Pole Sprites
+            const s0 = createAxisSprite('|0⟩ (+Z)', 'North Pole', '#22d3ee', '#a5f3fc');
+            s0.position.set(0, R_SPHERE + 0.42, 0);
+            const s1 = createAxisSprite('|1⟩ (-Z)', 'South Pole', '#f43f5e', '#fecdd3');
+            s1.position.set(0, -R_SPHERE - 0.42, 0);
+            const spX = createAxisSprite('|+⟩ (+X)', '(|0⟩+|1⟩)/√2', '#fbbf24', '#fef3c7');
+            spX.position.set(R_SPHERE + 0.66, 0, 0);
+            const smX = createAxisSprite('|-⟩ (-X)', '(|0⟩-|1⟩)/√2', '#fbbf24', '#fef3c7');
+            smX.position.set(-R_SPHERE - 0.66, 0, 0);
+            const spY = createAxisSprite('|+i⟩ (+Y)', '(|0⟩+i|1⟩)/√2', '#c084fc', '#f3e8ff');
+            spY.position.set(0, 0, R_SPHERE + 0.66);
+            const smY = createAxisSprite('|-i⟩ (-Y)', '(|0⟩-i|1⟩)/√2', '#c084fc', '#f3e8ff');
+            smY.position.set(0, 0, -R_SPHERE - 0.66);
+            blochGroup.add(s0, s1, spX, smX, spY, smY);
+
+            // =====================================================================
+            // GLOWING GATE ROTATION AXIS ROD & ORBIT RING
+            // =====================================================================
+            axisRod = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.022, 0.022, R_SPHERE * 2.55, 16),
+                new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85 })
+            );
+            blochGroup.add(axisRod);
+
+            axisConePos = new THREE.Mesh(
+                new THREE.ConeGeometry(0.075, 0.22, 16),
+                new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+            );
+            axisConeNeg = new THREE.Mesh(
+                new THREE.ConeGeometry(0.075, 0.22, 16),
+                new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+            );
+            blochGroup.add(axisConePos, axisConeNeg);
+
+            // =====================================================================
+            // GHOSTED INPUT STATE VECTOR |ψ_in⟩ (Amber / Gold)
+            // =====================================================================
+            const inMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.58 });
+            inShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, R_SPHERE - 0.22, 16), inMat);
+            inHead = new THREE.Mesh(new THREE.ConeGeometry(0.082, 0.22, 18), inMat);
+            inTipSphere = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), inMat);
+            blochGroup.add(inShaft, inHead, inTipSphere);
+
+            // =====================================================================
+            // ANIMATED OUTPUT STATE VECTOR |ψ_out⟩ (Cyan / Emerald)
+            // =====================================================================
+            outShaft = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.038, 0.038, R_SPHERE - 0.24, 16),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+            );
+            outHead = new THREE.Mesh(
+                new THREE.ConeGeometry(0.098, 0.25, 20),
+                new THREE.MeshBasicMaterial({ color: 0x34d399 })
+            );
+            outTipSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.085, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            outTipHalo = new THREE.Mesh(
+                new THREE.SphereGeometry(0.19, 24, 24),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35 })
+            );
+            blochGroup.add(outShaft, outHead, outTipSphere, outTipHalo);
+
+            // =====================================================================
+            // CURVED 3D TRAJECTORY ARC FROM |ψ_in⟩ TO |ψ_out⟩
+            // =====================================================================
+            trajectoryLine = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.92 })
+            );
+            blochGroup.add(trajectoryLine);
+
+            // 3D Academic Plaque at Front Base
+            const plaque = new THREE.Mesh(
+                new THREE.PlaneGeometry(4.4, 0.60),
+                new THREE.MeshBasicMaterial({ map: createPlaqueTexture(), transparent: true })
+            );
+            plaque.position.set(0, -2.12, 2.25);
+            plaque.rotation.x = -0.35;
+            scene.add(plaque);
+        }
+
+        function orientArrow(shaft, head, tipObj, haloObj, dirVec) {
+            const dir = dirVec.clone().normalize();
+            const shaftLen = R_SPHERE - 0.22;
+            shaft.position.copy(dir).multiplyScalar(shaftLen * 0.5);
+            shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+
+            head.position.copy(dir).multiplyScalar(R_SPHERE - 0.12);
+            head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+
+            const tipPos = dir.clone().multiplyScalar(R_SPHERE);
+            if (tipObj) tipObj.position.copy(tipPos);
+            if (haloObj) haloObj.position.copy(tipPos);
+        }
+
+        function updateThreeSceneVectors() {
+            if (!blochGroup || !inShaft) return;
+
+            const gate = GATE_CATALOG[appState.activeGate];
+
+            // 1. Orient Gate Rotation Axis Rod & Cones
+            const axisThree = blochToThreeVec(gate.axisBloch[0], gate.axisBloch[1], gate.axisBloch[2], 1.0).normalize();
+            axisRod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axisThree);
+            axisRod.material.color.setHex(gate.hexColor);
+
+            axisConePos.position.copy(axisThree).multiplyScalar(R_SPHERE * 1.28);
+            axisConePos.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axisThree);
+            axisConePos.material.color.setHex(gate.hexColor);
+
+            axisConeNeg.position.copy(axisThree).multiplyScalar(-R_SPHERE * 1.28);
+            axisConeNeg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axisThree.clone().negate());
+            axisConeNeg.material.color.setHex(gate.hexColor);
+
+            // 2. Orient Input State Vector |ψ_in⟩
+            const vIn = blochToThreeVec(appState.inBloch.x, appState.inBloch.y, appState.inBloch.z, 1.0).normalize();
+            orientArrow(inShaft, inHead, inTipSphere, null, vIn);
+
+            // 3. Build Exact Rodrigues Rotation Arc Points from vIn around axisThree by gate.angleRad
+            const arcPoints = [];
+            const segments = 48;
+            for (let i = 0; i <= segments; i++) {
+                const frac = i / segments;
+                const angle = gate.angleRad * frac;
+                const p = vIn.clone().applyAxisAngle(axisThree, angle).multiplyScalar(R_SPHERE * 1.015);
+                arcPoints.push(p);
+            }
+            trajectoryLine.geometry.setFromPoints(arcPoints);
+            trajectoryLine.material.color.setHex(gate.hexColor);
+
+            // 4. Orient Output State Vector at current animation progress
+            const currentAngle = gate.angleRad * appState.animProgress;
+            const vAnim = vIn.clone().applyAxisAngle(axisThree, currentAngle).normalize();
+            orientArrow(outShaft, outHead, outTipSphere, outTipHalo, vAnim);
+        }
+
+        /**
+         * ============================================================================
+         * UI READOUTS & REFERENCE TABLE UPDATES
+         * ============================================================================
+         */
+        function updateUIReadouts() {
+            const gate = GATE_CATALOG[appState.activeGate];
+
+            // Sliders & Labels
+            document.getElementById('inThetaSlider').value = Math.round(appState.inThetaDeg);
+            document.getElementById('inPhiSlider').value = Math.round(appState.inPhiDeg);
+            document.getElementById('inThetaLabel').textContent = `${appState.inThetaDeg.toFixed(0)}°`;
+            document.getElementById('inPhiLabel').textContent = `${appState.inPhiDeg.toFixed(0)}°`;
+
+            // HUD Badges & Legend
+            document.getElementById('hudGateBadge').textContent = `GATE: ${gate.name.toUpperCase()}`;
+            document.getElementById('legendAxisText').textContent = `Rotation Axis: ${gate.rotationText}`;
+            document.getElementById('hudGeoNote').innerHTML = `<strong>${gate.name}:</strong> ${gate.description}`;
+
+            // Equation Pipeline: [Input] x [Matrix] = [Output]
+            document.getElementById('eqInAlpha').textContent = formatComplex(appState.inAlpha, 3);
+            document.getElementById('eqInBeta').textContent = formatComplex(appState.inBeta, 3);
+            document.getElementById('eqGateTitle').textContent = `Gate U = ${gate.symbol}`;
+            document.getElementById('eqMatRow0').textContent = gate.matrixDisplay[0];
+            document.getElementById('eqMatRow1').textContent = gate.matrixDisplay[1];
+            document.getElementById('eqOutAlpha').textContent = formatComplex(appState.outAlpha, 3);
+            document.getElementById('eqOutBeta').textContent = formatComplex(appState.outBeta, 3);
+
+            // Gate Details Card
+            document.getElementById('gateDetailsCard').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="font-bold text-white">${gate.name}</span>
+                    <span class="font-mono-tech text-[11px] text-emerald-300 font-semibold">${gate.identity}</span>
+                </div>
+                <p class="text-slate-300 leading-relaxed">${gate.description}</p>
+                <div class="grid grid-cols-2 gap-2 pt-1 font-mono-tech text-[11px]">
+                    <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800 text-cyan-200">
+                        ${gate.symbol}|0⟩ = <strong>${gate.action0}</strong>
+                    </div>
+                    <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800 text-amber-200">
+                        ${gate.symbol}|1⟩ = <strong>${gate.action1}</strong>
+                    </div>
+                </div>
+            `;
+
+            // Side-by-Side Input vs Output Cards
+            const inB = appState.inBloch;
+            const outB = appState.outBloch;
+
+            document.getElementById('inBasisTag').textContent = classifyQuantumState(inB.x, inB.y, inB.z);
+            document.getElementById('inDiracText').textContent =
+                `|ψ_in⟩ = (${formatComplex(appState.inAlpha)})|0⟩ + (${formatComplex(appState.inBeta)})|1⟩`;
+            document.getElementById('inBlochCoords').textContent =
+                `Bloch (x,y,z): (${inB.x.toFixed(2)}, ${inB.y.toFixed(2)}, ${inB.z.toFixed(2)})`;
+            document.getElementById('inProb0').textContent = `${(cAbs2(appState.inAlpha) * 100).toFixed(1)}%`;
+            document.getElementById('inProb1').textContent = `${(cAbs2(appState.inBeta) * 100).toFixed(1)}%`;
+
+            document.getElementById('outBasisTag').textContent = classifyQuantumState(outB.x, outB.y, outB.z);
+            document.getElementById('outDiracText').textContent =
+                `|ψ_out⟩ = (${formatComplex(appState.outAlpha)})|0⟩ + (${formatComplex(appState.outBeta)})|1⟩`;
+            document.getElementById('outBlochCoords').textContent =
+                `Bloch (x,y,z): (${outB.x.toFixed(2)}, ${outB.y.toFixed(2)}, ${outB.z.toFixed(2)})`;
+            document.getElementById('outProb0').textContent = `${(cAbs2(appState.outAlpha) * 100).toFixed(1)}%`;
+            document.getElementById('outProb1').textContent = `${(cAbs2(appState.outBeta) * 100).toFixed(1)}%`;
+
+            renderReferenceTable();
+        }
+
+        function renderReferenceTable() {
+            const tbody = document.getElementById('gatesReferenceTbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = Object.values(GATE_CATALOG).map(g => {
+                const isActive = g.symbol === appState.activeGate;
+                return `
+                    <tr data-row-gate="${g.symbol}" class="cursor-pointer transition ${isActive ? 'bg-cyan-500/15 text-white' : 'hover:bg-slate-900/80 text-slate-300'}">
+                        <td class="py-2.5 px-3 font-extrabold text-sm ${isActive ? 'text-cyan-300' : 'text-amber-300'}">${g.symbol}</td>
+                        <td class="py-2.5 px-3 font-sans font-semibold">${g.name}</td>
+                        <td class="py-2.5 px-3 text-[11px] leading-tight">
+                            <div>${g.matrixDisplay[0]}</div>
+                            <div>${g.matrixDisplay[1]}</div>
+                        </td>
+                        <td class="py-2.5 px-3 font-sans">${g.rotationText}</td>
+                        <td class="py-2.5 px-3 text-cyan-300 font-bold">${g.action0}</td>
+                        <td class="py-2.5 px-3 text-amber-300 font-bold">${g.action1}</td>
+                        <td class="py-2.5 px-3 text-emerald-300">${g.identity}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('tr').forEach(row => {
+                row.addEventListener('click', () => {
+                    selectGate(row.dataset.rowGate);
+                });
+            });
+        }
+
+        function selectGate(symbol) {
+            if (!GATE_CATALOG[symbol]) return;
+            appState.activeGate = symbol;
+
+            document.querySelectorAll('.gate-select-btn').forEach(btn => {
+                const active = btn.dataset.gate === symbol;
+                btn.className = active
+                    ? 'gate-select-btn active p-2.5 rounded-xl bg-cyan-500/25 border-2 border-cyan-400 text-cyan-100 flex flex-col items-center transition shadow-lg'
+                    : 'gate-select-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex flex-col items-center transition';
+            });
+
+            computeTransformation(true);
+        }
+
+        function setInputAngles(thetaDeg, phiDeg, triggerAnim = true) {
+            appState.inThetaDeg = Math.max(0, Math.min(180, thetaDeg));
+            appState.inPhiDeg = wrap360(phiDeg);
+            computeTransformation(triggerAnim);
+        }
+
+        function initEventListeners() {
+            // Input Basis Presets
+            const IN_PRESETS = {
+                '0':  [0, 0],
+                '1':  [180, 0],
+                '+':  [90, 0],
+                '-':  [90, 180],
+                '+i': [90, 90],
+                '-i': [90, 270]
+            };
+            document.querySelectorAll('.in-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.in-preset-btn').forEach(b => {
+                        const act = b === btn;
+                        b.className = act
+                            ? 'in-preset-btn active py-1.5 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-extrabold transition'
+                            : 'in-preset-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition';
+                    });
+                    const pair = IN_PRESETS[btn.dataset.in];
+                    if (pair) setInputAngles(pair[0], pair[1], true);
+                });
+            });
+
+            // Custom Sliders
+            document.getElementById('inThetaSlider').addEventListener('input', (e) => {
+                setInputAngles(parseFloat(e.target.value), appState.inPhiDeg, false);
+                appState.animProgress = 1.0;
+                updateThreeSceneVectors();
+            });
+            document.getElementById('inPhiSlider').addEventListener('input', (e) => {
+                setInputAngles(appState.inThetaDeg, parseFloat(e.target.value), false);
+                appState.animProgress = 1.0;
+                updateThreeSceneVectors();
+            });
+
+            // Gate Buttons
+            document.querySelectorAll('.gate-select-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectGate(btn.dataset.gate));
+            });
+
+            // Chain Gate (Apply Output as Next Input)
+            document.getElementById('btnChainGate').addEventListener('click', () => {
+                const nextAngles = blochToAngles(appState.outBloch.x, appState.outBloch.y, appState.outBloch.z);
+                if (nextAngles.thetaDeg < 0.2 || nextAngles.thetaDeg > 179.8) {
+                    nextAngles.phiDeg = appState.inPhiDeg;
+                }
+                setInputAngles(nextAngles.thetaDeg, nextAngles.phiDeg, true);
+            });
+
+            // Replay Gate Animation
+            document.getElementById('btnReplayGate').addEventListener('click', () => {
+                appState.animProgress = 0.0;
+            });
+
+            // Auto-Rotate Toggle
+            document.getElementById('btnAutoRotate').addEventListener('click', (e) => {
+                appState.autoRotate = !appState.autoRotate;
+                if (controls) controls.autoRotate = appState.autoRotate;
+                e.target.textContent = appState.autoRotate ? 'Auto-Rotate: ON' : 'Auto-Rotate: OFF';
+                e.target.className = appState.autoRotate
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-500/30 text-violet-100 border border-violet-400 transition'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-violet-200 border border-slate-700 transition';
+            });
+
+            // Camera Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        const act = b === btn;
+                        b.className = act
+                            ? 'cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition'
+                            : 'cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+                    });
+                    const p = CAM_PRESETS[btn.dataset.cam];
+                    if (p) {
+                        camTween = {
+                            pos: new THREE.Vector3(...p.pos),
+                            target: new THREE.Vector3(...p.target)
+                        };
+                    }
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 60FPS ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastFrameTime = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
+            lastFrameTime = now;
+
+            // Smoothly animate Output State Vector from 0 -> 1 along Rodrigues Rotation Arc
+            if (appState.animProgress < 1.0) {
+                appState.animProgress = Math.min(1.0, appState.animProgress + dt * 1.35);
+                updateThreeSceneVectors();
+            }
+
+            // Pulsing Halo on Output State Tip
+            if (outTipHalo) {
+                const s = 1.0 + 0.2 * Math.sin(now * 0.005);
+                outTipHalo.scale.set(s, s, s);
+            }
+
+            // Smooth Camera Preset Transitions
+            if (camTween && camera && controls) {
+                camera.position.lerp(camTween.pos, 0.09);
+                controls.target.lerp(camTween.target, 0.09);
+                if (camera.position.distanceTo(camTween.pos) < 0.04) {
+                    camTween = null;
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('threeViewport');
+            if (container && renderer && camera) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        });
+
+        window.onload = function () {
+            initThreeScene();
+            initEventListeners();
+            selectGate('X');
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

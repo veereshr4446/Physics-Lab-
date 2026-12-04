@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qubit Using Electron Spin (Spin-1/2 Quantum Bit) — 2D Lab | Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #060b16;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 28, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #22d3ee;
+            border: 2px solid #060b16;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#060b16] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#091022]/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shadow-lg">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 border border-cyan-300/30">
+                    <!-- Spin-1/2 Quantum Vector SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <ellipse cx="12" cy="14" rx="7" ry="2.8" stroke-dasharray="2 2" />
+                        <circle cx="12" cy="12" r="4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v16M9 5l3-3 3 3" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            QUANTUM PHYSICS &amp; APPLICATIONS • SOLID-STATE SPIN QUBITS
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Qubit Using Electron Spin (Spin-1/2 Quantum Bit) — 2D Physics &amp; Engineering Lab
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Laboratory Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-grow flex flex-col gap-5">
+
+        <!-- Top Control Bar: Quantum State Presets, Microwave ESR Pulses, & Stern-Gerlach Firing -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Panel 1: Spin-1/2 Qubit State Preparation (5 Cols) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border-t-2 border-t-cyan-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                        1. Prepare Electron Spin Qubit State |ψ⟩
+                    </h2>
+                    <span id="stateClassBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-bold">
+                        Spin-Up |0⟩
+                    </span>
+                </div>
+
+                <!-- Canonical Basis & Superposition Presets -->
+                <div class="grid grid-cols-5 gap-1.5 font-mono-tech">
+                    <button data-preset="0"  class="spin-preset-btn active py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs shadow-md shadow-cyan-500/20 transition">|0⟩ ↑</button>
+                    <button data-preset="1"  class="spin-preset-btn py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">|1⟩ ↓</button>
+                    <button data-preset="+"  class="spin-preset-btn py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">|+⟩</button>
+                    <button data-preset="-"  class="spin-preset-btn py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">|-⟩</button>
+                    <button data-preset="+i" class="spin-preset-btn py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">|+i⟩</button>
+                </div>
+
+                <!-- Sliders for Polar Angle θ, Azimuthal Phase φ, and External Magnetic Field B_0 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <label for="thetaSlider" class="text-slate-300 font-semibold">Polar θ</label>
+                            <span id="thetaValLabel" class="font-mono-tech font-bold text-cyan-300">0°</span>
+                        </div>
+                        <input id="thetaSlider" type="range" min="0" max="180" step="1" value="0" class="w-full">
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <label for="phiSlider" class="text-slate-300 font-semibold">Phase φ</label>
+                            <span id="phiValLabel" class="font-mono-tech font-bold text-violet-300">0°</span>
+                        </div>
+                        <input id="phiSlider" type="range" min="0" max="360" step="1" value="0" class="w-full">
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <label for="bFieldSlider" class="text-slate-300 font-semibold">Field B₀</label>
+                            <span id="bFieldValLabel" class="font-mono-tech font-bold text-amber-300">1.50 T</span>
+                        </div>
+                        <input id="bFieldSlider" type="range" min="0.5" max="5.0" step="0.1" value="1.5" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Microwave ESR / Rabi Pulse Gate Control (4 Cols) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border-t-2 border-t-emerald-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        2. Microwave ESR Control (B₁ Pulse)
+                    </h2>
+                    <span id="esrFreqBadge" class="font-mono-tech text-[11px] text-emerald-300 font-bold">
+                        f_L = 42.04 GHz
+                    </span>
+                </div>
+
+                <p class="text-[11px] text-slate-300 leading-snug">
+                    Apply resonant microwave magnetic field <span class="font-mono-tech text-emerald-300 font-bold">B₁ ⊥ B₀</span> at Larmor frequency <span class="font-mono-tech">f_L</span> to drive coherent Rabi rotations:
+                </p>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnPiHalfPulse" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20 transition flex flex-col items-center">
+                        <span>π/2 Microwave Pulse</span>
+                        <span class="text-[10px] font-mono-tech font-bold opacity-85">Creates Superposition (|0⟩→|+⟩)</span>
+                    </button>
+                    <button id="btnPiPulse" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition flex flex-col items-center">
+                        <span>π Microwave Pulse</span>
+                        <span class="text-[10px] font-mono-tech font-bold opacity-85">ESR Spin-Flip (|0⟩ ↔ |1⟩)</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <span class="text-slate-400">Larmor Precession:</span>
+                    <button id="btnTogglePrecess" class="font-mono-tech font-bold text-cyan-300 hover:text-cyan-200 transition">
+                        ● Active (ω_L = γ_e B₀)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 3: Stern-Gerlach Projective Measurement (3 Cols) -->
+            <div class="lg:col-span-3 lab-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border-t-2 border-t-rose-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">
+                        3. Stern-Gerlach Detector
+                    </h2>
+                    <span id="totalShotsBadge" class="font-mono-tech text-[11px] text-slate-300 font-bold">
+                        N = 0
+                    </span>
+                </div>
+
+                <p class="text-[11px] text-slate-300 leading-snug">
+                    Inhomogeneous gradient <span class="font-mono-tech text-rose-300">∂B_z/∂z</span> deflects spin into discrete quantized spots:
+                </p>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnFireOne" class="py-2.5 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs shadow-md transition">
+                        ⚡ Fire 1 e⁻
+                    </button>
+                    <button id="btnFireHundred" class="py-2.5 px-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs shadow-md transition">
+                        🚀 Burst 100 e⁻
+                    </button>
+                </div>
+
+                <button id="btnResetCounts" class="w-full py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition">
+                    ↺ Clear Detector Screen &amp; Counts
+                </button>
+            </div>
+        </section>
+
+        <!-- Primary 2D Multi-Panel Simulation Stage (High-DPI HTML5 2D Canvas) -->
+        <section class="lab-panel rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <h2 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                        2D Quantum Spin Laboratory Stage: Larmor Precession, Zeeman Splitting &amp; Stern-Gerlach Measurement
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono-tech">
+                    <span class="text-cyan-300 font-bold">● |0⟩ Spin-Up (+ħ/2, Low E)</span>
+                    <span class="text-rose-400 font-bold">● |1⟩ Spin-Down (-ħ/2, High E)</span>
+                    <span class="text-amber-300 font-bold">● μ_s (Magnetic Moment)</span>
+                </div>
+            </div>
+
+            <!-- Responsive Multi-Panel 2D Canvas -->
+            <div class="relative w-full h-[540px] sm:h-[490px] lg:h-[465px] bg-[#050914]">
+                <canvas id="spinLabCanvas2D"></canvas>
+            </div>
+        </section>
+
+        <!-- Bottom Row: Live Quantum Spinor & Zeeman Telemetry (6 Cols) + Curriculum Modules (6 Cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- Live Quantum Spinor & Physical Telemetry Card -->
+            <div class="lg:col-span-6 lab-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-300">
+                        Live Spin-1/2 Quantum State &amp; Physical Telemetry
+                    </h3>
+                    <span class="font-mono-tech text-[11px] text-slate-400">g_s ≈ 2.0023 • μ_B = 57.88 μeV/T</span>
+                </div>
+
+                <!-- Dirac Ket & 2x1 Spinor Column Vector -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-950/90 p-3 rounded-xl border border-slate-800 font-mono-tech">
+                    <div class="sm:col-span-8 space-y-1">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Dirac Ket Wavefunction</div>
+                        <div id="diracKetReadout" class="text-xs sm:text-sm font-bold text-white break-words">
+                            |ψ⟩ = (1.000)|0⟩ + (0.000)|1⟩
+                        </div>
+                        <div id="spinExpectReadout" class="text-[11px] text-cyan-300">
+                            ⟨S_x⟩ = 0.00 ħ/2 • ⟨S_y⟩ = 0.00 ħ/2 • ⟨S_z⟩ = +1.00 ħ/2
+                        </div>
+                    </div>
+                    <div class="sm:col-span-4 flex items-center justify-end gap-2">
+                        <span class="text-xs text-slate-400">χ =</span>
+                        <div class="border-l-2 border-r-2 border-cyan-400 px-3 py-1 rounded text-right text-xs font-bold text-cyan-200">
+                            <div id="spinorAlphaVal">1.000</div>
+                            <div id="spinorBetaVal">0.000</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zeeman Energy Gap, Larmor Frequency & Born Rule Probabilities -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tech">
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Zeeman Gap ΔE</div>
+                        <div id="zeemanEnergyVal" class="text-sm font-extrabold text-amber-300 mt-0.5">173.8 μeV</div>
+                        <div class="text-[10px] text-slate-500">ΔE = g_s μ_B B₀</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Larmor Freq f_L</div>
+                        <div id="larmorFreqVal" class="text-sm font-extrabold text-emerald-300 mt-0.5">42.04 GHz</div>
+                        <div class="text-[10px] text-slate-500">Microwave Band</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">P(|0⟩ ↑) Born</div>
+                        <div id="prob0Val" class="text-sm font-extrabold text-cyan-300 mt-0.5">100.0%</div>
+                        <div id="obs0Val" class="text-[10px] text-slate-400">Obs: 0 (0.0%)</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">P(|1⟩ ↓) Born</div>
+                        <div id="prob1Val" class="text-sm font-extrabold text-rose-400 mt-0.5">0.0%</div>
+                        <div id="obs1Val" class="text-[10px] text-slate-400">Obs: 0 (0.0%)</div>
+                    </div>
+                </div>
+
+                <!-- Born Probability Visual Comparison Bars -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-[11px] font-mono-tech">
+                        <span class="text-cyan-300 font-bold">Spin-Up |0⟩ (+ħ/2): cos²(θ/2)</span>
+                        <span class="text-rose-400 font-bold">Spin-Down |1⟩ (-ħ/2): sin²(θ/2)</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex border border-slate-700">
+                        <div id="barProb0" class="h-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all duration-300" style="width: 100%"></div>
+                        <div id="barProb1" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Engineering Curriculum Modules Card -->
+            <div class="lg:col-span-6 lab-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+                            Engineering Curriculum Notes — Electron Spin Qubits
+                        </h3>
+                        <span class="text-[11px] text-slate-400 font-semibold">4 Core Concepts</span>
+                    </div>
+
+                    <!-- Curriculum Tab Buttons -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-3">
+                        <button data-tab="0" class="curr-tab-btn active py-2 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] transition">
+                            1. Spin-1/2 &amp; μ_s
+                        </button>
+                        <button data-tab="1" class="curr-tab-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">
+                            2. Zeeman &amp; ESR
+                        </button>
+                        <button data-tab="2" class="curr-tab-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">
+                            3. Stern-Gerlach
+                        </button>
+                        <button data-tab="3" class="curr-tab-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">
+                            4. Silicon Qubits
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Curriculum Content Box -->
+                    <div id="curriculumContentBox" class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200 space-y-2 leading-relaxed min-h-[145px]">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                    <span>💡 Tip: Press <strong class="text-emerald-300">π/2 Microwave Pulse</strong> on |0⟩, then <strong class="text-indigo-300">Burst 100 e⁻</strong> to verify 50/50 collapse!</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * QUBIT USING ELECTRON SPIN (SPIN-1/2 QUANTUM BIT) — 2D PHYSICS SIMULATION
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        // Physical Constants for Electron Spin-1/2
+        const G_ELECTRON = 2.002319;
+        const MU_B_UEV_PER_T = 57.8838;   // Bohr magneton in micro-eV / Tesla
+        const GAMMA_E_GHZ_PER_T = 28.0249; // Electron gyromagnetic ratio in GHz / Tesla
+
+        const CURRICULUM_TABS = [
+            {
+                title: '1. Intrinsic Electron Spin-1/2 & Magnetic Dipole Moment (μ_s)',
+                body: `
+                    <p><strong class="text-cyan-300">Quantum Angular Momentum:</strong> An electron possesses an intrinsic spin quantum number <span class="font-mono-tech text-amber-300">s = 1/2</span> with total magnitude <span class="font-mono-tech">|S| = √(s(s+1))ħ = (√3/2)ħ</span>. Along any quantization axis (z), only two discrete eigenvalues exist: <span class="font-mono-tech text-cyan-300">S_z = +ħ/2 (|0⟩, Spin-Up)</span> and <span class="font-mono-tech text-rose-400">S_z = -ħ/2 (|1⟩, Spin-Down)</span>.</p>
+                    <p><strong class="text-amber-300">Anti-Parallel Magnetic Moment:</strong> Because the electron carries negative charge (<span class="font-mono-tech">-e</span>), its spin magnetic dipole moment points <em>opposite</em> to its spin angular momentum: <span class="font-mono-tech text-amber-200">μ_s = -g_s μ_B (S / ħ)</span>, where <span class="font-mono-tech">g_s ≈ 2.0023</span>.</p>
+                `
+            },
+            {
+                title: '2. Zeeman Energy Level Splitting & Microwave ESR Control',
+                body: `
+                    <p><strong class="text-amber-300">Zeeman Splitting (H = -μ_s · B₀):</strong> In an external magnetic field <span class="font-mono-tech">B₀ ẑ</span>, the spin degeneracy lifts into two energy levels separated by <span class="font-mono-tech text-amber-300">ΔE = g_s μ_B B₀ = ħ ω_L</span>. Because <span class="font-mono-tech">μ_s</span> is anti-parallel to <span class="font-mono-tech">S</span>, <span class="font-mono-tech text-cyan-300">Spin-Up |0⟩</span> has lower energy (<span class="font-mono-tech">E₀ = -½ħω_L</span>) and <span class="font-mono-tech text-rose-400">Spin-Down |1⟩</span> has higher energy (<span class="font-mono-tech">E₁ = +½ħω_L</span>).</p>
+                    <p><strong class="text-emerald-300">Electron Spin Resonance (ESR):</strong> Applying an oscillating transverse microwave field <span class="font-mono-tech">B₁ cos(ω_L t) x̂</span> at <span class="font-mono-tech">f_L ≈ 28.02 GHz/T</span> drives Rabi oscillations: a <span class="font-mono-tech">π/2</span> pulse creates equal superposition <span class="font-mono-tech">|+⟩</span>, while a <span class="font-mono-tech">π</span> pulse executes a NOT flip <span class="font-mono-tech">|0⟩ ↔ |1⟩</span>.</p>
+                `
+            },
+            {
+                title: '3. Stern-Gerlach Spatial Quantization & Wavefunction Collapse',
+                body: `
+                    <p><strong class="text-rose-300">Inhomogeneous Magnetic Force:</strong> When a spin-1/2 electron beam traverses a non-uniform magnetic field (<span class="font-mono-tech">∂B_z/∂z ≠ 0</span>), it experiences a vertical Stern-Gerlach force <span class="font-mono-tech text-amber-300">F_z = μ_z (∂B_z/∂z)</span>.</p>
+                    <p><strong class="text-cyan-300">Projective Measurement (Born Rule):</strong> Unlike classical magnets that form a continuous smear, a quantum state <span class="font-mono-tech">|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩</span> collapses discretely onto only two spots: <span class="font-mono-tech text-cyan-300">+ħ/2</span> with probability <span class="font-mono-tech">P(|0⟩) = cos²(θ/2)</span> and <span class="font-mono-tech text-rose-400">-ħ/2</span> with <span class="font-mono-tech">P(|1⟩) = sin²(θ/2)</span>.</p>
+                `
+            },
+            {
+                title: '4. Engineering Implementation: Silicon Quantum Dot Spin Qubits',
+                body: `
+                    <p><strong class="text-cyan-300">Loss-DiVincenzo Architecture:</strong> In modern CMOS-compatible semiconductor quantum processors (Si/SiGe or Si-MOS quantum dots), a single electron is electrostatically trapped inside a nanoscale potential well at cryogenic temperatures (<span class="font-mono-tech">T ≈ 20–100 mK</span> so <span class="font-mono-tech">k_B T ≪ ΔE</span>).</p>
+                    <p><strong class="text-emerald-300">Engineering Advantages:</strong> Using isotopically purified <span class="font-mono-tech">²⁸Si</span> (zero nuclear spin) eliminates hyperfine decoherence, achieving coherence times <span class="font-mono-tech">T₂* &gt; 20 μs</span>, single-qubit gate fidelities <span class="font-mono-tech">&gt; 99.9%</span>, and nanoscale footprint (~50 nm) leveraging standard semiconductor foundry fabrication.</p>
+                `
+            }
+        ];
+
+        const sim = {
+            thetaDeg: 0,
+            phiDeg: 0,
+            bFieldT: 1.5,
+            precessing: true,
+            larmorPhase: 0,
+            // Smooth animation target for Rabi pulses
+            animatingTheta: false,
+            targetThetaDeg: 0,
+            // Microwave B1 pulse flash timer (seconds remaining)
+            mwPulseTimer: 0,
+            mwPulseLabel: '',
+            // Stern-Gerlach flying electron wave-packets & detector hits
+            particles: [],
+            hitsUp: 0,
+            hitsDown: 0,
+            detectorDots: []
+        };
+
+        const DEG2RAD = Math.PI / 180;
+
+        function getSpinorAmplitudes() {
+            const th = sim.thetaDeg * DEG2RAD;
+            const ph = sim.phiDeg * DEG2RAD;
+            const alpha = { re: Math.cos(th / 2), im: 0 };
+            const sHalf = Math.sin(th / 2);
+            const beta = { re: sHalf * Math.cos(ph), im: sHalf * Math.sin(ph) };
+            const p0 = alpha.re * alpha.re + alpha.im * alpha.im;
+            const p1 = beta.re * beta.re + beta.im * beta.im;
+            return { alpha, beta, p0, p1 };
+        }
+
+        function formatComplex(z) {
+            const re = Math.abs(z.re) < 1e-4 ? 0 : z.re;
+            const im = Math.abs(z.im) < 1e-4 ? 0 : z.im;
+            if (im === 0) return re.toFixed(3);
+            if (re === 0) {
+                if (Math.abs(im - 1) < 1e-3) return 'i';
+                if (Math.abs(im + 1) < 1e-3) return '-i';
+                return `${im.toFixed(3)}i`;
+            }
+            const sign = im >= 0 ? '+' : '-';
+            return `${re.toFixed(3)}${sign}${Math.abs(im).toFixed(3)}i`;
+        }
+
+        function classifySpinState(th, ph) {
+            if (th < 1) return 'Spin-Up |0⟩ (↑)';
+            if (th > 179) return 'Spin-Down |1⟩ (↓)';
+            if (Math.abs(th - 90) < 1.5) {
+                const p = ((ph % 360) + 360) % 360;
+                if (p < 2 || p > 358) return 'Superposition |+⟩';
+                if (Math.abs(p - 180) < 2) return 'Superposition |-⟩';
+                if (Math.abs(p - 90) < 2) return 'Superposition |+i⟩';
+                if (Math.abs(p - 270) < 2) return 'Superposition |-i⟩';
+                return 'Equatorial Superpos.';
+            }
+            return 'General Spinor |ψ⟩';
+        }
+
+        function updateTelemetryUI() {
+            const { alpha, beta, p0, p1 } = getSpinorAmplitudes();
+            const thRad = sim.thetaDeg * DEG2RAD;
+            const phRad = sim.phiDeg * DEG2RAD;
+
+            const sx = Math.sin(thRad) * Math.cos(phRad);
+            const sy = Math.sin(thRad) * Math.sin(phRad);
+            const sz = Math.cos(thRad);
+
+            const deltaE_ueV = G_ELECTRON * MU_B_UEV_PER_T * sim.bFieldT;
+            const freq_GHz = GAMMA_E_GHZ_PER_T * sim.bFieldT;
+
+            document.getElementById('thetaSlider').value = Math.round(sim.thetaDeg);
+            document.getElementById('phiSlider').value = Math.round(sim.phiDeg);
+            document.getElementById('bFieldSlider').value = sim.bFieldT.toFixed(1);
+
+            document.getElementById('thetaValLabel').textContent = `${sim.thetaDeg.toFixed(0)}°`;
+            document.getElementById('phiValLabel').textContent = `${sim.phiDeg.toFixed(0)}°`;
+            document.getElementById('bFieldValLabel').textContent = `${sim.bFieldT.toFixed(2)} T`;
+            document.getElementById('esrFreqBadge').textContent = `f_L = ${freq_GHz.toFixed(2)} GHz`;
+            document.getElementById('stateClassBadge').textContent = classifySpinState(sim.thetaDeg, sim.phiDeg);
+
+            document.getElementById('diracKetReadout').textContent =
+                `|ψ⟩ = (${formatComplex(alpha)})|0⟩ + (${formatComplex(beta)})|1⟩`;
+            document.getElementById('spinExpectReadout').textContent =
+                `⟨S_x⟩ = ${sx >= 0 ? '+' : ''}${sx.toFixed(2)} ħ/2 • ⟨S_y⟩ = ${sy >= 0 ? '+' : ''}${sy.toFixed(2)} ħ/2 • ⟨S_z⟩ = ${sz >= 0 ? '+' : ''}${sz.toFixed(2)} ħ/2`;
+
+            document.getElementById('spinorAlphaVal').textContent = formatComplex(alpha);
+            document.getElementById('spinorBetaVal').textContent = formatComplex(beta);
+
+            document.getElementById('zeemanEnergyVal').textContent = `${deltaE_ueV.toFixed(1)} μeV`;
+            document.getElementById('larmorFreqVal').textContent = `${freq_GHz.toFixed(2)} GHz`;
+
+            const p0Pct = (p0 * 100).toFixed(1);
+            const p1Pct = (p1 * 100).toFixed(1);
+            document.getElementById('prob0Val').textContent = `${p0Pct}%`;
+            document.getElementById('prob1Val').textContent = `${p1Pct}%`;
+            document.getElementById('barProb0').style.width = `${p0Pct}%`;
+            document.getElementById('barProb1').style.width = `${p1Pct}%`;
+
+            const total = sim.hitsUp + sim.hitsDown;
+            document.getElementById('totalShotsBadge').textContent = `N = ${total}`;
+            const obs0Pct = total > 0 ? ((sim.hitsUp / total) * 100).toFixed(1) : '0.0';
+            const obs1Pct = total > 0 ? ((sim.hitsDown / total) * 100).toFixed(1) : '0.0';
+            document.getElementById('obs0Val').textContent = `Obs: ${sim.hitsUp} (${obs0Pct}%)`;
+            document.getElementById('obs1Val').textContent = `Obs: ${sim.hitsDown} (${obs1Pct}%)`;
+        }
+
+        function fireElectrons(count) {
+            const { p0 } = getSpinorAmplitudes();
+            for (let i = 0; i < count; i++) {
+                const outcomeUp = Math.random() < p0;
+                if (count === 1) {
+                    // Launch single visible wave-packet across the Stern-Gerlach apparatus
+                    sim.particles.push({
+                        progress: 0,
+                        outcomeUp,
+                        speed: 0.72,
+                        jitterY: (Math.random() - 0.5) * 10
+                    });
+                } else {
+                    // Stagger burst wave-packets for smooth visual stream
+                    if (i < 28) {
+                        sim.particles.push({
+                            progress: -i * 0.035,
+                            outcomeUp,
+                            speed: 1.05 + Math.random() * 0.25,
+                            jitterY: (Math.random() - 0.5) * 12
+                        });
+                    } else {
+                        registerDetectorHit(outcomeUp);
+                    }
+                }
+            }
+            updateTelemetryUI();
+        }
+
+        function registerDetectorHit(outcomeUp) {
+            if (outcomeUp) sim.hitsUp++;
+            else sim.hitsDown++;
+
+            sim.detectorDots.push({
+                outcomeUp,
+                dx: (Math.random() - 0.5) * 12,
+                dy: (Math.random() - 0.5) * 14
+            });
+            if (sim.detectorDots.length > 260) {
+                sim.detectorDots.shift();
+            }
+            updateTelemetryUI();
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D MULTI-PANEL QUANTUM SPIN LABORATORY CANVAS RENDERER
+         * ============================================================================
+         */
+        function drawArrow2D(ctx, x1, y1, x2, y2, color, lineWidth = 2.5, headLen = 9) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(ang - 0.38), y2 - headLen * Math.sin(ang - 0.38));
+            ctx.lineTo(x2 - headLen * Math.cos(ang + 0.38), y2 - headLen * Math.sin(ang + 0.38));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderSpinLabCanvas(timeSec) {
+            const canvas = document.getElementById('spinLabCanvas2D');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(320, Math.floor(rect.width));
+            const H = Math.max(360, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Deep Laboratory Grid Background
+            ctx.fillStyle = '#050914';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 32) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+            }
+            for (let gy = 0; gy < H; gy += 32) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+
+            // Responsive Layout: 3 Columns on Desktop, Stacked Grid on Mobile
+            const isMobile = W < 820;
+            const pA = isMobile
+                ? { x: 8, y: 8, w: W * 0.52 - 12, h: H * 0.50 - 12 }
+                : { x: 10, y: 10, w: W * 0.33 - 14, h: H - 20 };
+            const pC = isMobile
+                ? { x: W * 0.52 + 4, y: 8, w: W * 0.48 - 12, h: H * 0.50 - 12 }
+                : { x: W * 0.72 + 4, y: 10, w: W * 0.28 - 14, h: H - 20 };
+            const pB = isMobile
+                ? { x: 8, y: H * 0.50 + 4, w: W - 16, h: H * 0.50 - 12 }
+                : { x: W * 0.33 + 4, y: 10, w: W * 0.39 - 8, h: H - 20 };
+
+            // Draw Panel Borders
+            [pA, pB, pC].forEach(box => {
+                ctx.fillStyle = 'rgba(13, 20, 38, 0.75)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // =========================================================================
+            // PANEL A: 2D ELECTRON SPIN-1/2, LARMOR PRECESSION & ZEEMAN SPLITTING
+            // =========================================================================
+            drawPanelA_SpinAndZeeman(ctx, pA, timeSec);
+
+            // =========================================================================
+            // PANEL B: 2D STERN-GERLACH APPARATUS & WAVEFUNCTION COLLAPSE
+            // =========================================================================
+            drawPanelB_SternGerlach(ctx, pB, timeSec);
+
+            // =========================================================================
+            // PANEL C: 2D BLOCH CIRCLE (X-Z PLANE) & SPINOR PHASORS (α, β)
+            // =========================================================================
+            drawPanelC_BlochAndSpinor(ctx, pC);
+
+            // Prominent Creator Watermark Inside Viewport
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.90)';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', pB.x + pB.w - 12, pB.y + pB.h - 10);
+        }
+
+        function drawPanelA_SpinAndZeeman(ctx, box, timeSec) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+            ctx.clip();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('A. SPIN-1/2 & LARMOR PRECESSION', box.x + 12, box.y + 20);
+
+            // Split Panel A into Left (Spinning Electron in B0) and Right (Zeeman Energy Diagram)
+            const eCx = box.x + box.w * 0.34;
+            const eCy = box.y + box.h * 0.54;
+            const vecR = Math.min(box.w * 0.23, box.h * 0.26, 76);
+
+            // External Magnetic Field B0 Vertical Lines
+            const lineCount = 5;
+            const spanX = vecR * 1.65;
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < lineCount; i++) {
+                const lx = eCx - spanX / 2 + (spanX / (lineCount - 1)) * i;
+                drawArrow2D(ctx, lx, eCy + vecR + 28, lx, eCy - vecR - 28, 'rgba(56, 189, 248, 0.28)', 1.2, 6);
+            }
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`B₀ = ${sim.bFieldT.toFixed(1)} T (↑)`, eCx, eCy - vecR - 34);
+
+            // Microwave B1 Oscillating Wave Overlay when ESR pulse is active
+            if (sim.mwPulseTimer > 0) {
+                ctx.save();
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let wx = -vecR - 18; wx <= vecR + 18; wx += 3) {
+                    const wy = eCy + Math.sin(wx * 0.24 - timeSec * 24) * 14;
+                    if (wx === -vecR - 18) ctx.moveTo(eCx + wx, wy);
+                    else ctx.lineTo(eCx + wx, wy);
+                }
+                ctx.stroke();
+                ctx.fillStyle = '#34d399';
+                ctx.font = 'bold 10px monospace';
+                ctx.fillText(`ESR B₁ (${sim.mwPulseLabel})`, eCx, eCy + vecR + 44);
+                ctx.restore();
+            }
+
+            // Compute Spin Vector Projection with Larmor Precession
+            const thRad = sim.thetaDeg * DEG2RAD;
+            const totalPhi = sim.phiDeg * DEG2RAD + sim.larmorPhase;
+            const sinT = Math.sin(thRad);
+            const cosT = Math.cos(thRad);
+
+            // Larmor Precession Elliptical Orbit Track
+            if (sinT > 0.04) {
+                const orbitY = eCy - cosT * vecR;
+                const rx = sinT * vecR;
+                const ry = rx * 0.30;
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.ellipse(eCx, orbitY, rx, ry, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Electron Charge Sphere (Glowing Indigo/Cyan Cloud)
+            const eGrad = ctx.createRadialGradient(eCx - 5, eCy - 5, 2, eCx, eCy, 22);
+            eGrad.addColorStop(0, '#ffffff');
+            eGrad.addColorStop(0.35, '#38bdf8');
+            eGrad.addColorStop(0.85, 'rgba(37, 99, 235, 0.55)');
+            eGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+            ctx.fillStyle = eGrad;
+            ctx.beginPath();
+            ctx.arc(eCx, eCy, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('e⁻', eCx, eCy + 4);
+
+            // Spin Angular Momentum Vector S (Cyan) & Opposite Magnetic Moment μ_s (Amber)
+            const projX = sinT * Math.cos(totalPhi) * vecR;
+            const projY = -cosT * vecR + sinT * Math.sin(totalPhi) * vecR * 0.30;
+
+            // S Vector
+            drawArrow2D(ctx, eCx, eCy, eCx + projX, eCy + projY, '#22d3ee', 3.2, 10);
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText('S', eCx + projX * 1.16, eCy + projY * 1.16);
+
+            // Anti-parallel Magnetic Dipole Moment μ_s = -g_s μ_B S / ħ
+            drawArrow2D(ctx, eCx, eCy, eCx - projX * 0.85, eCy - projY * 0.85, '#fbbf24', 2.6, 9);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText('μ_s', eCx - projX * 1.03, eCy - projY * 1.03);
+
+            // RIGHT SUB-DIAGRAM: ZEEMAN ENERGY LEVEL SPLITTING (E_0 vs E_1)
+            const zLeft = box.x + box.w * 0.64;
+            const zRight = box.x + box.w - 14;
+            const zMidX = (zLeft + zRight) * 0.5;
+            const zCenterY = box.y + box.h * 0.54;
+            // Energy gap scales visually with B0
+            const gapPx = 26 + ((sim.bFieldT - 0.5) / 4.5) * 52;
+            const yHigh = zCenterY - gapPx; // |1> Spin-Down (Higher Energy)
+            const yLow = zCenterY + gapPx;  // |0> Spin-Up (Lower Energy)
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('ZEEMAN LEVELS', zMidX, box.y + 38);
+
+            // Zero-field reference dashed line
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(zLeft, zCenterY);
+            ctx.lineTo(zRight, zCenterY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Upper Level |1> (Spin-Down, +1/2 hbar omega_L)
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(zLeft + 4, yHigh);
+            ctx.lineTo(zRight - 4, yHigh);
+            ctx.stroke();
+            ctx.fillStyle = '#fda4af';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText('|1⟩ ↓ (E₁ = +½ħω_L)', zMidX, yHigh - 7);
+
+            // Lower Level |0> (Spin-Up, -1/2 hbar omega_L)
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(zLeft + 4, yLow);
+            ctx.lineTo(zRight - 4, yLow);
+            ctx.stroke();
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText('|0⟩ ↑ (E₀ = -½ħω_L)', zMidX, yLow + 14);
+
+            // Double-headed Energy Gap ΔE Arrow
+            drawArrow2D(ctx, zMidX, yLow - 3, zMidX, yHigh + 3, '#fbbf24', 1.6, 6);
+            drawArrow2D(ctx, zMidX, yHigh + 3, zMidX, yLow - 3, '#fbbf24', 1.6, 6);
+
+            const dE = (G_ELECTRON * MU_B_UEV_PER_T * sim.bFieldT).toFixed(0);
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(`ΔE=${dE}μeV`, zMidX, zCenterY - 4);
+
+            // Population Occupancy Dots on Energy Levels
+            const { p0, p1 } = getSpinorAmplitudes();
+            if (p0 > 0.02) {
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(zLeft + 14, yLow, 4 + 4 * p0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            if (p1 > 0.02) {
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(zLeft + 14, yHigh, 4 + 4 * p1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawPanelB_SternGerlach(ctx, box, timeSec) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+            ctx.clip();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('B. STERN-GERLACH QUANTIZATION & COLLAPSE', box.x + 12, box.y + 20);
+
+            const cy = box.y + box.h * 0.52;
+            const srcX = box.x + 36;
+            const magX1 = box.x + box.w * 0.25;
+            const magX2 = box.x + box.w * 0.56;
+            const detX = box.x + box.w * 0.80;
+            const spreadY = Math.min(box.h * 0.29, 78);
+
+            // 1. Electron Source / Spin Preparator Box
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(srcX - 24, cy - 22, 48, 44, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('e⁻ GUN', srcX, cy - 3);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('|ψ⟩', srcX, cy + 11);
+
+            // 2. Inhomogeneous Stern-Gerlach Magnet Pole Pieces (Pointed N Top, Grooved S Bottom)
+            const magW = magX2 - magX1;
+            const magMidX = (magX1 + magX2) * 0.5;
+
+            // North Pole (Sharp Wedge Pointing Down -> Strong Field Gradient ∂Bz/∂z)
+            ctx.fillStyle = 'rgba(225, 29, 72, 0.28)';
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(magX1, cy - spreadY - 34);
+            ctx.lineTo(magX2, cy - spreadY - 34);
+            ctx.lineTo(magX2, cy - 32);
+            ctx.lineTo(magMidX, cy - 16);
+            ctx.lineTo(magX1, cy - 32);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fecdd3';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText('N (∂B_z/∂z)', magMidX, cy - spreadY - 16);
+
+            // South Pole (Flat/Grooved Base)
+            ctx.fillStyle = 'rgba(2, 132, 199, 0.28)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(magX1, cy + 24);
+            ctx.lineTo(magX2, cy + 24);
+            ctx.lineTo(magX2, cy + spreadY + 34);
+            ctx.lineTo(magX1, cy + spreadY + 34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillText('S POLE', magMidX, cy + spreadY + 23);
+
+            // Dashed Quantum Beam Trajectory Guides (Upper |0> Path & Lower |1> Path)
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.30)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(srcX + 24, cy);
+            ctx.lineTo(magX1, cy);
+            ctx.quadraticCurveTo(magX2, cy - spreadY * 0.45, detX, cy - spreadY);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.30)';
+            ctx.beginPath();
+            ctx.moveTo(magX1, cy);
+            ctx.quadraticCurveTo(magX2, cy + spreadY * 0.45, detX, cy + spreadY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 3. Detector Screen Vertical Bar
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(detX, cy - spreadY - 24);
+            ctx.lineTo(detX, cy + spreadY + 24);
+            ctx.stroke();
+
+            // Target Spot Rings (+ħ/2 Top, -ħ/2 Bottom)
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(detX, cy - spreadY, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(detX, cy + spreadY, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Accumulated Detector Hits
+            sim.detectorDots.forEach(dot => {
+                const dyBase = dot.outcomeUp ? (cy - spreadY) : (cy + spreadY);
+                ctx.fillStyle = dot.outcomeUp ? 'rgba(34, 211, 238, 0.85)' : 'rgba(251, 113, 133, 0.85)';
+                ctx.beginPath();
+                ctx.arc(detX + dot.dx * 0.4, dyBase + dot.dy, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 4. Live Histogram Bars Next to Detector Screen
+            const total = Math.max(1, sim.hitsUp + sim.hitsDown);
+            const maxBarW = Math.max(26, (box.x + box.w - detX - 18));
+            const upBarW = (sim.hitsUp / total) * maxBarW;
+            const dnBarW = (sim.hitsDown / total) * maxBarW;
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.fillRect(detX + 8, cy - spreadY - 8, upBarW, 16);
+            ctx.fillStyle = '#67e8f9';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`|0⟩ +ħ/2 (${sim.hitsUp})`, detX + 8, cy - spreadY - 14);
+
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(detX + 8, cy + spreadY - 8, dnBarW, 16);
+            ctx.fillStyle = '#fda4af';
+            ctx.fillText(`|1⟩ -ħ/2 (${sim.hitsDown})`, detX + 8, cy + spreadY + 21);
+
+            // 5. Animate Flying Electron Wave-Packets
+            sim.particles.forEach(p => {
+                if (p.progress < 0) return;
+                const t = p.progress;
+                let px, py;
+                const entryFrac = (magX1 - (srcX + 24)) / (detX - (srcX + 24));
+                if (t < entryFrac) {
+                    const u = t / entryFrac;
+                    px = (srcX + 24) + u * (magX1 - (srcX + 24));
+                    py = cy + p.jitterY * (1 - u);
+                } else {
+                    const u = (t - entryFrac) / (1 - entryFrac);
+                    px = magX1 + u * (detX - magX1);
+                    const targetY = p.outcomeUp ? (cy - spreadY) : (cy + spreadY);
+                    py = cy + (targetY - cy) * (u * u);
+                }
+
+                const pColor = p.outcomeUp ? '#22d3ee' : '#fb7185';
+                const glow = ctx.createRadialGradient(px, py, 1, px, py, 12);
+                glow.addColorStop(0, '#ffffff');
+                glow.addColorStop(0.4, pColor);
+                glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(px, py, 12, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawPanelC_BlochAndSpinor(ctx, box) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+            ctx.clip();
+
+            ctx.fillStyle = '#c4b5fd';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('C. 2D BLOCH CIRCLE & SPINOR', box.x + 12, box.y + 20);
+
+            // Top Half: 2D Bloch Circle Cross-Section (X-Z Plane)
+            const cx = box.x + box.w * 0.50;
+            const cy = box.y + box.h * 0.36;
+            const R = Math.min(box.w * 0.31, box.h * 0.21, 68);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Axes
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+            ctx.beginPath();
+            ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy);
+            ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy + R + 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('|0⟩ (↑)', cx, cy - R - 13);
+            ctx.fillStyle = '#fb7185';
+            ctx.fillText('|1⟩ (↓)', cx, cy + R + 18);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('|+⟩', cx + R + 16, cy + 3);
+            ctx.fillText('|-⟩', cx - R - 16, cy + 3);
+
+            // Bloch State Vector Arrow
+            const thRad = sim.thetaDeg * DEG2RAD;
+            const vx = Math.sin(thRad) * R;
+            const vz = Math.cos(thRad) * R;
+            drawArrow2D(ctx, cx, cy, cx + vx, cy - vz, '#38bdf8', 3, 9);
+
+            // Polar Angle θ Arc
+            if (sim.thetaDeg > 4) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, R * 0.35, -Math.PI / 2, -Math.PI / 2 + thRad, false);
+                ctx.stroke();
+            }
+
+            // Bottom Half: Dual Complex Spinor Phasor Circles (α and β)
+            const { alpha, beta } = getSpinorAmplitudes();
+            const pR = Math.min(box.w * 0.16, box.h * 0.12, 36);
+            const py = box.y + box.h * 0.78;
+            const p1x = box.x + box.w * 0.28;
+            const p2x = box.x + box.w * 0.72;
+
+            function drawMiniPhasor(px, label, z, color) {
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(px, py, pR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.beginPath();
+                ctx.moveTo(px - pR - 5, py); ctx.lineTo(px + pR + 5, py);
+                ctx.moveTo(px, py - pR - 5); ctx.lineTo(px, py + pR + 5);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, px, py - pR - 9);
+
+                const mag = Math.hypot(z.re, z.im);
+                if (mag > 0.02) {
+                    drawArrow2D(ctx, px, py, px + z.re * pR, py - z.im * pR, color, 2.4, 7);
+                } else {
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            drawMiniPhasor(p1x, 'α = cos(θ/2)', alpha, '#22d3ee');
+            drawMiniPhasor(p2x, 'β = e^(iφ)sin(θ/2)', beta, '#c084fc');
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * INTERACTIVE UI EVENT HANDLERS & CURRICULUM TABS
+         * ============================================================================
+         */
+        function setSpinState(thetaDeg, phiDeg, smooth = false) {
+            sim.phiDeg = ((phiDeg % 360) + 360) % 360;
+            if (smooth) {
+                sim.targetThetaDeg = Math.max(0, Math.min(180, thetaDeg));
+                sim.animatingTheta = true;
+            } else {
+                sim.thetaDeg = Math.max(0, Math.min(180, thetaDeg));
+                sim.targetThetaDeg = sim.thetaDeg;
+                sim.animatingTheta = false;
+            }
+            updateTelemetryUI();
+        }
+
+        function selectCurriculumTab(idx) {
+            const tab = CURRICULUM_TABS[idx] || CURRICULUM_TABS[0];
+            const box = document.getElementById('curriculumContentBox');
+            box.innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs sm:text-sm">${tab.title}</h4>
+                ${tab.body}
+            `;
+
+            document.querySelectorAll('.curr-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'curr-tab-btn active py-2 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] transition'
+                    : 'curr-tab-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition';
+            });
+        }
+
+        function bindAllEvents() {
+            const PRESET_MAP = {
+                '0': [0, 0],
+                '1': [180, 0],
+                '+': [90, 0],
+                '-': [90, 180],
+                '+i': [90, 90]
+            };
+
+            document.querySelectorAll('.spin-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.spin-preset-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'spin-preset-btn active py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs shadow-md shadow-cyan-500/20 transition'
+                            : 'spin-preset-btn py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition';
+                    });
+                    const pair = PRESET_MAP[btn.dataset.preset];
+                    if (pair) setSpinState(pair[0], pair[1], true);
+                });
+            });
+
+            document.getElementById('thetaSlider').addEventListener('input', (e) => {
+                setSpinState(parseFloat(e.target.value), sim.phiDeg, false);
+            });
+
+            document.getElementById('phiSlider').addEventListener('input', (e) => {
+                setSpinState(sim.thetaDeg, parseFloat(e.target.value), false);
+            });
+
+            document.getElementById('bFieldSlider').addEventListener('input', (e) => {
+                sim.bFieldT = parseFloat(e.target.value);
+                updateTelemetryUI();
+            });
+
+            // Microwave π/2 Pulse (Creates Superposition)
+            document.getElementById('btnPiHalfPulse').addEventListener('click', () => {
+                sim.mwPulseTimer = 1.15;
+                sim.mwPulseLabel = 'π/2 Pulse';
+                const nextTheta = Math.abs(sim.thetaDeg - 90) < 3 ? 180 : 90;
+                setSpinState(nextTheta, sim.phiDeg, true);
+            });
+
+            // Microwave π Pulse (ESR Spin-Flip θ -> 180 - θ)
+            document.getElementById('btnPiPulse').addEventListener('click', () => {
+                sim.mwPulseTimer = 1.15;
+                sim.mwPulseLabel = 'π Spin-Flip';
+                setSpinState(180 - sim.thetaDeg, sim.phiDeg, true);
+            });
+
+            // Larmor Precession Toggle
+            document.getElementById('btnTogglePrecess').addEventListener('click', (e) => {
+                sim.precessing = !sim.precessing;
+                e.target.textContent = sim.precessing ? '● Active (ω_L = γ_e B₀)' : '○ Paused (Rotating Frame)';
+            });
+
+            // Stern-Gerlach Firing Controls
+            document.getElementById('btnFireOne').addEventListener('click', () => fireElectrons(1));
+            document.getElementById('btnFireHundred').addEventListener('click', () => fireElectrons(100));
+            document.getElementById('btnResetCounts').addEventListener('click', () => {
+                sim.hitsUp = 0;
+                sim.hitsDown = 0;
+                sim.detectorDots = [];
+                sim.particles = [];
+                updateTelemetryUI();
+            });
+
+            // Curriculum Tabs
+            document.querySelectorAll('.curr-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectCurriculumTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 60FPS ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastFrameMs = 0;
+
+        function animateLoop(nowMs) {
+            requestAnimationFrame(animateLoop);
+            const dt = lastFrameMs ? Math.min(0.05, (nowMs - lastFrameMs) / 1000) : 0.016;
+            lastFrameMs = nowMs;
+
+            // Advance Larmor Precession proportional to external B0 field
+            if (sim.precessing) {
+                sim.larmorPhase = (sim.larmorPhase + dt * (1.8 + sim.bFieldT * 1.15)) % (Math.PI * 2);
+            }
+
+            // Smooth Rabi Polar Angle Rotation
+            if (sim.animatingTheta) {
+                const diff = sim.targetThetaDeg - sim.thetaDeg;
+                if (Math.abs(diff) < 0.4) {
+                    sim.thetaDeg = sim.targetThetaDeg;
+                    sim.animatingTheta = false;
+                } else {
+                    sim.thetaDeg += diff * Math.min(1, dt * 8.5);
+                }
+                updateTelemetryUI();
+            }
+
+            // Countdown Microwave B1 Flash
+            if (sim.mwPulseTimer > 0) {
+                sim.mwPulseTimer = Math.max(0, sim.mwPulseTimer - dt);
+            }
+
+            // Advance Stern-Gerlach Flying Electron Wave-Packets
+            for (let i = sim.particles.length - 1; i >= 0; i--) {
+                const p = sim.particles[i];
+                p.progress += dt * p.speed;
+                if (p.progress >= 1.0) {
+                    registerDetectorHit(p.outcomeUp);
+                    sim.particles.splice(i, 1);
+                }
+            }
+
+            renderSpinLabCanvas(nowMs / 1000);
+        }
+
+        window.onload = function () {
+            bindAllEvents();
+            selectCurriculumTab(0);
+            updateTelemetryUI();
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>

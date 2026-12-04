@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classical Computing: 3D Architecture &amp; Execution Simulation — Dr. Keshavamurthy K, DSCE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050811;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(11, 18, 34, 0.86);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .glow-card {
+            box-shadow: 0 18px 46px -14px rgba(56, 189, 248, 0.24);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        .thin-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .thin-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.65);
+        }
+        .thin-scroll::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.85);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#040710] via-[#070d1b] to-[#0c162e]">
+
+    <!-- Top Academic Header Bar -->
+    <header class="glass-panel border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 via-indigo-600 to-amber-500 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+                    <!-- CPU / Microchip SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                        <rect x="9" y="9" width="6" height="6" rx="1" />
+                        <path stroke-linecap="round" d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Quantum Physics &amp; Computing Foundations
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• From Binary Bits &amp; CMOS Logic Gates to Von Neumann Execution</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Classical Computing: 3D Architecture &amp; Execution Simulation
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/50 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                    <p class="text-[11px] text-emerald-300 font-medium leading-tight">
+                        • Free Educational Resource
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- 4 Learning Module Navigation Tabs -->
+        <nav aria-label="Classical Computing Learning Modules" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button data-module="fde" class="module-tab active text-left p-3 rounded-xl border transition-all bg-sky-500/20 border-sky-400 shadow-lg shadow-sky-500/10">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">01 • Architecture</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-sky-950/90 text-sky-200 border border-sky-500/30">F → D → E → WB</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Von Neumann Cycle (F-D-E)</div>
+                <div class="text-xs text-slate-300 mt-0.5">RAM, Control Unit, Registers, ALU &amp; Buses</div>
+            </button>
+
+            <button data-module="cmos" class="module-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-amber-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">02 • Physical Layer</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-950/90 text-amber-200 border border-amber-500/30">0V vs +5V</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Classical Bits &amp; CMOS Transistors</div>
+                <div class="text-xs text-slate-400 mt-0.5">Deterministic voltage states vs. Qubits</div>
+            </button>
+
+            <button data-module="gates" class="module-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-violet-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-violet-300">03 • Boolean Logic</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-violet-950/90 text-violet-200 border border-violet-500/30">AND / OR / XOR</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Logic Gates &amp; Truth Table</div>
+                <div class="text-xs text-slate-400 mt-0.5">Interactive 2-input CMOS gate switching</div>
+            </button>
+
+            <button data-module="quantum" class="module-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-emerald-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">04 • Curriculum Bridge</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-200 border border-emerald-500/30">Bit vs |ψ⟩</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Classical vs. Quantum Bridge</div>
+                <div class="text-xs text-slate-400 mt-0.5">Von Neumann bottleneck vs. Superposition</div>
+            </button>
+        </nav>
+
+        <!-- Primary 12-Column Interactive Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 8 Columns: 3D Motherboard Viewport + Dynamic Concept Card -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+
+                <!-- 3D Three.js Interactive Architecture Stage -->
+                <section class="glass-panel rounded-2xl overflow-hidden glow-card flex flex-col">
+                    <div class="px-4 sm:px-5 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-900/50">
+                        <div>
+                            <h2 id="viewportTitle" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                <span>3D Von Neumann Motherboard — RAM, Control Unit, ALU &amp; System Buses</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit • Scroll to zoom • Watch binary voltage packets flow across Address, Data &amp; Control Buses</p>
+                        </div>
+
+                        <!-- Camera Preset Buttons -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button data-cam="overview" class="cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/25 text-sky-200 border border-sky-400 transition">
+                                Overview
+                            </button>
+                            <button data-cam="cpu" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                CPU &amp; ALU
+                            </button>
+                            <button data-cam="ram" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                RAM Memory
+                            </button>
+                            <button data-cam="gates" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Logic Gates
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Three.js Canvas Container -->
+                    <div id="threeViewport" class="relative w-full h-[390px] sm:h-[455px] bg-gradient-to-b from-[#040710] via-[#081024] to-[#0c1630] cursor-grab active:cursor-grabbing">
+
+                        <!-- Top-Left PCB Bus Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block shadow shadow-amber-400/70"></span>
+                                <span class="text-slate-200 font-medium">Address Bus (Gold • Unidirectional)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-sky-400 inline-block shadow shadow-sky-400/70"></span>
+                                <span class="text-slate-200 font-medium">Data Bus (Cyan • Bidirectional 8-Bit)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-violet-400 inline-block shadow shadow-violet-400/70"></span>
+                                <span class="text-slate-200 font-medium">Control Bus (Violet • Clock &amp; R/W)</span>
+                            </div>
+                        </div>
+
+                        <!-- Top-Right Live Micro-Operation Status Pill -->
+                        <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none z-10">
+                            <div id="stageBadge3D" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/60 text-sky-200 font-mono-tech text-xs font-bold shadow">
+                                STAGE: READY (IDLE)
+                            </div>
+                            <div class="px-3 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-slate-200 font-mono-tech text-xs">
+                                PC: <span id="hudTopPC" class="text-amber-300 font-bold">0x00</span> • ACC: <span id="hudTopACC" class="text-emerald-300 font-bold">00000000</span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Left Live Micro-Operation Caption -->
+                        <div class="absolute bottom-2.5 left-3 max-w-[62%] pointer-events-none z-10 hidden sm:block">
+                            <div id="microOpCaption" class="text-xs text-slate-200 bg-slate-950/85 px-3 py-1.5 rounded-lg border border-slate-800">
+                                Press <strong>Step Forward</strong> or <strong>Play</strong> to execute stored instructions in RAM.
+                            </div>
+                        </div>
+
+                        <!-- Prominent Creator Credentials Overlay inside 3D Viewport -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/90 px-3 py-1 rounded-lg border border-amber-500/45 shadow-lg">
+                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic Educational Theory Panel (Changes with Active Module Tab) -->
+                <section id="moduleTheoryPanel" class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+                    <!-- Populated dynamically by renderModuleTheory() -->
+                </section>
+
+            </div>
+
+            <!-- Right 4 Columns: Interactive Module Controls, Live Registers & RAM / Gate Inspector -->
+            <aside class="lg:col-span-4 flex flex-col gap-4">
+
+                <!-- 1. Playback & Clock Controls (Always accessible) -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-sky-500/25">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+                            CPU Clock &amp; Execution Controls
+                        </h3>
+                        <span class="font-mono-tech text-xs text-slate-300">
+                            Cycles: <strong id="cycleCounter" class="text-amber-300">0</strong>
+                        </span>
+                    </div>
+
+                    <!-- Play / Step / Reset Buttons -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="btnPlayPause" class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition flex items-center justify-center gap-1.5">
+                            <span id="playIcon">▶</span>
+                            <span id="playLabel">Play</span>
+                        </button>
+                        <button id="btnStep" class="py-2 px-3 rounded-xl text-xs font-bold bg-sky-500/25 hover:bg-sky-500/40 text-sky-200 border border-sky-400/50 transition">
+                            Step →
+                        </button>
+                        <button id="btnReset" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                            Reset
+                        </button>
+                    </div>
+
+                    <!-- Clock Speed Slider -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="clockSpeedSlider" class="font-medium text-slate-300">Clock Speed (Hz)</label>
+                            <span id="clockSpeedLabel" class="font-mono-tech font-bold text-sky-300">1.0 Hz</span>
+                        </div>
+                        <input id="clockSpeedSlider" type="range" min="0.5" max="3.0" step="0.25" value="1.0" class="w-full">
+                    </div>
+                </section>
+
+                <!-- 2. Module-Specific Interactive Workbench (Program / CMOS Bit / Logic Gate) -->
+                <section id="moduleWorkbench" class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-amber-500/25">
+                    <!-- Dynamically populated for active tab -->
+                </section>
+
+                <!-- 3. Live CPU Registers & Telemetry Readout -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-2.5 border border-violet-500/25">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">
+                            Live CPU Registers &amp; Bus State
+                        </h3>
+                        <span id="activeGatePill" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-200 border border-violet-500/30">
+                            ALU: IDLE
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 font-mono-tech">
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Program Counter (PC)</span>
+                            <span id="regPC" class="text-xs font-extrabold text-amber-300">0x00 (0)</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Instruction Reg (IR)</span>
+                            <span id="regIR" class="text-xs font-extrabold text-violet-300">NOP</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Accumulator (ACC)</span>
+                            <span id="regACC" class="text-xs font-extrabold text-emerald-300">00000000 (0)</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">General Reg (REG B)</span>
+                            <span id="regB" class="text-xs font-extrabold text-sky-300">00000000 (0)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Bus State:</span>
+                        <span id="busStateText" class="font-mono-tech font-bold text-sky-300">IDLE (High-Z)</span>
+                    </div>
+                </section>
+
+                <!-- 4. Live 8-Cell Main Memory (RAM) Map -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                            Main Memory (RAM: 0x00 – 0x07)
+                        </h3>
+                        <span class="text-[10px] text-slate-400">8-Bit Words</span>
+                    </div>
+
+                    <div class="max-h-[205px] overflow-y-auto thin-scroll rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse font-mono-tech text-[11px]">
+                            <thead class="bg-slate-950 text-slate-400 sticky top-0">
+                                <tr>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Addr</th>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Binary (8-Bit)</th>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Assembly / Val</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ramTableBody" class="divide-y divide-slate-800/70 bg-slate-900/50">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * CLASSICAL COMPUTING SIMULATION STATE & VON NEUMANN ARCHITECTURE ENGINE
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+        const OPCODES = {
+            LOAD:  0b00010000,
+            ALU:   0b00100000,
+            STORE: 0b00110000,
+            HALT:  0b11110000
+        };
+
+        const state = {
+            activeModule: 'fde', // 'fde' | 'cmos' | 'gates' | 'quantum'
+            operandA: 5,         // 0..15
+            operandB: 3,         // 0..15
+            aluOp: 'ADD',        // 'ADD' | 'SUB' | 'AND' | 'OR' | 'XOR'
+            ram: [],             // 8 cells: { addr, byte, label, isInstruction }
+            pc: 0,
+            ir: 'NOP',
+            acc: 0,
+            regB: 0,
+            stage: 'READY',      // 'READY' | 'FETCH' | 'DECODE' | 'EXECUTE' | 'WRITEBACK' | 'HALTED'
+            cycleCount: 0,
+            isPlaying: false,
+            clockHz: 1.0,
+            stepTimer: 0,
+            highlightedRamAddr: 0,
+            activeBus: 'NONE',   // 'ADDRESS' | 'DATA' | 'CONTROL' | 'ALU' | 'NONE'
+            activeGate: 'NONE',  // 'AND' | 'OR' | 'XOR' | 'NOT' | 'NONE'
+            // Module 02: CMOS bit flipper
+            cmosBit: 1,
+            // Module 03: Logic Gate Explorer
+            gateType: 'AND',
+            gateInputA: 1,
+            gateInputB: 1
+        };
+
+        function toBin8(num) {
+            return ((num & 0xFF) >>> 0).toString(2).padStart(8, '0');
+        }
+
+        function toHex2(num) {
+            return '0x' + ((num & 0xFF) >>> 0).toString(16).toUpperCase().padStart(2, '0');
+        }
+
+        function buildRamProgram() {
+            const op = state.aluOp;
+            const a = state.operandA & 0x0F;
+            const b = state.operandB & 0x0F;
+
+            state.ram = [
+                { addr: 0x00, byte: OPCODES.LOAD | 0x04,  label: `LOAD A, [0x04]`, isInstruction: true },
+                { addr: 0x01, byte: OPCODES.ALU  | 0x05,  label: `${op} B, [0x05]`,  isInstruction: true },
+                { addr: 0x02, byte: OPCODES.STORE| 0x06,  label: `STORE A, [0x06]`,isInstruction: true },
+                { addr: 0x03, byte: OPCODES.HALT,         label: `HALT`,           isInstruction: true },
+                { addr: 0x04, byte: a,                    label: `DATA A = ${a}`,  isInstruction: false },
+                { addr: 0x05, byte: b,                    label: `DATA B = ${b}`,  isInstruction: false },
+                { addr: 0x06, byte: 0,                    label: `RESULT = 0`,     isInstruction: false },
+                { addr: 0x07, byte: 0b10100101,           label: `I/O FLAG (0xA5)`,isInstruction: false }
+            ];
+
+            state.pc = 0;
+            state.ir = 'NOP';
+            state.acc = 0;
+            state.regB = 0;
+            state.stage = 'READY';
+            state.cycleCount = 0;
+            state.isPlaying = false;
+            state.stepTimer = 0;
+            state.highlightedRamAddr = 0;
+            state.activeBus = 'NONE';
+            state.activeGate = 'NONE';
+            state.cmosBit = 1;
+
+            updatePlayButtonUI();
+            renderRamTable();
+            updateTelemetryUI();
+            sync3DVisuals();
+        }
+
+        function computeAluResult(op, a, b) {
+            switch (op) {
+                case 'ADD': return (a + b) & 0xFF;
+                case 'SUB': return (a - b) & 0xFF;
+                case 'AND': return (a & b) & 0xFF;
+                case 'OR':  return (a | b) & 0xFF;
+                case 'XOR': return (a ^ b) & 0xFF;
+                default:    return a;
+            }
+        }
+
+        function getActiveGateForOp(op) {
+            if (op === 'ADD' || op === 'SUB') return 'XOR'; // Half/Full Adder core gate
+            if (op === 'AND') return 'AND';
+            if (op === 'OR')  return 'OR';
+            if (op === 'XOR') return 'XOR';
+            return 'NOT';
+        }
+
+        function stepVonNeumannCycle() {
+            if (state.stage === 'HALTED') {
+                state.isPlaying = false;
+                updatePlayButtonUI();
+                return;
+            }
+
+            state.cycleCount += 1;
+
+            // Stage Transition: READY/WRITEBACK -> FETCH -> DECODE -> EXECUTE -> WRITEBACK
+            if (state.stage === 'READY' || state.stage === 'WRITEBACK') {
+                // FETCH
+                state.stage = 'FETCH';
+                const instrCell = state.ram[state.pc];
+                state.ir = instrCell.label;
+                state.highlightedRamAddr = state.pc;
+                state.activeBus = 'ADDRESS';
+                state.activeGate = 'NONE';
+                spawnBusPacket('ADDRESS', 0xfbbf24);
+                spawnBusPacket('DATA', 0x38bdf8);
+                document.getElementById('microOpCaption').innerHTML =
+                    `<strong class="text-amber-300">FETCH:</strong> PC (${toHex2(state.pc)}) sent on Address Bus → RAM returns <code>${state.ir}</code> into Instruction Register (IR).`;
+            } else if (state.stage === 'FETCH') {
+                // DECODE
+                state.stage = 'DECODE';
+                state.activeBus = 'CONTROL';
+                state.activeGate = 'NOT';
+                spawnBusPacket('CONTROL', 0xa78bfa);
+                document.getElementById('microOpCaption').innerHTML =
+                    `<strong class="text-violet-300">DECODE:</strong> Control Unit decodes opcode in IR (<code>${state.ir}</code>) and asserts Control Bus read/write lines.`;
+            } else if (state.stage === 'DECODE') {
+                // EXECUTE
+                state.stage = 'EXECUTE';
+                const currentInstr = state.ram[state.pc];
+                const opcode = currentInstr.byte & 0xF0;
+                const targetAddr = currentInstr.byte & 0x0F;
+
+                if (opcode === OPCODES.LOAD) {
+                    state.highlightedRamAddr = targetAddr;
+                    state.acc = state.ram[targetAddr].byte;
+                    state.activeBus = 'DATA';
+                    state.activeGate = 'NONE';
+                    spawnBusPacket('ADDRESS', 0xfbbf24);
+                    spawnBusPacket('DATA', 0x38bdf8);
+                    document.getElementById('microOpCaption').innerHTML =
+                        `<strong class="text-sky-300">EXECUTE (LOAD):</strong> Reads operand A = <code>${state.acc}</code> (${toBin8(state.acc)}) from RAM [${toHex2(targetAddr)}] into Accumulator.`;
+                } else if (opcode === OPCODES.ALU) {
+                    state.highlightedRamAddr = targetAddr;
+                    state.regB = state.ram[targetAddr].byte;
+                    state.acc = computeAluResult(state.aluOp, state.acc, state.regB);
+                    state.activeBus = 'ALU';
+                    state.activeGate = getActiveGateForOp(state.aluOp);
+                    spawnBusPacket('DATA', 0x38bdf8);
+                    spawnBusPacket('ALU', 0x34d399);
+                    document.getElementById('microOpCaption').innerHTML =
+                        `<strong class="text-emerald-300">EXECUTE (${state.aluOp}):</strong> Fetches REG B = <code>${state.regB}</code>; CMOS <strong>${state.activeGate}</strong> logic computes ACC = <code>${state.acc}</code> (${toBin8(state.acc)}).`;
+                } else if (opcode === OPCODES.STORE) {
+                    state.highlightedRamAddr = targetAddr;
+                    state.ram[targetAddr].byte = state.acc;
+                    state.ram[targetAddr].label = `RESULT = ${state.acc}`;
+                    state.activeBus = 'DATA';
+                    state.activeGate = 'NONE';
+                    spawnBusPacket('ADDRESS', 0xfbbf24);
+                    spawnBusPacket('DATA', 0x10b981);
+                    document.getElementById('microOpCaption').innerHTML =
+                        `<strong class="text-emerald-300">EXECUTE (STORE):</strong> Writes ACC = <code>${state.acc}</code> across Data Bus into RAM [${toHex2(targetAddr)}].`;
+                } else if (opcode === OPCODES.HALT) {
+                    state.stage = 'HALTED';
+                    state.isPlaying = false;
+                    state.activeBus = 'NONE';
+                    state.activeGate = 'NONE';
+                    updatePlayButtonUI();
+                    document.getElementById('microOpCaption').innerHTML =
+                        `<strong class="text-rose-300">HALT:</strong> Execution complete! Deterministic result <code>${state.acc}</code> stored at RAM [0x06].`;
+                }
+            } else if (state.stage === 'EXECUTE') {
+                // WRITEBACK & PC INCREMENT
+                state.stage = 'WRITEBACK';
+                state.pc = (state.pc + 1) & 0x07;
+                state.activeBus = 'CONTROL';
+                state.activeGate = 'NONE';
+                spawnBusPacket('CONTROL', 0xa78bfa);
+                document.getElementById('microOpCaption').innerHTML =
+                    `<strong class="text-amber-300">WRITE-BACK / NEXT:</strong> Registers latched; Program Counter increments to <code>${toHex2(state.pc)}</code>.`;
+            }
+
+            renderRamTable();
+            updateTelemetryUI();
+            sync3DVisuals();
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D MOTHERBOARD: RAM, CONTROL UNIT, REGISTERS, ALU, GATES & I/O
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let ramLedMeshes = [];      // [8][8] LED spheres on RAM module
+        let ramRowHighlights = [];  // [8] row glow bars
+        let cuUnitMesh, accLedMeshes = [], regBLedMeshes = [];
+        let aluCoreMesh, gateMeshes = {};
+        let ioWaveMesh, ioWaveCtx, ioWaveTex;
+        let busPackets = [];
+        let camTween = null;
+
+        const CAMERA_PRESETS = {
+            overview: { pos: [0, 7.6, 10.8], target: [0, 0.5, 0.2] },
+            cpu:      { pos: [1.8, 5.2, 6.2],  target: [1.8, 0.7, -0.4] },
+            ram:      { pos: [-4.4, 5.4, 5.8], target: [-4.2, 0.6, -0.3] },
+            gates:    { pos: [3.2, 4.2, 5.5],  target: [2.8, 0.6, 1.4] }
+        };
+
+        function createLabelSprite(text, bgHex, borderHex, textHex, scaleX = 2.6, scaleY = 0.62) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgHex;
+            ctx.beginPath();
+            ctx.roundRect(10, 10, 492, 108, 22);
+            ctx.fill();
+
+            ctx.strokeStyle = borderHex;
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            ctx.fillStyle = textHex;
+            ctx.font = 'bold 34px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 256, 64);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(scaleX, scaleY, 1);
+            return sprite;
+        }
+
+        function createAcademicPlaqueTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 156;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(8, 14, 28, 0.94)';
+            ctx.fillRect(0, 0, 1024, 156);
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 144);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CLASSICAL VON NEUMANN ARCHITECTURE & CMOS LOGIC', 512, 54);
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 32px Inter, sans-serif';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 110);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function updateIoWaveformTexture() {
+            if (!ioWaveCtx || !ioWaveTex) return;
+            const ctx = ioWaveCtx;
+            ctx.fillStyle = '#040914';
+            ctx.fillRect(0, 0, 512, 192);
+
+            // Grid lines
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            for (let x = 0; x <= 512; x += 64) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 192); ctx.stroke();
+            }
+            ctx.beginPath(); ctx.moveTo(0, 96); ctx.lineTo(512, 96); ctx.stroke();
+
+            // Draw 8-bit deterministic square-wave voltage trace (+5V vs 0V) from ACC
+            const bits = toBin8(state.acc);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const bit = bits[i] === '1';
+                const x0 = i * 64;
+                const x1 = (i + 1) * 64;
+                const y = bit ? 38 : 152;
+                if (i === 0) ctx.moveTo(x0, y);
+                else ctx.lineTo(x0, y);
+                ctx.lineTo(x1, y);
+            }
+            ctx.stroke();
+
+            // Bit labels
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 20px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            for (let i = 0; i < 8; i++) {
+                ctx.fillText(bits[i], i * 64 + 32, 180);
+            }
+
+            ioWaveTex.needsUpdate = true;
+        }
+
+        function createPcbTrace(points, colorHex, radius = 0.045) {
+            const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+            const geo = new THREE.TubeGeometry(curve, 32, radius, 8, false);
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 });
+            const mesh = new THREE.Mesh(geo, mat);
+            scene.add(mesh);
+            return curve;
+        }
+
+        let busCurves = {};
+
+        function spawnBusPacket(busName, colorHex) {
+            const curve = busCurves[busName];
+            if (!curve || !scene) return;
+            const sphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14, 14, 14),
+                new THREE.MeshBasicMaterial({ color: colorHex })
+            );
+            scene.add(sphere);
+            busPackets.push({ mesh: sphere, curve, t: 0, speed: 1.35 });
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 430;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050811, 0.024);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+            camera.position.set(...CAMERA_PRESETS.overview.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.target.set(...CAMERA_PRESETS.overview.target);
+            controls.minDistance = 3.5;
+            controls.maxDistance = 19.0;
+            controls.maxPolarAngle = Math.PI * 0.48;
+
+            // Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            dirLight.position.set(8, 14, 10);
+            scene.add(dirLight);
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+            rimLight.position.set(-9, 7, -6);
+            scene.add(rimLight);
+
+            // Dark-Slate Motherboard PCB Base
+            const pcbBoard = new THREE.Mesh(
+                new THREE.BoxGeometry(13.8, 0.28, 8.2),
+                new THREE.MeshPhongMaterial({ color: 0x0b1326, shininess: 65 })
+            );
+            pcbBoard.position.set(0, -0.14, 0);
+            scene.add(pcbBoard);
+
+            const pcbTrim = new THREE.Mesh(
+                new THREE.BoxGeometry(14.0, 0.12, 8.4),
+                new THREE.MeshBasicMaterial({ color: 0x1e293b })
+            );
+            pcbTrim.position.set(0, -0.24, 0);
+            scene.add(pcbTrim);
+
+            const grid = new THREE.GridHelper(32, 32, 0x1e293b, 0x0a1020);
+            grid.position.y = -0.32;
+            scene.add(grid);
+
+            // =========================================================================
+            // SUBSYSTEM A: MAIN MEMORY (RAM) MODULE (Left: X = -4.3, Z = -0.4)
+            // =========================================================================
+            const ramBase = new THREE.Mesh(
+                new THREE.BoxGeometry(3.6, 0.35, 5.4),
+                new THREE.MeshPhongMaterial({ color: 0x111c38, emissive: 0x071024, shininess: 80 })
+            );
+            ramBase.position.set(-4.3, 0.18, -0.4);
+            scene.add(ramBase);
+
+            const ramLabel = createLabelSprite('MAIN MEMORY (RAM)', 'rgba(6, 78, 59, 0.9)', '#34d399', '#a7f3d0', 2.8, 0.56);
+            ramLabel.position.set(-4.3, 1.15, -2.7);
+            scene.add(ramLabel);
+
+            ramLedMeshes = [];
+            ramRowHighlights = [];
+            for (let r = 0; r < 8; r++) {
+                const zPos = -2.35 + r * 0.56;
+                const rowBar = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.25, 0.08, 0.42),
+                    new THREE.MeshBasicMaterial({ color: 0x1e293b })
+                );
+                rowBar.position.set(-4.3, 0.38, zPos);
+                scene.add(rowBar);
+                ramRowHighlights.push(rowBar);
+
+                const rowLeds = [];
+                for (let b = 0; b < 8; b++) {
+                    const xPos = -5.55 + b * 0.35;
+                    const led = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.11, 12, 12),
+                        new THREE.MeshBasicMaterial({ color: 0x334155 })
+                    );
+                    led.position.set(xPos, 0.47, zPos);
+                    scene.add(led);
+                    rowLeds.push(led);
+                }
+                ramLedMeshes.push(rowLeds);
+            }
+
+            // =========================================================================
+            // SUBSYSTEM B: CENTRAL PROCESSING UNIT (CPU) (Center-Right: X = +1.9)
+            // =========================================================================
+            const cpuSocket = new THREE.Mesh(
+                new THREE.BoxGeometry(6.8, 0.26, 6.2),
+                new THREE.MeshPhongMaterial({ color: 0x0f172a, shininess: 70 })
+            );
+            cpuSocket.position.set(1.9, 0.13, -0.2);
+            scene.add(cpuSocket);
+
+            const cpuTitle = createLabelSprite('CENTRAL PROCESSING UNIT (CPU)', 'rgba(30, 27, 75, 0.92)', '#818cf8', '#e0e7ff', 3.4, 0.58);
+            cpuTitle.position.set(1.9, 1.85, -3.1);
+            scene.add(cpuTitle);
+
+            // 1. Control Unit (CU) Tower
+            cuUnitMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(2.6, 0.85, 1.9),
+                new THREE.MeshPhongMaterial({ color: 0x312e81, emissive: 0x1e1b4b, shininess: 90 })
+            );
+            cuUnitMesh.position.set(0.3, 0.68, -1.8);
+            scene.add(cuUnitMesh);
+
+            const cuLabel = createLabelSprite('CONTROL UNIT (PC / IR)', 'rgba(49, 46, 129, 0.92)', '#a78bfa', '#ede9fe', 2.4, 0.48);
+            cuLabel.position.set(0.3, 1.42, -1.8);
+            scene.add(cuLabel);
+
+            // 2. Registers Block (ACC & REG B)
+            const regBox = new THREE.Mesh(
+                new THREE.BoxGeometry(3.2, 0.48, 1.9),
+                new THREE.MeshPhongMaterial({ color: 0x1e293b, shininess: 80 })
+            );
+            regBox.position.set(3.45, 0.50, -1.8);
+            scene.add(regBox);
+
+            const regLabel = createLabelSprite('REGISTERS (ACC / REG B)', 'rgba(12, 74, 110, 0.92)', '#38bdf8', '#e0f2fe', 2.5, 0.48);
+            regLabel.position.set(3.45, 1.18, -1.8);
+            scene.add(regLabel);
+
+            accLedMeshes = [];
+            regBLedMeshes = [];
+            for (let b = 0; b < 8; b++) {
+                const xPos = 2.22 + b * 0.35;
+                const ledA = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.10, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x334155 })
+                );
+                ledA.position.set(xPos, 0.79, -2.18);
+                scene.add(ledA);
+                accLedMeshes.push(ledA);
+
+                const ledB = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.10, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x334155 })
+                );
+                ledB.position.set(xPos, 0.79, -1.42);
+                scene.add(ledB);
+                regBLedMeshes.push(ledB);
+            }
+
+            // 3. Arithmetic Logic Unit (ALU) & CMOS Logic Gates
+            aluCoreMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(5.8, 0.42, 2.5),
+                new THREE.MeshPhongMaterial({ color: 0x0f2942, emissive: 0x082f49, shininess: 95 })
+            );
+            aluCoreMesh.position.set(1.9, 0.46, 1.15);
+            scene.add(aluCoreMesh);
+
+            const aluLabel = createLabelSprite('ALU & CMOS LOGIC GATES', 'rgba(6, 95, 70, 0.92)', '#10b981', '#d1fae5', 2.8, 0.48);
+            aluLabel.position.set(1.9, 1.25, 2.35);
+            scene.add(aluLabel);
+
+            const gateDefs = [
+                { name: 'AND', x: -0.1, color: 0x0284c7 },
+                { name: 'OR',  x: 1.25, color: 0x7c3aed },
+                { name: 'XOR', x: 2.6,  color: 0x059669 },
+                { name: 'NOT', x: 3.95, color: 0xd97706 }
+            ];
+            gateMeshes = {};
+            gateDefs.forEach(g => {
+                const block = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.05, 0.46, 1.2),
+                    new THREE.MeshPhongMaterial({
+                        color: g.color,
+                        emissive: g.color,
+                        emissiveIntensity: 0.22,
+                        shininess: 100
+                    })
+                );
+                block.position.set(g.x, 0.88, 1.15);
+                scene.add(block);
+
+                const tag = createLabelSprite(g.name, 'rgba(15, 23, 42, 0.92)', '#94a3b8', '#ffffff', 1.1, 0.36);
+                tag.position.set(g.x, 1.32, 1.15);
+                scene.add(tag);
+
+                gateMeshes[g.name] = { block, baseColor: g.color };
+            });
+
+            // =========================================================================
+            // SUBSYSTEM C: I/O & DETERMINISTIC BIT-STREAM OSCILLOSCOPE (Front-Left)
+            // =========================================================================
+            const ioCanvas = document.createElement('canvas');
+            ioCanvas.width = 512;
+            ioCanvas.height = 192;
+            ioWaveCtx = ioCanvas.getContext('2d');
+            ioWaveTex = new THREE.CanvasTexture(ioCanvas);
+
+            ioWaveMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(3.4, 1.28),
+                new THREE.MeshBasicMaterial({ map: ioWaveTex })
+            );
+            ioWaveMesh.position.set(-4.3, 0.65, 3.15);
+            ioWaveMesh.rotation.x = -0.52;
+            scene.add(ioWaveMesh);
+
+            // =========================================================================
+            // SYSTEM BUSES: ADDRESS (GOLD), DATA (CYAN), CONTROL (VIOLET)
+            // =========================================================================
+            busCurves.ADDRESS = createPcbTrace([
+                [-0.9, 0.34, -1.8],
+                [-1.8, 0.34, -1.8],
+                [-2.5, 0.34, -1.8]
+            ], 0xfbbf24, 0.05);
+
+            busCurves.DATA = createPcbTrace([
+                [-2.5, 0.34, -0.4],
+                [-1.6, 0.34, -0.4],
+                [1.8,  0.34, -1.4]
+            ], 0x38bdf8, 0.055);
+
+            busCurves.CONTROL = createPcbTrace([
+                [0.3,  0.34, -0.8],
+                [0.3,  0.34, 0.2],
+                [1.9,  0.34, 0.2]
+            ], 0xa78bfa, 0.045);
+
+            busCurves.ALU = createPcbTrace([
+                [3.45, 0.34, -0.9],
+                [3.45, 0.34, 0.1],
+                [2.6,  0.34, 0.8]
+            ], 0x34d399, 0.05);
+
+            // =========================================================================
+            // 3D ACADEMIC PLAQUE ON FRONT MOTHERBOARD EDGE
+            // =========================================================================
+            const plaque = new THREE.Mesh(
+                new THREE.PlaneGeometry(6.4, 0.98),
+                new THREE.MeshBasicMaterial({ map: createAcademicPlaqueTexture(), transparent: true })
+            );
+            plaque.position.set(1.9, 0.42, 3.65);
+            plaque.rotation.x = -0.45;
+            scene.add(plaque);
+        }
+
+        function sync3DVisuals() {
+            if (!scene || ramLedMeshes.length === 0) return;
+
+            // 1. Update RAM row highlights & 8-bit LEDs
+            for (let r = 0; r < 8; r++) {
+                const cell = state.ram[r];
+                const isSel = r === state.highlightedRamAddr;
+                ramRowHighlights[r].material.color.setHex(isSel ? 0x0284c7 : 0x1e293b);
+
+                const bits = toBin8(cell.byte);
+                for (let b = 0; b < 8; b++) {
+                    const isOne = bits[b] === '1';
+                    ramLedMeshes[r][b].material.color.setHex(
+                        isOne ? (cell.isInstruction ? 0xfbbf24 : 0x38bdf8) : 0x1e293b
+                    );
+                }
+            }
+
+            // 2. Update ACC & REG B LEDs
+            const accBits = toBin8(state.acc);
+            const regBBits = toBin8(state.regB);
+            for (let b = 0; b < 8; b++) {
+                accLedMeshes[b].material.color.setHex(accBits[b] === '1' ? 0x34d399 : 0x1e293b);
+                regBLedMeshes[b].material.color.setHex(regBBits[b] === '1' ? 0x38bdf8 : 0x1e293b);
+            }
+
+            // 3. Highlight Control Unit during FETCH / DECODE
+            if (cuUnitMesh) {
+                const cuActive = state.stage === 'FETCH' || state.stage === 'DECODE';
+                cuUnitMesh.material.emissive.setHex(cuActive ? 0x6366f1 : 0x1e1b4b);
+                cuUnitMesh.material.emissiveIntensity = cuActive ? 0.95 : 0.35;
+            }
+
+            // 4. Highlight Active CMOS Logic Gate (either from F-D-E or Module 03 Explorer)
+            const targetGate = state.activeModule === 'gates' ? state.gateType : state.activeGate;
+            Object.entries(gateMeshes).forEach(([name, obj]) => {
+                const active = name === targetGate || (targetGate === 'NAND' && name === 'AND') || (targetGate === 'NOR' && name === 'OR');
+                obj.block.material.emissiveIntensity = active ? 1.25 : 0.22;
+                obj.block.scale.y = active ? 1.38 : 1.0;
+            });
+
+            // 5. Refresh I/O Square-Wave Oscilloscope
+            updateIoWaveformTexture();
+        }
+
+        /**
+         * ============================================================================
+         * DYNAMIC UI WORKBENCH, THEORY PANELS & LIVE TELEMETRY
+         * ============================================================================
+         */
+        function renderRamTable() {
+            const tbody = document.getElementById('ramTableBody');
+            tbody.innerHTML = '';
+
+            state.ram.forEach(cell => {
+                const isActive = cell.addr === state.highlightedRamAddr;
+                const tr = document.createElement('tr');
+                tr.className = isActive
+                    ? 'bg-sky-500/25 text-white font-bold'
+                    : 'hover:bg-slate-800/60 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2 text-amber-300">${toHex2(cell.addr)}</td>
+                    <td class="py-1.5 px-2 text-sky-300">${toBin8(cell.byte)}</td>
+                    <td class="py-1.5 px-2 ${cell.isInstruction ? 'text-violet-300' : 'text-emerald-300'}">${cell.label}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateTelemetryUI() {
+            document.getElementById('cycleCounter').textContent = state.cycleCount;
+            document.getElementById('regPC').textContent = `${toHex2(state.pc)} (${state.pc})`;
+            document.getElementById('regIR').textContent = state.ir;
+            document.getElementById('regACC').textContent = `${toBin8(state.acc)} (${state.acc})`;
+            document.getElementById('regB').textContent = `${toBin8(state.regB)} (${state.regB})`;
+            document.getElementById('hudTopPC').textContent = toHex2(state.pc);
+            document.getElementById('hudTopACC').textContent = toBin8(state.acc);
+
+            const busMap = {
+                ADDRESS: 'ADDRESS BUS (Gold) → RAM',
+                DATA:    'DATA BUS (Cyan) ↔ CPU/RAM',
+                CONTROL: 'CONTROL BUS (Violet) → Latch',
+                ALU:     'INTERNAL ALU BUS → CMOS Gates',
+                NONE:    'IDLE (High-Z)'
+            };
+            document.getElementById('busStateText').textContent = busMap[state.activeBus] || 'IDLE';
+            document.getElementById('activeGatePill').textContent = `ALU: ${state.activeGate}`;
+
+            const badge = document.getElementById('stageBadge3D');
+            const stageColors = {
+                READY:     'bg-slate-800/90 border-slate-600 text-slate-200',
+                FETCH:     'bg-amber-500/25 border-amber-400 text-amber-200',
+                DECODE:    'bg-violet-500/25 border-violet-400 text-violet-200',
+                EXECUTE:   'bg-emerald-500/25 border-emerald-400 text-emerald-200',
+                WRITEBACK: 'bg-sky-500/25 border-sky-400 text-sky-200',
+                HALTED:    'bg-rose-500/25 border-rose-400 text-rose-200'
+            };
+            badge.textContent = `STAGE: ${state.stage}`;
+            badge.className = `px-3 py-1 rounded-lg border font-mono-tech text-xs font-bold shadow ${stageColors[state.stage] || stageColors.READY}`;
+        }
+
+        function updatePlayButtonUI() {
+            const btn = document.getElementById('btnPlayPause');
+            const icon = document.getElementById('playIcon');
+            const label = document.getElementById('playLabel');
+            if (state.isPlaying) {
+                icon.textContent = '❚❚';
+                label.textContent = 'Pause';
+                btn.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition flex items-center justify-center gap-1.5';
+            } else {
+                icon.textContent = '▶';
+                label.textContent = 'Play';
+                btn.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition flex items-center justify-center gap-1.5';
+            }
+        }
+
+        function evalGate(type, a, b) {
+            switch (type) {
+                case 'AND':  return (a & b);
+                case 'OR':   return (a | b);
+                case 'XOR':  return (a ^ b);
+                case 'NAND': return (a & b) ? 0 : 1;
+                case 'NOR':  return (a | b) ? 0 : 1;
+                default:     return 0;
+            }
+        }
+
+        function renderModuleWorkbench() {
+            const wb = document.getElementById('moduleWorkbench');
+
+            if (state.activeModule === 'fde') {
+                wb.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Program Operands &amp; ALU Instruction
+                        </h3>
+                        <span class="font-mono-tech text-[10px] text-slate-400">4-Bit Inputs</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Operand A [0x04]</label>
+                            <input id="inputOpA" type="number" min="0" max="15" value="${state.operandA}"
+                                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 font-mono-tech text-xs font-bold text-sky-300">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Operand B [0x05]</label>
+                            <input id="inputOpB" type="number" min="0" max="15" value="${state.operandB}"
+                                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 font-mono-tech text-xs font-bold text-emerald-300">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">ALU Opcode</label>
+                            <select id="selectAluOp" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 font-mono-tech text-xs font-bold text-amber-300">
+                                <option value="ADD" ${state.aluOp === 'ADD' ? 'selected' : ''}>ADD</option>
+                                <option value="SUB" ${state.aluOp === 'SUB' ? 'selected' : ''}>SUB</option>
+                                <option value="AND" ${state.aluOp === 'AND' ? 'selected' : ''}>AND</option>
+                                <option value="OR"  ${state.aluOp === 'OR'  ? 'selected' : ''}>OR</option>
+                                <option value="XOR" ${state.aluOp === 'XOR' ? 'selected' : ''}>XOR</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="btnLoadProgram" class="w-full py-1.5 px-3 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                        Load Operands into RAM &amp; Reset CPU
+                    </button>
+                `;
+
+                document.getElementById('btnLoadProgram').addEventListener('click', () => {
+                    const aVal = Math.max(0, Math.min(15, parseInt(document.getElementById('inputOpA').value, 10) || 0));
+                    const bVal = Math.max(0, Math.min(15, parseInt(document.getElementById('inputOpB').value, 10) || 0));
+                    state.operandA = aVal;
+                    state.operandB = bVal;
+                    state.aluOp = document.getElementById('selectAluOp').value;
+                    buildRamProgram();
+                });
+
+            } else if (state.activeModule === 'cmos') {
+                const isHigh = state.cmosBit === 1;
+                wb.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Interactive CMOS Inverter &amp; Voltage Bit
+                        </h3>
+                        <span class="font-mono-tech text-xs font-bold ${isHigh ? 'text-sky-300' : 'text-slate-400'}">
+                            ${isHigh ? 'LOGIC 1 (+5.0 V)' : 'LOGIC 0 (0.0 V)'}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-950/90 p-3 rounded-xl border border-slate-800">
+                        <div>
+                            <div class="text-xs font-bold text-white">Classical Bit State</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">
+                                PMOS: <strong class="${isHigh ? 'text-emerald-300' : 'text-rose-400'}">${isHigh ? 'ON (Conducting)' : 'OFF (Cutoff)'}</strong> •
+                                NMOS: <strong class="${!isHigh ? 'text-emerald-300' : 'text-rose-400'}">${!isHigh ? 'ON (Ground)' : 'OFF (Cutoff)'}</strong>
+                            </div>
+                        </div>
+                        <button id="btnFlipBit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+                            Flip Bit (0 ↔ 1)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('btnFlipBit').addEventListener('click', () => {
+                    state.cmosBit = state.cmosBit === 1 ? 0 : 1;
+                    state.acc = state.cmosBit === 1 ? 0b11111111 : 0b00000000;
+                    sync3DVisuals();
+                    updateTelemetryUI();
+                    renderModuleWorkbench();
+                });
+
+            } else if (state.activeModule === 'gates') {
+                const out = evalGate(state.gateType, state.gateInputA, state.gateInputB);
+                const rows = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => {
+                    const y = evalGate(state.gateType, a, b);
+                    const active = a === state.gateInputA && b === state.gateInputB;
+                    return `
+                        <tr class="${active ? 'bg-violet-500/30 text-white font-bold' : 'text-slate-300'}">
+                            <td class="py-1 px-2 text-center">${a}</td>
+                            <td class="py-1 px-2 text-center">${b}</td>
+                            <td class="py-1 px-2 text-center ${y ? 'text-emerald-300' : 'text-slate-400'}">${y}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                wb.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">
+                            CMOS Logic Gate &amp; Truth Table
+                        </h3>
+                        <select id="selectGateType" class="px-2 py-1 rounded-lg bg-slate-950 border border-violet-400/50 font-mono-tech text-xs font-bold text-violet-200">
+                            ${['AND', 'OR', 'XOR', 'NAND', 'NOR'].map(g => `<option value="${g}" ${state.gateType === g ? 'selected' : ''}>${g} GATE</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center font-mono-tech">
+                        <button id="toggleGateA" class="p-2 rounded-xl border ${state.gateInputA ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-slate-950 border-slate-700 text-slate-400'} text-xs font-bold">
+                            Input A: ${state.gateInputA}
+                        </button>
+                        <button id="toggleGateB" class="p-2 rounded-xl border ${state.gateInputB ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-slate-950 border-slate-700 text-slate-400'} text-xs font-bold">
+                            Input B: ${state.gateInputB}
+                        </button>
+                        <div class="p-2 rounded-xl border ${out ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-400'} text-xs font-extrabold">
+                            Out Y: ${out}
+                        </div>
+                    </div>
+
+                    <table class="w-full font-mono-tech text-xs rounded-lg overflow-hidden border border-slate-800">
+                        <thead class="bg-slate-950 text-slate-400">
+                            <tr>
+                                <th class="py-1 px-2">A</th>
+                                <th class="py-1 px-2">B</th>
+                                <th class="py-1 px-2">Y (${state.gateType})</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 bg-slate-900/60">${rows}</tbody>
+                    </table>
+                `;
+
+                document.getElementById('selectGateType').addEventListener('change', (e) => {
+                    state.gateType = e.target.value;
+                    sync3DVisuals();
+                    renderModuleWorkbench();
+                });
+                document.getElementById('toggleGateA').addEventListener('click', () => {
+                    state.gateInputA = state.gateInputA ? 0 : 1;
+                    state.acc = (state.gateInputA << 1) | state.gateInputB;
+                    sync3DVisuals();
+                    renderModuleWorkbench();
+                });
+                document.getElementById('toggleGateB').addEventListener('click', () => {
+                    state.gateInputB = state.gateInputB ? 0 : 1;
+                    state.acc = (state.gateInputA << 1) | state.gateInputB;
+                    sync3DVisuals();
+                    renderModuleWorkbench();
+                });
+
+            } else {
+                wb.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                            Quantum Physics Bridge Summary
+                        </h3>
+                        <span class="font-mono-tech text-[10px] text-emerald-300">N = 8 Bits</span>
+                    </div>
+                    <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Classical 8-Bit Register:</span>
+                            <span class="font-mono-tech font-bold text-sky-300">1 state of 256 at a time</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Quantum 8-Qubit Register:</span>
+                            <span class="font-mono-tech font-bold text-emerald-300">2⁸ = 256 states simultaneously</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 pt-1 border-t border-slate-800">
+                            Classical CPUs shuttle discrete bits across physical PCB buses; Quantum Processors evolve entangled state vectors |Ψ⟩ via unitary gates.
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderModuleTheory() {
+            const panel = document.getElementById('moduleTheoryPanel');
+
+            if (state.activeModule === 'fde') {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+                            Von Neumann Stored-Program Architecture (1945)
+                        </h3>
+                        <span class="font-mono-tech text-xs text-amber-300">Fetch → Decode → Execute → Write-Back</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-amber-300 mb-1">1. Unified Memory &amp; System Buses</h4>
+                            <p>
+                                Both program instructions and data reside in the same <strong>Main Memory (RAM)</strong>. The CPU uses the unidirectional <strong>Address Bus</strong> to select a memory word, the bidirectional <strong>Data Bus</strong> to transfer 8-bit values, and the <strong>Control Bus</strong> to coordinate Read/Write timing.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-sky-300 mb-1">2. Control Unit, Registers &amp; ALU</h4>
+                            <p>
+                                During <strong>Fetch</strong>, the Program Counter (PC) addresses RAM and loads the Instruction Register (IR). During <strong>Decode &amp; Execute</strong>, the Control Unit routes operands into the <strong>Accumulator (ACC)</strong> and <strong>ALU</strong> to perform arithmetic or Boolean operations.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (state.activeModule === 'cmos') {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Physical Realization of Classical Bits: CMOS Transistors
+                        </h3>
+                        <span class="font-mono-tech text-xs text-sky-300">Discrete Voltage Thresholds</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-sky-300 mb-1">1. Deterministic Binary Voltage States</h4>
+                            <p>
+                                A classical bit is strictly <strong>0</strong> or <strong>1</strong>, encoded physically by electric potential in silicon MOSFETs: low voltage (<strong>0 V to 0.8 V</strong>) represents logic <code>0</code>, while high voltage (<strong>2.0 V to 5.0 V</strong>) represents logic <code>1</code>, providing strong noise immunity.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-amber-300 mb-1">2. Complementary MOS (PMOS + NMOS)</h4>
+                            <p>
+                                Modern CPUs pack billions of complementary <strong>PMOS</strong> (pull-up to V<sub>DD</sub>) and <strong>NMOS</strong> (pull-down to GND) field-effect transistors that switch channels on or off via electric fields, consuming near-zero static current.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (state.activeModule === 'gates') {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">
+                            Boolean Algebra &amp; Universal CMOS Logic Gates
+                        </h3>
+                        <span class="font-mono-tech text-xs text-emerald-300">NAND &amp; NOR Functional Completeness</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-violet-300 mb-1">1. Combinational Logic Building Blocks</h4>
+                            <p>
+                                Logic gates (<strong>AND, OR, XOR, NOT</strong>) map binary inputs deterministically to a single output bit. Combining <strong>XOR</strong> and <strong>AND</strong> gates creates Half-Adders and Full-Adders inside the CPU's Arithmetic Logic Unit (ALU).
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-300 mb-1">2. Irreversibility &amp; Landauer's Principle</h4>
+                            <p>
+                                Classical 2-input gates like <strong>AND</strong> and <strong>OR</strong> map two bits into one bit, erasing information irreversibly—dissipating at least <em>k<sub>B</sub>T ln 2</em> of heat per erased bit (unlike unitary, reversible quantum gates).
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                            From Classical Computing to Quantum Information Science
+                        </h3>
+                        <span class="font-mono-tech text-xs text-amber-300">Dr. Keshavamurthy K • Quantum Physics Curriculum</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-sky-300 mb-1">1. The Von Neumann Bottleneck &amp; Scaling Limits</h4>
+                            <p>
+                                Classical computers process instructions sequentially and are limited by data transfer latency between CPU and RAM (the <strong>Von Neumann Bottleneck</strong>), while nanometer transistor shrinkage approaches quantum tunneling limits.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-emerald-500/30">
+                            <h4 class="font-bold text-emerald-300 mb-1">2. Quantum Advantage: Superposition &amp; Entanglement</h4>
+                            <p>
+                                Rather than fighting quantum effects, <strong>Quantum Computers</strong> harness coherent superposition (<strong>|ψ⟩ = α|0⟩ + β|1⟩</strong>), entanglement, and interference to solve factoring, quantum simulation, and search problems exponentially or quadratically faster.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function initEventListeners() {
+            // Module Tabs
+            document.querySelectorAll('.module-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeModule = btn.dataset.module;
+                    document.querySelectorAll('.module-tab').forEach(b => {
+                        const isAct = b === btn;
+                        b.className = isAct
+                            ? 'module-tab active text-left p-3 rounded-xl border transition-all bg-sky-500/20 border-sky-400 shadow-lg shadow-sky-500/10'
+                            : 'module-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-slate-600';
+                    });
+
+                    // Auto-focus relevant camera preset for pedagogical clarity
+                    const camTarget = state.activeModule === 'gates' ? 'gates'
+                                    : (state.activeModule === 'cmos' ? 'cpu' : 'overview');
+                    const preset = CAMERA_PRESETS[camTarget];
+                    if (preset) {
+                        camTween = { pos: new THREE.Vector3(...preset.pos), target: new THREE.Vector3(...preset.target) };
+                    }
+
+                    renderModuleWorkbench();
+                    renderModuleTheory();
+                    sync3DVisuals();
+                });
+            });
+
+            // Play / Pause
+            document.getElementById('btnPlayPause').addEventListener('click', () => {
+                if (state.stage === 'HALTED') {
+                    buildRamProgram();
+                }
+                state.isPlaying = !state.isPlaying;
+                updatePlayButtonUI();
+            });
+
+            // Step Forward
+            document.getElementById('btnStep').addEventListener('click', () => {
+                state.isPlaying = false;
+                updatePlayButtonUI();
+                stepVonNeumannCycle();
+            });
+
+            // Reset
+            document.getElementById('btnReset').addEventListener('click', () => {
+                buildRamProgram();
+            });
+
+            // Clock Speed Slider
+            document.getElementById('clockSpeedSlider').addEventListener('input', (e) => {
+                state.clockHz = parseFloat(e.target.value);
+                document.getElementById('clockSpeedLabel').textContent = `${state.clockHz.toFixed(2).replace(/\.00$/, '.0')} Hz`;
+            });
+
+            // Camera Preset Buttons
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        const isAct = b === btn;
+                        b.className = isAct
+                            ? 'cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/25 text-sky-200 border border-sky-400 transition'
+                            : 'cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+                    });
+                    const preset = CAMERA_PRESETS[btn.dataset.cam];
+                    if (preset) {
+                        camTween = {
+                            pos: new THREE.Vector3(...preset.pos),
+                            target: new THREE.Vector3(...preset.target)
+                        };
+                    }
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * MAIN 60FPS ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastTime = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+            lastTime = now;
+
+            // Advance Von Neumann Clock when Playing
+            if (state.isPlaying) {
+                state.stepTimer += dt * state.clockHz;
+                if (state.stepTimer >= 1.0) {
+                    state.stepTimer = 0;
+                    stepVonNeumannCycle();
+                }
+            }
+
+            // Animate Data/Address/Control Bus Packets
+            for (let i = busPackets.length - 1; i >= 0; i--) {
+                const pkt = busPackets[i];
+                pkt.t += dt * pkt.speed;
+                if (pkt.t >= 1.0) {
+                    scene.remove(pkt.mesh);
+                    pkt.mesh.geometry.dispose();
+                    pkt.mesh.material.dispose();
+                    busPackets.splice(i, 1);
+                } else {
+                    const pt = pkt.curve.getPointAt(pkt.t);
+                    pkt.mesh.position.copy(pt);
+                }
+            }
+
+            // Smooth Camera Preset Tweening
+            if (camTween && camera && controls) {
+                camera.position.lerp(camTween.pos, 0.08);
+                controls.target.lerp(camTween.target, 0.08);
+                if (camera.position.distanceTo(camTween.pos) < 0.05) {
+                    camTween = null;
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (!container || !renderer || !camera) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        window.onload = function () {
+            initThreeScene();
+            initEventListeners();
+            renderModuleWorkbench();
+            renderModuleTheory();
+            buildRamProgram();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

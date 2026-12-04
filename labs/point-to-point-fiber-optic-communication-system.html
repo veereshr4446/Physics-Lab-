@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Point-to-Point Fiber Optic Communication System — 2D Lab | Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #060b16;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 28, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.72);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #060b16;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#060b16] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#091022]/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shadow-lg">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 via-cyan-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 border border-cyan-300/30">
+                    <!-- Optical Fiber TIR Waveguide Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 7h20M2 17h20" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l4-4 5 8 5-8 4 4" stroke="#fde047" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            QUANTUM PHYSICS &amp; APPLICATIONS • OPTICAL COMMUNICATION
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Point-to-Point Fiber Optic Communication System — 2D Physics &amp; Engineering Lab
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top Control Bar: Playback/Focus (4 Cols), Payload & Presets (4 Cols), Quantum Hardware & Fiber Channel (4 Cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+            <!-- Panel 1: Simulation Playback & Stage Focus Zoom -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-sky-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                        1. Playback &amp; Stage Focus
+                    </h2>
+                    <span id="simStatusBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">
+                        ● RUNNING
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button id="btnPlayPause" class="py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs shadow-md transition">
+                        ⏸ Pause
+                    </button>
+                    <button id="btnStepBit" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">
+                        ⏭ Step Bit
+                    </button>
+                    <button id="btnResetFlow" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">
+                        ↺ Reset
+                    </button>
+                </div>
+
+                <!-- Stage Focus Zoom Buttons -->
+                <div class="grid grid-cols-4 gap-1 text-[11px]">
+                    <button data-focus="all" class="focus-btn active py-1.5 px-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition">Full Link</button>
+                    <button data-focus="tx"  class="focus-btn py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">Tx Laser</button>
+                    <button data-focus="fib" class="focus-btn py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">Fiber TIR</button>
+                    <button data-focus="rx"  class="focus-btn py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">Rx Photo</button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <label for="speedSlider" class="text-[11px] text-slate-300 font-semibold shrink-0">Pulse Speed</label>
+                    <input id="speedSlider" type="range" min="0.3" max="2.5" step="0.1" value="1.0" class="w-full">
+                    <span id="speedValLabel" class="font-mono-tech text-xs font-bold text-sky-300 w-10 text-right">1.0×</span>
+                </div>
+            </div>
+
+            <!-- Panel 2: Information Source & 8-Bit Binary Payload Editor -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-amber-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        2. Information Source &amp; 8-Bit Frame
+                    </h2>
+                    <button id="btnRandomByte" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold transition">
+                        🎲 Random Byte
+                    </button>
+                </div>
+
+                <!-- Interactive Clickable 8-Bit Frame Toggles -->
+                <div id="bitToggleRow" class="grid grid-cols-8 gap-1 font-mono-tech">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Signal Mode Presets -->
+                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                    <button data-preset="data"  class="signal-preset-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold transition">
+                        Digital Data
+                    </button>
+                    <button data-preset="voice" class="signal-preset-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition">
+                        Voice Audio
+                    </button>
+                    <button data-preset="40g"   class="signal-preset-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition">
+                        40G High-Speed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 3: Quantum Optoelectronic Devices & Fiber Span -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-emerald-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        3. Optical Hardware &amp; Fiber Channel
+                    </h2>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-violet-300">
+                        <input id="chkEdfaRepeater" type="checkbox" checked class="accent-violet-500 w-3.5 h-3.5 rounded">
+                        <span>EDFA Repeater</span>
+                    </label>
+                </div>
+
+                <!-- Source (LD vs LED) & Detector (PIN vs APD) Toggles -->
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div class="bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 flex flex-col gap-1">
+                        <span class="text-[10px] text-slate-400 font-semibold px-1">Tx Quantum Source</span>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button id="btnSrcLD"  class="py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold">Laser (LD)</button>
+                            <button id="btnSrcLED" class="py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">LED</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 flex flex-col gap-1">
+                        <span class="text-[10px] text-slate-400 font-semibold px-1">Rx Photodetector</span>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button id="btnDetPIN" class="py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">PIN Diode</button>
+                            <button id="btnDetAPD" class="py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">APD</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fiber Length Slider (10 km to 120 km) -->
+                <div class="flex items-center justify-between gap-3 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <label for="fiberLenSlider" class="text-[11px] text-slate-300 font-semibold shrink-0">Fiber Span (L)</label>
+                    <input id="fiberLenSlider" type="range" min="10" max="120" step="5" value="60" class="w-full">
+                    <span id="fiberLenLabel" class="font-mono-tech text-xs font-bold text-amber-300 w-14 text-right">60 km</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Primary High-DPI 2D Simulation Canvas: End-to-End Schematic + 4-Channel Oscilloscope -->
+        <section class="lab-panel rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <h2 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                        2D Point-to-Point Optical Link Schematic, TIR Photon Waveguide &amp; 4-Channel Oscilloscope
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono-tech">
+                    <span class="text-amber-300 font-bold">● Electrical Signal</span>
+                    <span class="text-cyan-300 font-bold">● Stimulated Photons (TIR)</span>
+                    <span class="text-violet-300 font-bold">● EDFA Gain (+15 dB)</span>
+                    <span class="text-emerald-300 font-bold">● Recovered Output</span>
+                </div>
+            </div>
+
+            <div class="relative w-full h-[560px] sm:h-[540px] lg:h-[530px] bg-[#060b16]">
+                <canvas id="fiberOpticCanvas2D"></canvas>
+            </div>
+        </section>
+
+        <!-- Bottom Row: Optical Link Budget & Quantum Telemetry (6 Cols) + Curriculum Notes (6 Cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- Optical Link Budget & Quantum Physics Telemetry -->
+            <div class="lg:col-span-6 lab-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-300">
+                        Live Optical Link Budget &amp; Quantum Telemetry
+                    </h3>
+                    <span id="wavelengthBadge" class="font-mono-tech text-[11px] text-amber-300 font-bold">
+                        λ = 1550 nm (C-Band)
+                    </span>
+                </div>
+
+                <!-- 6 Telemetry Readout Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono-tech">
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Photon Energy (hν)</div>
+                        <div id="telPhotonEnergy" class="text-sm font-extrabold text-cyan-300 mt-0.5">0.800 eV</div>
+                        <div class="text-[10px] text-slate-500">E = hc / λ</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Critical Angle / NA</div>
+                        <div id="telCriticalAngle" class="text-sm font-extrabold text-sky-300 mt-0.5">80.6° / 0.242</div>
+                        <div class="text-[10px] text-slate-500">n₁=1.48, n₂=1.46</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Tx Launch Power</div>
+                        <div id="telTxPower" class="text-sm font-extrabold text-amber-300 mt-0.5">2.00 mW (+3.0 dBm)</div>
+                        <div id="telSourceSpec" class="text-[10px] text-slate-500">LD • Δλ = 0.1 nm</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Net Channel Loss/Gain</div>
+                        <div id="telNetLoss" class="text-sm font-extrabold text-rose-400 mt-0.5">-12.0 dB + 15.0 dB</div>
+                        <div id="telAttenSpec" class="text-[10px] text-slate-500">α = 0.20 dB/km</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Rx Optical Power</div>
+                        <div id="telRxPower" class="text-sm font-extrabold text-emerald-300 mt-0.5">3.99 mW (+6.0 dBm)</div>
+                        <div class="text-[10px] text-slate-500">Beer-Lambert Law</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Photocurrent (I_p)</div>
+                        <div id="telPhotocurrent" class="text-sm font-extrabold text-violet-300 mt-0.5">3.39 mA</div>
+                        <div id="telDetSpec" class="text-[10px] text-slate-500">PIN • ℜ = 0.85 A/W</div>
+                    </div>
+                </div>
+
+                <!-- Beer-Lambert Power Budget Bar -->
+                <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                    <div class="flex justify-between text-[11px] font-mono-tech">
+                        <span class="text-slate-300">Receiver Sensitivity Margin:</span>
+                        <span id="linkMarginStatus" class="text-emerald-300 font-bold">HEALTHY LINK (+34.0 dB Margin)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="linkMarginBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Engineering Curriculum Modules -->
+            <div class="lg:col-span-6 lab-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+                            Engineering Curriculum Notes — Point-to-Point Optical Link
+                        </h3>
+                        <span class="text-[11px] text-slate-400 font-semibold">4 Modules</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2.5">
+                        <button data-tab="0" class="curr-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] transition">
+                            1. Block Diagram
+                        </button>
+                        <button data-tab="1" class="curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">
+                            2. Laser vs LED
+                        </button>
+                        <button data-tab="2" class="curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">
+                            3. TIR &amp; Loss
+                        </button>
+                        <button data-tab="3" class="curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">
+                            4. PIN vs APD
+                        </button>
+                    </div>
+
+                    <div id="curriculumBox" class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-xs text-slate-200 space-y-1.5 leading-relaxed min-h-[140px]">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-slate-400 border-t border-slate-800/80 pt-1.5">
+                    💡 Experiment: Set Fiber Span to <strong class="text-amber-300">120 km</strong> and toggle <strong class="text-violet-300">EDFA Repeater</strong> OFF vs ON to observe mid-span quantum amplification!
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * POINT-TO-POINT FIBER OPTIC COMMUNICATION SYSTEM — 2D PHYSICS SIMULATION
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        const CURRICULUM_DATA = [
+            {
+                title: '1. End-to-End Point-to-Point Fiber Optic Communication Architecture',
+                html: `
+                    <p><strong class="text-amber-300">Transmitter Terminal:</strong> An analog information source (voice/video) is sampled and quantized by a <span class="font-mono-tech text-amber-200">Coder / ADC</span> into a serial binary bit stream (<span class="font-mono-tech">1</span>s and <span class="font-mono-tech">0</span>s). The driver modulates a quantum light source (<span class="font-mono-tech text-cyan-300">Laser Diode</span> or <span class="font-mono-tech">LED</span>) to convert electrical pulses into optical photon packets (OOK modulation).</p>
+                    <p><strong class="text-emerald-300">Channel &amp; Receiver Terminal:</strong> Guided through an ultra-low-loss silica optical fiber via <span class="font-mono-tech text-cyan-300">Total Internal Reflection</span>, optical pulses are detected by a semiconductor <span class="font-mono-tech text-emerald-300">Photodiode (PIN/APD)</span>, amplified, clock-regenerated, and converted back to the original waveform via a <span class="font-mono-tech">Decoder / DAC</span>.</p>
+                `
+            },
+            {
+                title: '2. Quantum Optical Sources: Laser Diode (LD) vs. LED',
+                html: `
+                    <p><strong class="text-cyan-300">Laser Diode (Stimulated Emission, 1550 nm):</strong> Population inversion in a forward-biased InGaAsP double-heterostructure p-n junction triggers coherent <span class="font-mono-tech text-cyan-200">stimulated emission</span> (<span class="font-mono-tech">E_g = hν ≈ 0.80 eV</span>). Produces narrow spectral linewidth (<span class="font-mono-tech">Δλ ≈ 0.1 nm</span>), high coupling efficiency, minimal chromatic dispersion, and multi-Gbps speeds.</p>
+                    <p><strong class="text-amber-300">Light Emitting Diode (Spontaneous Emission, 850 nm):</strong> Incoherent electron-hole radiative recombination produces broad spectral width (<span class="font-mono-tech">Δλ ≈ 35 nm</span>) and higher attenuation (<span class="font-mono-tech">α ≈ 2.2 dB/km</span>), limiting LEDs to short-reach multimode links (&lt; 10 km).</p>
+                `
+            },
+            {
+                title: '3. Total Internal Reflection (TIR), Attenuation & EDFA Repeaters',
+                html: `
+                    <p><strong class="text-sky-300">Waveguide Confinement:</strong> Because core refractive index <span class="font-mono-tech">n₁ = 1.48</span> exceeds cladding <span class="font-mono-tech">n₂ = 1.46</span>, rays entering within acceptance angle <span class="font-mono-tech">θ_a = arcsin(NA) ≈ 14.0°</span> strike the core-cladding boundary above critical angle <span class="font-mono-tech text-cyan-300">θ_c = arcsin(n₂/n₁) ≈ 80.6°</span> and propagate via lossless TIR.</p>
+                    <p><strong class="text-violet-300">Beer-Lambert Attenuation &amp; EDFA:</strong> Optical power decays exponentially as <span class="font-mono-tech">P(z) = P₀ · 10^(-αz/10)</span> due to Rayleigh scattering (<span class="font-mono-tech">∝ λ⁻⁴</span>) and OH⁻ absorption. An <span class="font-mono-tech text-violet-300">Erbium-Doped Fiber Amplifier (EDFA)</span> pumped at 980 nm amplifies 1550 nm signals directly in the optical domain via stimulated emission.</p>
+                `
+            },
+            {
+                title: '4. Quantum Photodetection (PIN vs. APD) & Link Power Budget',
+                html: `
+                    <p><strong class="text-emerald-300">Photoelectric Conversion:</strong> Incident photons with <span class="font-mono-tech">hν &gt; E_g</span> excite valence electrons into the conduction band across the depletion region, generating primary photocurrent <span class="font-mono-tech text-emerald-200">I_p = ℜ · P_rx</span>, where Responsivity <span class="font-mono-tech">ℜ = η e / (hν)</span>.</p>
+                    <p><strong class="text-violet-300">PIN vs. Avalanche Photodiode (APD):</strong> A <span class="font-mono-tech">PIN</span> diode has unity internal gain (<span class="font-mono-tech">M = 1</span>, <span class="font-mono-tech">ℜ ≈ 0.85 A/W</span>) and low noise, whereas an <span class="font-mono-tech">APD</span> operates under high reverse bias to trigger impact-ionization avalanche multiplication (<span class="font-mono-tech">M ≈ 10</span>, <span class="font-mono-tech">ℜ ≈ 8.5 A/W</span>) for weak long-haul signals.</p>
+                `
+            }
+        ];
+
+        const state = {
+            playing: true,
+            speed: 1.0,
+            focus: 'all',          // 'all' | 'tx' | 'fib' | 'rx'
+            preset: 'data',        // 'data' | 'voice' | '40g'
+            bits: [1, 0, 1, 1, 0, 0, 1, 0],
+            sourceType: 'LD',      // 'LD' (1550 nm) | 'LED' (850 nm)
+            detectorType: 'PIN',   // 'PIN' | 'APD'
+            fiberLengthKm: 60,
+            edfaEnabled: true,
+            // Continuous bit stream phase (measured in bit periods)
+            bitPhase: 0,
+            // Ray bounce animation phase
+            rayPhase: 0
+        };
+
+        /**
+         * Compute Real-Time Quantum & Link Budget Physics Parameters
+         */
+        function computeLinkPhysics() {
+            const isLD = state.sourceType === 'LD';
+            const wavelengthNm = isLD ? 1550 : 850;
+            // E(eV) = 1239.84 / lambda(nm)
+            const photonEnergyEv = 1239.84 / wavelengthNm;
+            const pTxMw = isLD ? 2.0 : 0.5; // 2.0 mW (+3.0 dBm) for LD, 0.5 mW (-3.0 dBm) for LED
+            const pTxDbm = 10 * Math.log10(pTxMw);
+
+            const alphaDbPerKm = isLD ? 0.20 : 2.20;
+            const fiberLossDb = alphaDbPerKm * state.fiberLengthKm;
+            // EDFA operates in the 1550 nm C-band (if LED 850 nm is selected, EDFA provides minimal/no C-band resonance gain)
+            const edfaGainDb = state.edfaEnabled ? (isLD ? 15.0 : 2.0) : 0.0;
+
+            const netGainDb = -fiberLossDb + edfaGainDb;
+            const pRxDbm = pTxDbm + netGainDb;
+            const pRxMw = Math.pow(10, pRxDbm / 10);
+
+            // Photodetector Responsivity R (A/W)
+            const baseResp = isLD ? 0.85 : 0.55;
+            const multFactor = state.detectorType === 'APD' ? 10 : 1;
+            const responsivity = baseResp * multFactor;
+
+            // Photocurrent I_p (mA) = R (A/W) * P_rx (mW)
+            const photocurrentMa = responsivity * pRxMw;
+
+            // Receiver sensitivity threshold (-28 dBm for PIN, -34 dBm for APD)
+            const sensitivityDbm = state.detectorType === 'APD' ? -34.0 : -28.0;
+            const linkMarginDb = pRxDbm - sensitivityDbm;
+
+            // Fiber Geometry Constants
+            const n1 = 1.48;
+            const n2 = 1.46;
+            const criticalAngleDeg = Math.asin(n2 / n1) * (180 / Math.PI);
+            const numericalAperture = Math.sqrt(n1 * n1 - n2 * n2);
+
+            return {
+                isLD,
+                wavelengthNm,
+                photonEnergyEv,
+                pTxMw,
+                pTxDbm,
+                alphaDbPerKm,
+                fiberLossDb,
+                edfaGainDb,
+                netGainDb,
+                pRxDbm,
+                pRxMw,
+                responsivity,
+                photocurrentMa,
+                sensitivityDbm,
+                linkMarginDb,
+                n1,
+                n2,
+                criticalAngleDeg,
+                numericalAperture
+            };
+        }
+
+        function updateTelemetryDashboard() {
+            const p = computeLinkPhysics();
+
+            document.getElementById('wavelengthBadge').textContent =
+                p.isLD ? 'λ = 1550 nm (C-Band Infrared)' : 'λ = 850 nm (First Window)';
+            document.getElementById('telPhotonEnergy').textContent = `${p.photonEnergyEv.toFixed(3)} eV`;
+            document.getElementById('telCriticalAngle').textContent =
+                `${p.criticalAngleDeg.toFixed(1)}° / ${p.numericalAperture.toFixed(3)}`;
+            document.getElementById('telTxPower').textContent =
+                `${p.pTxMw.toFixed(2)} mW (${p.pTxDbm >= 0 ? '+' : ''}${p.pTxDbm.toFixed(1)} dBm)`;
+            document.getElementById('telSourceSpec').textContent =
+                p.isLD ? 'LD • Stimulated (Δλ = 0.1 nm)' : 'LED • Spontaneous (Δλ = 35 nm)';
+
+            const gainStr = state.edfaEnabled ? ` + ${p.edfaGainDb.toFixed(1)} dB` : '';
+            document.getElementById('telNetLoss').textContent = `-${p.fiberLossDb.toFixed(1)} dB${gainStr}`;
+            document.getElementById('telAttenSpec').textContent = `α = ${p.alphaDbPerKm.toFixed(2)} dB/km × ${state.fiberLengthKm} km`;
+
+            const rxPowDisplay = p.pRxMw >= 1
+                ? `${p.pRxMw.toFixed(2)} mW`
+                : `${(p.pRxMw * 1000).toFixed(2)} μW`;
+            document.getElementById('telRxPower').textContent = `${rxPowDisplay} (${p.pRxDbm.toFixed(1)} dBm)`;
+
+            const currDisplay = p.photocurrentMa >= 1
+                ? `${p.photocurrentMa.toFixed(2)} mA`
+                : `${(p.photocurrentMa * 1000).toFixed(2)} μA`;
+            document.getElementById('telPhotocurrent').textContent = currDisplay;
+            document.getElementById('telDetSpec').textContent =
+                `${state.detectorType} • ℜ = ${p.responsivity.toFixed(2)} A/W`;
+
+            const marginStatusEl = document.getElementById('linkMarginStatus');
+            const marginBarEl = document.getElementById('linkMarginBar');
+            const barPct = Math.max(4, Math.min(100, ((p.linkMarginDb + 10) / 45) * 100));
+            marginBarEl.style.width = `${barPct}%`;
+
+            if (p.linkMarginDb >= 6) {
+                marginStatusEl.textContent = `HEALTHY LINK (+${p.linkMarginDb.toFixed(1)} dB Margin)`;
+                marginStatusEl.className = 'text-emerald-300 font-bold';
+                marginBarEl.className = 'h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300';
+            } else if (p.linkMarginDb >= 0) {
+                marginStatusEl.textContent = `LOW MARGIN (+${p.linkMarginDb.toFixed(1)} dB • Enable EDFA)`;
+                marginStatusEl.className = 'text-amber-300 font-bold';
+                marginBarEl.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300';
+            } else {
+                marginStatusEl.textContent = `SIGNAL BELOW SENSITIVITY (${p.linkMarginDb.toFixed(1)} dB)`;
+                marginStatusEl.className = 'text-rose-400 font-bold';
+                marginBarEl.className = 'h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-300';
+            }
+        }
+
+        function renderBitToggleButtons() {
+            const container = document.getElementById('bitToggleRow');
+            container.innerHTML = '';
+            state.bits.forEach((bit, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = bit === 1
+                    ? 'py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs shadow-sm shadow-cyan-500/30 transition'
+                    : 'py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-xs transition';
+                btn.innerHTML = `<div class="text-[9px] opacity-70 leading-none">b${7 - idx}</div><div class="mt-0.5">${bit}</div>`;
+                btn.addEventListener('click', () => {
+                    state.bits[idx] = state.bits[idx] === 1 ? 0 : 1;
+                    renderBitToggleButtons();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D END-TO-END FIBER OPTIC SCHEMATIC & 4-CH OSCILLOSCOPE RENDERER
+         * ============================================================================
+         */
+        function drawArrow(ctx, x1, y1, x2, y2, color, width = 2, head = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - head * Math.cos(ang - 0.4), y2 - head * Math.sin(ang - 0.4));
+            ctx.lineTo(x2 - head * Math.cos(ang + 0.4), y2 - head * Math.sin(ang + 0.4));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function getBitAtOffset(offsetBits) {
+            const idx = ((Math.floor(offsetBits) % 8) + 8) % 8;
+            return state.bits[idx];
+        }
+
+        function renderCanvas2D() {
+            const canvas = document.getElementById('fiberOpticCanvas2D');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(340, Math.floor(rect.width));
+            const H = Math.max(440, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const phys = computeLinkPhysics();
+
+            // Background & Subtle Engineering Grid
+            ctx.fillStyle = '#060b16';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 32) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+            }
+            for (let gy = 0; gy < H; gy += 32) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+
+            // Split Canvas Vertically: Top 56% = End-to-End 2D Schematic, Bottom 44% = 4-Ch Oscilloscope
+            const splitY = Math.floor(H * 0.56);
+
+            // Apply Stage Focus Viewport Transform to Top Schematic Region
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, W, splitY);
+            ctx.clip();
+
+            let scale = 1.0;
+            let transX = 0;
+            let transY = 0;
+            if (state.focus === 'tx') {
+                scale = 1.65;
+                transX = -W * 0.02;
+                transY = -splitY * 0.14;
+            } else if (state.focus === 'fib') {
+                scale = 1.65;
+                transX = -W * 0.30;
+                transY = -splitY * 0.14;
+            } else if (state.focus === 'rx') {
+                scale = 1.65;
+                transX = -W * 0.62;
+                transY = -splitY * 0.14;
+            }
+            ctx.translate(transX, transY);
+            ctx.scale(scale, scale);
+
+            drawEndToEndSchematic(ctx, W, splitY, phys);
+            ctx.restore();
+
+            // Divider Line & Creator Plaque Between Schematic and Oscilloscope
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, splitY);
+            ctx.lineTo(W, splitY);
+            ctx.stroke();
+
+            // Draw Bottom 4-Channel Synchronized Digital Oscilloscope
+            drawFourChannelOscilloscope(ctx, W, splitY, H - splitY, phys);
+
+            // Prominent Creator Watermark Plaque Inside Viewport
+            const badgeText = 'Created by Dr. Keshavamurthy K, DSCE, Bengaluru';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            const textW = ctx.measureText(badgeText).width;
+            const bx = W - textW - 24;
+            const by = splitY - 24;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, textW + 16, 20, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.textAlign = 'left';
+            ctx.fillText(badgeText, bx + 8, by + 13.5);
+        }
+
+        function drawEndToEndSchematic(ctx, W, H, phys) {
+            const padX = Math.max(12, W * 0.018);
+            const usableW = W - padX * 2;
+            const midY = H * 0.50;
+
+            // Stage Zone X Coordinates:
+            // [Transmitter: 0%..28%] -> [Fiber Waveguide: 30%..70%] -> [Receiver: 72%..100%]
+            const txX = padX;
+            const txW = usableW * 0.28;
+            const fibX = padX + usableW * 0.30;
+            const fibW = usableW * 0.40;
+            const rxX = padX + usableW * 0.72;
+            const rxW = usableW * 0.28;
+
+            // Stage Zone Header Pills
+            drawStageContainer(ctx, txX, 10, txW, H - 22, 'STAGE 1: TRANSMITTER TERMINAL', '#f59e0b');
+            drawStageContainer(ctx, fibX, 10, fibW, H - 22, `STAGE 2: 2D OPTICAL FIBER (${state.fiberLengthKm} km)`, '#38bdf8');
+            drawStageContainer(ctx, rxX, 10, rxW, H - 22, 'STAGE 3: RECEIVER TERMINAL', '#10b981');
+
+            // =========================================================================
+            // STAGE 1: TRANSMITTER BLOCKS (Info Source -> Coder/ADC -> Laser/LED)
+            // =========================================================================
+            const bW = txW * 0.27;
+            const bH = Math.min(82, H * 0.30);
+            const b1X = txX + txW * 0.04;
+            const b2X = txX + txW * 0.365;
+            const b3X = txX + txW * 0.69;
+
+            drawTechBlock(ctx, b1X, midY - bH / 2, bW, bH, 'INFO', 'SOURCE', state.preset === 'voice' ? 'Analog Voice' : 'Digital Data', '#f59e0b');
+            drawTechBlock(ctx, b2X, midY - bH / 2, bW, bH, 'CODER', '/ ADC', 'OOK Framing', '#fbbf24');
+            drawTechBlock(ctx, b3X, midY - bH / 2, bW, bH, phys.isLD ? 'LASER' : 'LED', 'DRIVER', `${phys.wavelengthNm} nm`, '#22d3ee');
+
+            // Electrical Interconnect Arrows with Moving Bit Electrons
+            drawArrow(ctx, b1X + bW, midY, b2X - 2, midY, '#f59e0b', 2, 6);
+            drawArrow(ctx, b2X + bW, midY, b3X - 2, midY, '#fbbf24', 2, 6);
+
+            // Animated Electrical Bit Pulses in Transmitter
+            const bitFlowFrac = state.bitPhase % 1;
+            const currTxBit = getBitAtOffset(state.bitPhase);
+            if (currTxBit === 1) {
+                const ex1 = b1X + bW + bitFlowFrac * (b2X - (b1X + bW));
+                const ex2 = b2X + bW + bitFlowFrac * (b3X - (b2X + bW));
+                [ex1, ex2].forEach(ex => {
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(ex, midY, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // =========================================================================
+            // STAGE 2: 2D LONGITUDINAL OPTICAL FIBER WAVEGUIDE + TIR + EDFA REPEATER
+            // =========================================================================
+            const jacketH = Math.min(118, H * 0.44);
+            const cladH = jacketH * 0.76;
+            const coreH = jacketH * 0.46;
+
+            // Protective Polyurethane Jacket (Outer)
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(fibX + 6, midY - jacketH / 2, fibW - 12, jacketH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Cladding Layer (n2 = 1.46)
+            ctx.fillStyle = 'rgba(14, 116, 144, 0.32)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(fibX + 8, midY - cladH / 2, fibW - 16, cladH);
+            ctx.strokeRect(fibX + 8, midY - cladH / 2, fibW - 16, cladH);
+
+            // Silica Core Layer (n1 = 1.48)
+            const coreGrad = ctx.createLinearGradient(fibX, midY, fibX + fibW, midY);
+            coreGrad.addColorStop(0, 'rgba(34, 211, 238, 0.34)');
+            coreGrad.addColorStop(0.5, state.edfaEnabled ? 'rgba(167, 139, 250, 0.32)' : 'rgba(34, 211, 238, 0.14)');
+            coreGrad.addColorStop(1, phys.linkMarginDb >= 0 ? 'rgba(34, 211, 238, 0.28)' : 'rgba(244, 63, 94, 0.16)');
+            ctx.fillStyle = coreGrad;
+            ctx.fillRect(fibX + 8, midY - coreH / 2, fibW - 16, coreH);
+
+            // Refractive Index Labels
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Core n₁=1.48`, fibX + 12, midY - coreH / 2 - 4);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`Cladding n₂=1.46 • θ_c=${phys.criticalAngleDeg.toFixed(1)}°`, fibX + 12, midY + jacketH / 2 + 13);
+
+            // Draw Total Internal Reflection (TIR) Zig-Zag Light Ray Guide
+            const rayStartX = fibX + 10;
+            const rayEndX = fibX + fibW - 10;
+            const raySpanX = rayEndX - rayStartX;
+            const halfCore = coreH * 0.43;
+            const bounces = 7;
+
+            ctx.save();
+            ctx.strokeStyle = phys.isLD ? 'rgba(34, 211, 238, 0.42)' : 'rgba(251, 146, 60, 0.42)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            const steps = 140;
+            for (let i = 0; i <= steps; i++) {
+                const u = i / steps;
+                const rx = rayStartX + u * raySpanX;
+                // Triangle wave bouncing between +halfCore and -halfCore
+                const triArg = u * bounces - state.rayPhase;
+                const triVal = 2 * Math.abs(2 * (triArg - Math.floor(triArg + 0.5))) - 1;
+                const ry = midY + triVal * halfCore;
+                if (i === 0) ctx.moveTo(rx, ry);
+                else ctx.lineTo(rx, ry);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Animate Modulated Photon Wave-Packets Propagating Along Core
+            const numVisibleSlots = 8;
+            const slotW = raySpanX / numVisibleSlots;
+            const subOffset = state.bitPhase % 1;
+            const midSpanX = fibX + fibW * 0.5;
+
+            for (let s = 0; s <= numVisibleSlots; s++) {
+                const bitVal = getBitAtOffset(state.bitPhase - s);
+                const px = rayStartX + (s + subOffset) * slotW;
+                if (px < rayStartX || px > rayEndX) continue;
+
+                // Follow exact TIR ray trajectory
+                const u = (px - rayStartX) / raySpanX;
+                const triArg = u * bounces - state.rayPhase;
+                const triVal = 2 * Math.abs(2 * (triArg - Math.floor(triArg + 0.5))) - 1;
+                const py = midY + triVal * halfCore;
+
+                // Compute local optical power attenuation & mid-span EDFA boost
+                const distKm = u * state.fiberLengthKm;
+                let localPowerRatio = Math.pow(10, -(phys.alphaDbPerKm * distKm) / 10);
+                if (state.edfaEnabled && u >= 0.5) {
+                    localPowerRatio *= Math.pow(10, phys.edfaGainDb / 10);
+                }
+                const visualScale = Math.max(0.32, Math.min(1.25, Math.sqrt(localPowerRatio)));
+
+                if (bitVal === 1) {
+                    const radius = (phys.isLD ? 10 : 12) * visualScale;
+                    const pColor = phys.isLD ? '#22d3ee' : '#fb923c';
+                    const glow = ctx.createRadialGradient(px, py, 1, px, py, radius * 1.4);
+                    glow.addColorStop(0, '#ffffff');
+                    glow.addColorStop(0.45, pColor);
+                    glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(px, py, radius * 1.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('1', px, py + 3);
+                } else {
+                    // '0' Bit baseline marker
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(px, midY, 4, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            // Optional Mid-Span Inline EDFA Optical Repeater Module
+            if (state.edfaEnabled) {
+                const repW = 46;
+                const repH = jacketH + 16;
+                ctx.fillStyle = 'rgba(88, 28, 135, 0.88)';
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(midSpanX - repW / 2, midY - repH / 2, repW, repH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f3e8ff';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('EDFA', midSpanX, midY - 4);
+                ctx.fillStyle = '#d8b4fe';
+                ctx.font = 'bold 9px monospace';
+                ctx.fillText(`+${phys.edfaGainDb.toFixed(0)}dB`, midSpanX, midY + 9);
+            }
+
+            // Coupling Arrow from Laser to Fiber Core
+            drawArrow(ctx, b3X + bW, midY, fibX + 6, midY, '#22d3ee', 2.2, 6);
+
+            // =========================================================================
+            // STAGE 3: RECEIVER BLOCKS (Photodetector -> Regenerator -> Decoder/DAC)
+            // =========================================================================
+            const r1X = rxX + rxW * 0.04;
+            const r2X = rxX + rxW * 0.365;
+            const r3X = rxX + rxW * 0.69;
+
+            drawArrow(ctx, fibX + fibW - 6, midY, r1X - 2, midY, '#22d3ee', 2.2, 6);
+
+            drawTechBlock(ctx, r1X, midY - bH / 2, bW, bH, state.detectorType, 'DIODE', 'hν → e⁻/h⁺', '#34d399');
+            drawTechBlock(ctx, r2X, midY - bH / 2, bW, bH, 'AMP &', 'REGEN', 'Clock Sync', '#10b981');
+            drawTechBlock(ctx, r3X, midY - bH / 2, bW, bH, 'DECODER', '/ DAC', 'Destination', '#6ee7b7');
+
+            drawArrow(ctx, r1X + bW, midY, r2X - 2, midY, '#34d399', 2, 6);
+            drawArrow(ctx, r2X + bW, midY, r3X - 2, midY, '#10b981', 2, 6);
+
+            // Animated Recovered Electron Pulses in Receiver (if link margin >= 0)
+            const rxBit = getBitAtOffset(state.bitPhase - 8);
+            if (rxBit === 1 && phys.linkMarginDb >= 0) {
+                const rx1 = r1X + bW + bitFlowFrac * (r2X - (r1X + bW));
+                const rx2 = r2X + bW + bitFlowFrac * (r3X - (r2X + bW));
+                [rx1, rx2].forEach(ex => {
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(ex, midY, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+        }
+
+        function drawStageContainer(ctx, x, y, w, h, title, color) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, x + w / 2, y + 16);
+        }
+
+        function drawTechBlock(ctx, x, y, w, h, line1, line2, sub, accent) {
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 9);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(line1, x + w / 2, y + h * 0.36);
+            ctx.fillText(line2, x + w / 2, y + h * 0.56);
+
+            ctx.fillStyle = accent;
+            ctx.font = 'bold 8.5px monospace';
+            ctx.fillText(sub, x + w / 2, y + h * 0.80);
+        }
+
+        /**
+         * ============================================================================
+         * SYNCHRONIZED 4-CHANNEL DIGITAL OSCILLOSCOPE (CH1 - CH4)
+         * ============================================================================
+         */
+        function drawFourChannelOscilloscope(ctx, W, topY, H, phys) {
+            const padX = 14;
+            const labelColW = Math.min(185, W * 0.26);
+            const traceX = padX + labelColW;
+            const traceW = W - traceX - padX;
+            const chH = (H - 16) / 4;
+
+            // Oscilloscope Screen Backing
+            ctx.fillStyle = '#040812';
+            ctx.fillRect(traceX, topY + 6, traceW, H - 12);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(traceX, topY + 6, traceW, H - 12);
+
+            const channels = [
+                { id: 'CH1 • Tx Bits', sub: 'Coder/ADC Digital Frame', color: '#fbbf24' },
+                { id: 'CH2 • P_tx(t)', sub: `${phys.isLD ? 'LD' : 'LED'} (${phys.pTxMw.toFixed(1)} mW)`, color: '#22d3ee' },
+                { id: 'CH3 • P_rx(t)', sub: `After ${state.fiberLengthKm}km Fiber`, color: '#c084fc' },
+                { id: 'CH4 • Rx Out',  sub: 'Regenerated & DAC Out', color: '#34d399' }
+            ];
+
+            // Vertical Bit Grid Lines Across All 4 Channels
+            const visibleBits = 8;
+            const bitPxW = traceW / visibleBits;
+            const shiftPx = (state.bitPhase % 1) * bitPxW;
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.setLineDash([3, 3]);
+            for (let b = 0; b <= visibleBits + 1; b++) {
+                const gx = traceX + b * bitPxW - shiftPx;
+                if (gx >= traceX && gx <= traceX + traceW) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, topY + 6);
+                    ctx.lineTo(gx, topY + H - 6);
+                    ctx.stroke();
+                }
+            }
+            ctx.setLineDash([]);
+
+            // Render Each Channel
+            channels.forEach((ch, idx) => {
+                const y0 = topY + 8 + idx * chH;
+                const yMid = y0 + chH * 0.52;
+                const amp = chH * 0.32;
+
+                // Channel Separator Line
+                if (idx > 0) {
+                    ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+                    ctx.beginPath();
+                    ctx.moveTo(padX, y0);
+                    ctx.lineTo(W - padX, y0);
+                    ctx.stroke();
+                }
+
+                // Channel Left Label Box
+                ctx.fillStyle = ch.color;
+                ctx.font = 'bold 11px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(ch.id, padX + 4, yMid - 2);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px monospace';
+                ctx.fillText(ch.sub, padX + 4, yMid + 11);
+
+                // Trace Waveform
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(traceX, y0 + 2, traceW, chH - 4);
+                ctx.clip();
+
+                ctx.strokeStyle = ch.color;
+                ctx.lineWidth = 2.1;
+                ctx.beginPath();
+
+                const samples = 220;
+                for (let s = 0; s <= samples; s++) {
+                    const u = s / samples;
+                    const x = traceX + u * traceW;
+                    const bitPos = state.bitPhase + u * visibleBits;
+                    const bitVal = getBitAtOffset(bitPos);
+                    const fracInBit = bitPos - Math.floor(bitPos);
+
+                    let y = yMid + amp; // Default '0' low level
+                    if (idx === 0) {
+                        // CH1: Crisp Digital Square Wave + Bit Value Labels
+                        y = bitVal === 1 ? (yMid - amp) : (yMid + amp);
+                    } else if (idx === 1) {
+                        // CH2: Transmitter Optical Pulse (LD sharp pulse vs LED slightly rounded pulse)
+                        if (bitVal === 1) {
+                            const pulseEnv = phys.isLD
+                                ? Math.tanh(Math.sin(Math.PI * fracInBit) * 4.5)
+                                : Math.sin(Math.PI * fracInBit);
+                            y = (yMid + amp) - (2 * amp) * pulseEnv;
+                        }
+                    } else if (idx === 2) {
+                        // CH3: Received Attenuated Optical Power P_rx(t)
+                        const rxScale = Math.max(0.15, Math.min(1.0, (phys.pRxDbm + 36) / 40));
+                        if (bitVal === 1) {
+                            const pulseEnv = Math.sin(Math.PI * fracInBit);
+                            y = (yMid + amp) - (2 * amp * rxScale) * pulseEnv;
+                        }
+                    } else if (idx === 3) {
+                        // CH4: Regenerated Digital Output (Valid if linkMarginDb >= 0)
+                        if (phys.linkMarginDb >= 0) {
+                            y = bitVal === 1 ? (yMid - amp) : (yMid + amp);
+                        } else {
+                            // Link failure noise floor
+                            y = yMid + amp * 0.7 + Math.sin(s * 1.7) * 3;
+                        }
+                    }
+
+                    if (s === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Draw Bit '1'/'0' Badges on CH1
+                if (idx === 0) {
+                    for (let b = 0; b <= visibleBits; b++) {
+                        const bitVal = getBitAtOffset(state.bitPhase + b);
+                        const bx = traceX + (b + 0.5) * bitPxW - shiftPx;
+                        if (bx > traceX + 8 && bx < traceX + traceW - 8) {
+                            ctx.fillStyle = bitVal === 1 ? '#fde047' : '#94a3b8';
+                            ctx.font = 'bold 10px monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(String(bitVal), bx, y0 + 12);
+                        }
+                    }
+                }
+
+                ctx.restore();
+            });
+        }
+
+        /**
+         * ============================================================================
+         * INTERACTIVE UI EVENT BINDINGS & ANIMATION LOOP
+         * ============================================================================
+         */
+        function selectCurriculumTab(idx) {
+            const item = CURRICULUM_DATA[idx] || CURRICULUM_DATA[0];
+            document.getElementById('curriculumBox').innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs sm:text-sm">${item.title}</h4>
+                ${item.html}
+            `;
+            document.querySelectorAll('.curr-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'curr-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] transition'
+                    : 'curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition';
+            });
+        }
+
+        function bindEvents() {
+            // Play / Pause
+            const btnPlayPause = document.getElementById('btnPlayPause');
+            const statusBadge = document.getElementById('simStatusBadge');
+            btnPlayPause.addEventListener('click', () => {
+                state.playing = !state.playing;
+                btnPlayPause.textContent = state.playing ? '⏸ Pause' : '▶ Play';
+                statusBadge.textContent = state.playing ? '● RUNNING' : '⏸ PAUSED';
+                statusBadge.className = state.playing
+                    ? 'font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold'
+                    : 'font-mono-tech text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold';
+            });
+
+            // Step 1 Bit
+            document.getElementById('btnStepBit').addEventListener('click', () => {
+                state.playing = false;
+                btnPlayPause.textContent = '▶ Play';
+                statusBadge.textContent = '⏸ STEPPED';
+                state.bitPhase += 1.0;
+                state.rayPhase = (state.rayPhase + 0.35) % 1;
+            });
+
+            // Reset Flow
+            document.getElementById('btnResetFlow').addEventListener('click', () => {
+                state.bitPhase = 0;
+                state.rayPhase = 0;
+            });
+
+            // Stage Focus Zoom Buttons
+            document.querySelectorAll('.focus-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.focus = btn.dataset.focus;
+                    document.querySelectorAll('.focus-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'focus-btn active py-1.5 px-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition'
+                            : 'focus-btn py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition';
+                    });
+                });
+            });
+
+            // Speed Slider
+            document.getElementById('speedSlider').addEventListener('input', (e) => {
+                state.speed = parseFloat(e.target.value);
+                document.getElementById('speedValLabel').textContent = `${state.speed.toFixed(1)}×`;
+            });
+
+            // Random 8-Bit Byte
+            document.getElementById('btnRandomByte').addEventListener('click', () => {
+                state.bits = Array.from({ length: 8 }, () => (Math.random() > 0.5 ? 1 : 0));
+                renderBitToggleButtons();
+            });
+
+            // Signal Mode Presets
+            document.querySelectorAll('.signal-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.preset = btn.dataset.preset;
+                    document.querySelectorAll('.signal-preset-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'signal-preset-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold transition'
+                            : 'signal-preset-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition';
+                    });
+
+                    if (state.preset === 'data') {
+                        state.bits = [1, 0, 1, 1, 0, 0, 1, 0];
+                        state.speed = 1.0;
+                    } else if (state.preset === 'voice') {
+                        state.bits = [0, 1, 1, 1, 1, 0, 0, 0];
+                        state.speed = 0.8;
+                    } else if (state.preset === '40g') {
+                        state.bits = [1, 0, 1, 0, 1, 1, 0, 1];
+                        state.speed = 2.0;
+                    }
+                    document.getElementById('speedSlider').value = state.speed;
+                    document.getElementById('speedValLabel').textContent = `${state.speed.toFixed(1)}×`;
+                    renderBitToggleButtons();
+                });
+            });
+
+            // Laser Diode (LD) vs LED Toggle
+            const btnLD = document.getElementById('btnSrcLD');
+            const btnLED = document.getElementById('btnSrcLED');
+            btnLD.addEventListener('click', () => {
+                state.sourceType = 'LD';
+                btnLD.className = 'py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold';
+                btnLED.className = 'py-1 rounded-lg bg-slate-800 text-slate-300 font-bold';
+                updateTelemetryDashboard();
+            });
+            btnLED.addEventListener('click', () => {
+                state.sourceType = 'LED';
+                btnLED.className = 'py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold';
+                btnLD.className = 'py-1 rounded-lg bg-slate-800 text-slate-300 font-bold';
+                updateTelemetryDashboard();
+            });
+
+            // PIN vs APD Photodetector Toggle
+            const btnPIN = document.getElementById('btnDetPIN');
+            const btnAPD = document.getElementById('btnDetAPD');
+            btnPIN.addEventListener('click', () => {
+                state.detectorType = 'PIN';
+                btnPIN.className = 'py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold';
+                btnAPD.className = 'py-1 rounded-lg bg-slate-800 text-slate-300 font-bold';
+                updateTelemetryDashboard();
+            });
+            btnAPD.addEventListener('click', () => {
+                state.detectorType = 'APD';
+                btnAPD.className = 'py-1 rounded-lg bg-violet-500 text-white font-extrabold';
+                btnPIN.className = 'py-1 rounded-lg bg-slate-800 text-slate-300 font-bold';
+                updateTelemetryDashboard();
+            });
+
+            // Fiber Length Slider
+            document.getElementById('fiberLenSlider').addEventListener('input', (e) => {
+                state.fiberLengthKm = parseInt(e.target.value, 10);
+                document.getElementById('fiberLenLabel').textContent = `${state.fiberLengthKm} km`;
+                updateTelemetryDashboard();
+            });
+
+            // Inline EDFA Repeater Toggle
+            document.getElementById('chkEdfaRepeater').addEventListener('change', (e) => {
+                state.edfaEnabled = e.target.checked;
+                updateTelemetryDashboard();
+            });
+
+            // Curriculum Tabs
+            document.querySelectorAll('.curr-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectCurriculumTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        let lastTimeMs = 0;
+        function animationLoop(nowMs) {
+            requestAnimationFrame(animationLoop);
+            const dt = lastTimeMs ? Math.min(0.05, (nowMs - lastTimeMs) / 1000) : 0.016;
+            lastTimeMs = nowMs;
+
+            if (state.playing) {
+                state.bitPhase += dt * 1.45 * state.speed;
+                state.rayPhase = (state.rayPhase + dt * 1.15 * state.speed) % 1;
+            }
+
+            renderCanvas2D();
+        }
+
+        window.onload = function () {
+            renderBitToggleButtons();
+            bindEvents();
+            selectCurriculumTab(0);
+            updateTelemetryDashboard();
+            requestAnimationFrame(animationLoop);
+        };
+    </script>
+</body>
+</html>

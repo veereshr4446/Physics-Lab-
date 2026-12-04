@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turing Machine: 3D Architecture &amp; Computation Simulation — Dr. Keshavamurthy K, DSCE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070b14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 38, 0.84);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .glow-card {
+            box-shadow: 0 14px 40px -12px rgba(56, 189, 248, 0.22);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        /* Custom subtle scrollbar for transition table */
+        .thin-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .thin-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .thin-scroll::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.8);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#050811] via-[#070b14] to-[#0c152c]">
+
+    <!-- Top Academic Header Bar -->
+    <header class="glass-panel border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 via-violet-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+                    <!-- Turing Tape & Read/Write Head SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 14h18M3 19h18M7 14v5m5-5v5m5-5v5M12 4v7m0 0l-3-3m3 3l3-3" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Theoretical CS &amp; Quantum Foundations
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• Universal Model of Computation</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Turing Machine: 3D Architecture &amp; Computation Simulation
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/45 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K
+                    </p>
+                    <p class="text-xs text-slate-300 leading-tight">
+                        DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Algorithm / Program Presets Bar -->
+        <nav aria-label="Turing Machine Programs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button data-preset="increment" class="preset-tab active text-left p-3 rounded-xl border transition-all bg-sky-500/20 border-sky-400 shadow-lg shadow-sky-500/10">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Program 01 • Arithmetic</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-sky-950/80 text-sky-200 border border-sky-500/30">1011 → 1100</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Binary Incrementer (+1)</div>
+                <div class="text-xs text-slate-300 mt-0.5">Carry propagation across binary bits</div>
+            </button>
+
+            <button data-preset="anbn" class="preset-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-violet-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-violet-300">Program 02 • Recognition</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-violet-950/80 text-violet-200 border border-violet-500/30">0ⁿ1ⁿ (n ≥ 1)</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">0ⁿ1ⁿ Language Recognizer</div>
+                <div class="text-xs text-slate-400 mt-0.5">Matches equal 0s and 1s using X/Y markers</div>
+            </button>
+
+            <button data-preset="unaryAdd" class="preset-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-amber-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Program 03 • Algebra</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-500/30">111011 → 11111</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Unary Addition (3 + 2)</div>
+                <div class="text-xs text-slate-400 mt-0.5">Merges two unary blocks separated by 0</div>
+            </button>
+
+            <button data-preset="invert" class="preset-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-emerald-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Program 04 • Logic</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-200 border border-emerald-500/30">10101 → 01010</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Bitwise NOT / Inverter</div>
+                <div class="text-xs text-slate-400 mt-0.5">Flips every 0↔1 bit until blank cell B</div>
+            </button>
+        </nav>
+
+        <!-- Primary 12-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 8 Columns: 3D Interactive Viewport + Concept Explainer Tabs -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+
+                <!-- 3D Interactive Turing Machine Viewport -->
+                <section class="glass-panel rounded-2xl overflow-hidden glow-card flex flex-col">
+                    <div class="px-4 sm:px-5 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-900/50">
+                        <div>
+                            <h2 id="programHeading" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                <span>Binary Incrementer (+1) — 3D Mechanical &amp; Quantum-Optical Model</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit 3D machine • Scroll to zoom • Watch R/W Laser Head scan, rewrite &amp; shift the infinite tape</p>
+                        </div>
+
+                        <!-- Camera Preset Buttons -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button data-cam="overview" class="cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/25 text-sky-200 border border-sky-400 transition">
+                                Overview
+                            </button>
+                            <button data-cam="head" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                R/W Head
+                            </button>
+                            <button data-cam="cpu" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Control Unit
+                            </button>
+                            <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Top-Down
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Three.js Canvas Container -->
+                    <div id="threeViewport" class="relative w-full h-[380px] sm:h-[440px] bg-gradient-to-b from-[#04070f] via-[#080f21] to-[#0b132b] cursor-grab active:cursor-grabbing">
+                        <!-- Top-Left 3D Architecture Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-sky-400 inline-block shadow shadow-sky-400/60"></span>
+                                <span class="text-slate-200 font-medium">READ Laser Beam (Cyan)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block shadow shadow-amber-400/60"></span>
+                                <span class="text-slate-200 font-medium">WRITE Laser Pulse (Amber)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-violet-400 inline-block shadow shadow-violet-400/60"></span>
+                                <span class="text-slate-200 font-medium">SHIFT L / R &amp; Finite Control CPU</span>
+                            </div>
+                        </div>
+
+                        <!-- Top-Right Live Head & Machine Status Pill -->
+                        <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none z-10">
+                            <div id="statusBadge3D" class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-tech text-xs font-bold shadow">
+                                STATUS: READY
+                            </div>
+                            <div class="px-3 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-slate-200 font-mono-tech text-xs">
+                                Head Pos: <span id="hudHeadPos" class="text-sky-300 font-bold">Cell [0]</span> • Action: <span id="hudPhase" class="text-amber-300 font-bold">IDLE</span>
+                            </div>
+                        </div>
+
+                        <!-- Prominent Creator Credentials Overlay inside 3D Viewport -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/85 px-3 py-1 rounded-lg border border-amber-500/40 shadow-lg">
+                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Concept Explainer Tabs (Architecture 7-Tuple vs Halting & Church-Turing Thesis) -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <button data-concept="architecture" class="concept-tab active px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400 transition">
+                                1. Architecture (7-Tuple)
+                            </button>
+                            <button data-concept="quantum" class="concept-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+                                2. Halting &amp; Quantum Turing Machine
+                            </button>
+                        </div>
+                        <span class="font-mono-tech text-xs font-bold text-violet-300">
+                            M = (Q, Σ, Γ, δ, q₀, q_accept, q_reject)
+                        </span>
+                    </div>
+
+                    <div id="conceptBody" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800/90">
+                            <h4 class="font-bold text-sky-300 mb-1">1. Infinite Tape &amp; Read/Write Head</h4>
+                            <p>
+                                Proposed by <strong>Alan Turing (1936)</strong>, the machine manipulates symbols on an unbounded one-dimensional tape divided into discrete cells. At each clock cycle, the optical/mechanical <strong>Read/Write Head</strong> scans symbol <em>γ ∈ Γ</em>, writes a new symbol <em>γ'</em>, and shifts Left (<strong>L</strong>) or Right (<strong>R</strong>).
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800/90">
+                            <h4 class="font-bold text-violet-300 mb-1">2. Finite Control &amp; Transition Function δ</h4>
+                            <p>
+                                The <strong>Finite Control Unit</strong> stores a finite set of internal states <em>Q</em>. Its deterministic transition rule <strong>δ(q, γ) → (q', γ', D)</strong> governs all computation—forming the mathematical blueprint for every modern stored-program CPU.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right 4 Columns: Playback, Custom Tape, Live 7-Tuple HUD & Transition Table -->
+            <aside class="lg:col-span-4 flex flex-col gap-4">
+
+                <!-- Playback & Custom Tape Input Panel -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-sky-500/25">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+                            Tape Input &amp; Execution Controls
+                        </h3>
+                        <span class="font-mono-tech text-xs text-slate-300">
+                            Steps: <strong id="stepCounter" class="text-amber-300">0</strong>
+                        </span>
+                    </div>
+
+                    <!-- Custom Tape Input -->
+                    <div class="flex gap-2">
+                        <input id="customTapeInput" type="text" maxlength="16" value="1011" spellcheck="false"
+                            class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none font-mono-tech text-sm font-bold tracking-[0.2em] text-sky-300"
+                            placeholder="e.g. 1011">
+                        <button id="btnLoadTape" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shrink-0 transition">
+                            Load Tape
+                        </button>
+                    </div>
+
+                    <!-- Play / Step / Reset Buttons -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="btnPlayPause" class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition flex items-center justify-center gap-1.5">
+                            <span id="playIcon">▶</span>
+                            <span id="playLabel">Run</span>
+                        </button>
+                        <button id="btnStep" class="py-2 px-3 rounded-xl text-xs font-bold bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-400/50 transition">
+                            Step →
+                        </button>
+                        <button id="btnReset" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                            Reset
+                        </button>
+                    </div>
+
+                    <!-- Simulation Speed Slider -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="speedSlider" class="font-medium text-slate-300">Clock Cycle Speed</label>
+                            <span id="speedLabel" class="font-mono-tech font-bold text-sky-300">1.0×</span>
+                        </div>
+                        <input id="speedSlider" type="range" min="0.5" max="3.0" step="0.25" value="1.0" class="w-full">
+                    </div>
+                </section>
+
+                <!-- Live 7-Tuple Formal Definition & Telemetry HUD -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-2.5 border border-violet-500/25">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">
+                            Live 7-Tuple Formal Telemetry
+                        </h3>
+                        <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-200 border border-violet-500/30">
+                            M = (Q, Σ, Γ, δ, q₀, q_acc, q_rej)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">State (q ∈ Q)</span>
+                            <span id="hudState" class="font-mono-tech text-sm font-extrabold text-violet-300">q0</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Read (γ ∈ Γ)</span>
+                            <span id="hudSymbol" class="font-mono-tech text-sm font-extrabold text-sky-300">1</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Move (D)</span>
+                            <span id="hudDir" class="font-mono-tech text-sm font-extrabold text-amber-300">R</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Transition Rule Highlight Box -->
+                    <div class="bg-slate-950/90 px-3 py-2 rounded-xl border border-amber-500/35 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Active Rule δ:</span>
+                        <span id="hudActiveRule" class="font-mono-tech text-xs font-bold text-amber-300">
+                            δ(q0, 1) → (q0, 1, R)
+                        </span>
+                    </div>
+
+                    <!-- Formal Alphabet Summary -->
+                    <div class="text-[11px] font-mono-tech text-slate-400 space-y-0.5 pt-1 border-t border-slate-800/80">
+                        <div><span class="text-slate-300 font-semibold">Q:</span> <span id="tupleQ">{q0, q1, q_accept}</span></div>
+                        <div><span class="text-slate-300 font-semibold">Σ / Γ:</span> <span id="tupleGamma">Σ={0,1}, Γ={0,1,B}</span></div>
+                    </div>
+                </section>
+
+                <!-- Interactive State Transition Table δ(q, γ) -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                            State Transition Table δ(q, γ)
+                        </h3>
+                        <span class="text-[10px] text-slate-400">Live Highlight</span>
+                    </div>
+
+                    <div class="max-h-[215px] overflow-y-auto thin-scroll rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse font-mono-tech text-xs">
+                            <thead class="bg-slate-950 text-slate-400 sticky top-0">
+                                <tr>
+                                    <th class="py-1.5 px-2.5 border-b border-slate-800">State</th>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Read</th>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Next</th>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Write</th>
+                                    <th class="py-1.5 px-2 border-b border-slate-800">Dir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transitionTableBody" class="divide-y divide-slate-800/70 bg-slate-900/50">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru</span> • Free Educational Resource
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * TURING MACHINE FORMAL PROGRAMS (7-TUPLE DEFINITIONS)
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+         * ============================================================================
+         */
+        const BLANK = 'B';
+
+        const PROGRAMS = {
+            increment: {
+                title: "Binary Incrementer (+1) — 3D Mechanical & Quantum-Optical Model",
+                defaultTape: "1011",
+                allowedPattern: /^[01]+$/,
+                states: ["q0", "q1", "q_accept"],
+                sigma: "{0, 1}",
+                gamma: "{0, 1, B}",
+                initialState: "q0",
+                acceptState: "q_accept",
+                rejectState: "q_reject",
+                transitions: {
+                    "q0,0": { next: "q0", write: "0", dir: "R" },
+                    "q0,1": { next: "q0", write: "1", dir: "R" },
+                    "q0,B": { next: "q1", write: "B", dir: "L" },
+                    "q1,1": { next: "q1", write: "0", dir: "L" },
+                    "q1,0": { next: "q_accept", write: "1", dir: "R" },
+                    "q1,B": { next: "q_accept", write: "1", dir: "R" }
+                }
+            },
+            anbn: {
+                title: "0ⁿ1ⁿ Language Recognizer (Context-Free) — 3D Simulation",
+                defaultTape: "0011",
+                allowedPattern: /^[01]+$/,
+                states: ["q0", "q1", "q2", "q3", "q_accept", "q_reject"],
+                sigma: "{0, 1}",
+                gamma: "{0, 1, X, Y, B}",
+                initialState: "q0",
+                acceptState: "q_accept",
+                rejectState: "q_reject",
+                transitions: {
+                    "q0,0": { next: "q1", write: "X", dir: "R" },
+                    "q0,Y": { next: "q3", write: "Y", dir: "R" },
+                    "q0,B": { next: "q_accept", write: "B", dir: "R" },
+                    "q1,0": { next: "q1", write: "0", dir: "R" },
+                    "q1,Y": { next: "q1", write: "Y", dir: "R" },
+                    "q1,1": { next: "q2", write: "Y", dir: "L" },
+                    "q2,0": { next: "q2", write: "0", dir: "L" },
+                    "q2,Y": { next: "q2", write: "Y", dir: "L" },
+                    "q2,X": { next: "q0", write: "X", dir: "R" },
+                    "q3,Y": { next: "q3", write: "Y", dir: "R" },
+                    "q3,B": { next: "q_accept", write: "B", dir: "R" }
+                }
+            },
+            unaryAdd: {
+                title: "Unary Addition (111 + 11 → 11111) — 3D Computation",
+                defaultTape: "111011",
+                allowedPattern: /^[01]+$/,
+                states: ["q0", "q1", "q2", "q_accept"],
+                sigma: "{0, 1}",
+                gamma: "{0, 1, B}",
+                initialState: "q0",
+                acceptState: "q_accept",
+                rejectState: "q_reject",
+                transitions: {
+                    "q0,1": { next: "q0", write: "1", dir: "R" },
+                    "q0,0": { next: "q1", write: "1", dir: "R" },
+                    "q1,1": { next: "q1", write: "1", dir: "R" },
+                    "q1,B": { next: "q2", write: "B", dir: "L" },
+                    "q2,1": { next: "q_accept", write: "B", dir: "L" }
+                }
+            },
+            invert: {
+                title: "Bitwise NOT / Inverter (10101 → 01010) — 3D Simulation",
+                defaultTape: "10101",
+                allowedPattern: /^[01]+$/,
+                states: ["q0", "q_accept"],
+                sigma: "{0, 1}",
+                gamma: "{0, 1, B}",
+                initialState: "q0",
+                acceptState: "q_accept",
+                rejectState: "q_reject",
+                transitions: {
+                    "q0,0": { next: "q0", write: "1", dir: "R" },
+                    "q0,1": { next: "q0", write: "0", dir: "R" },
+                    "q0,B": { next: "q_accept", write: "B", dir: "L" }
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * TURING MACHINE EXECUTION ENGINE & ANIMATION STATE
+         * ============================================================================
+         */
+        const tm = {
+            presetKey: 'increment',
+            tape: {},             // Map<integerIndex, symbolString>
+            headPos: 0,
+            visualHeadPos: 0,     // Smoothly interpolated tape offset
+            state: 'q0',
+            stepCount: 0,
+            status: 'READY',      // 'READY' | 'RUNNING' | 'ACCEPTED' | 'REJECTED'
+            isPlaying: false,
+            speed: 1.0,
+            cycleTimer: 0,
+            phase: 'IDLE',        // 'IDLE' | 'READ' | 'WRITE' | 'MOVE'
+            writeFlash: 0,
+            activeRuleKey: null
+        };
+
+        function getSymbolAt(idx) {
+            return tm.tape[idx] !== undefined ? tm.tape[idx] : BLANK;
+        }
+
+        function loadProgram(presetKey, customInputStr = null) {
+            tm.presetKey = presetKey;
+            const prog = PROGRAMS[presetKey];
+            const rawStr = (customInputStr !== null ? customInputStr : prog.defaultTape).trim().toUpperCase();
+            const validStr = rawStr.length > 0 ? rawStr : prog.defaultTape;
+
+            tm.tape = {};
+            for (let i = 0; i < validStr.length; i++) {
+                tm.tape[i] = validStr[i];
+            }
+
+            tm.headPos = 0;
+            tm.visualHeadPos = 0;
+            tm.state = prog.initialState;
+            tm.stepCount = 0;
+            tm.status = 'READY';
+            tm.isPlaying = false;
+            tm.cycleTimer = 0;
+            tm.phase = 'IDLE';
+            tm.writeFlash = 0;
+
+            const initSym = getSymbolAt(0);
+            tm.activeRuleKey = `${tm.state},${initSym}`;
+
+            document.getElementById('customTapeInput').value = validStr;
+            document.querySelector('#programHeading span:last-child').textContent = prog.title;
+            document.getElementById('tupleQ').textContent = `{${prog.states.join(', ')}}`;
+            document.getElementById('tupleGamma').textContent = `Σ=${prog.sigma}, Γ=${prog.gamma}`;
+
+            rebuild3DControlUnit(prog);
+            rebuild3DTapeCells();
+            renderTransitionTable(prog);
+            updateTelemetryUI();
+        }
+
+        function executeOneStep() {
+            const prog = PROGRAMS[tm.presetKey];
+            if (tm.status === 'ACCEPTED' || tm.status === 'REJECTED') {
+                tm.isPlaying = false;
+                updatePlayButtonUI();
+                return;
+            }
+
+            const currentSym = getSymbolAt(tm.headPos);
+            const ruleKey = `${tm.state},${currentSym}`;
+            const rule = prog.transitions[ruleKey];
+
+            tm.stepCount += 1;
+            tm.activeRuleKey = ruleKey;
+
+            if (!rule) {
+                // No defined transition -> Halt & Reject
+                tm.state = prog.rejectState;
+                tm.status = 'REJECTED';
+                tm.phase = 'HALT';
+                tm.isPlaying = false;
+                updatePlayButtonUI();
+                updateTelemetryUI();
+                highlightTransitionRow();
+                return;
+            }
+
+            // Write new symbol onto tape
+            tm.tape[tm.headPos] = rule.write;
+            tm.writeFlash = 1.0;
+
+            // Transition to next state
+            tm.state = rule.next;
+
+            // Move Read/Write Head Left or Right
+            if (rule.dir === 'R') tm.headPos += 1;
+            else if (rule.dir === 'L') tm.headPos -= 1;
+
+            // Check Halting States
+            if (tm.state === prog.acceptState) {
+                tm.status = 'ACCEPTED';
+                tm.phase = 'ACCEPT';
+                tm.isPlaying = false;
+                updatePlayButtonUI();
+            } else if (tm.state === prog.rejectState) {
+                tm.status = 'REJECTED';
+                tm.phase = 'REJECT';
+                tm.isPlaying = false;
+                updatePlayButtonUI();
+            } else {
+                tm.status = 'RUNNING';
+                tm.phase = 'MOVE';
+            }
+
+            updateTapeCellTextures();
+            updateTelemetryUI();
+            highlightTransitionRow();
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D SCENE: INFINITE TAPE, R/W LASER GANTRY, CONTROL UNIT & PLAQUE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let tapeGroup, cellMeshes = {};
+        let headGantryGroup, laserBeamMesh, headHaloRing, headHudSprite, headHudCtx, headHudTex;
+        let cpuGroup, stateNodeMeshes = {}, conduitMeshes = [];
+
+        const CELL_SPACING = 1.45;
+        const VISIBLE_RADIUS = 11; // Cells -11..+11 around head
+
+        const CAMERA_PRESETS = {
+            overview: { pos: [0, 4.4, 9.6], target: [0, 1.0, 0] },
+            head:     { pos: [0, 2.3, 4.6], target: [0, 1.2, 0] },
+            cpu:      { pos: [-3.2, 3.6, 5.4], target: [0, 2.4, -2.5] },
+            top:      { pos: [0, 10.5, 1.8], target: [0, 0.6, -0.5] }
+        };
+        let camTween = null;
+
+        function createCellTexture(symbol, index, isActive, isAccept, isReject) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // Background gradient
+            const grad = ctx.createLinearGradient(0, 0, 256, 256);
+            if (isAccept) {
+                grad.addColorStop(0, '#064e3b');
+                grad.addColorStop(1, '#022c22');
+            } else if (isReject) {
+                grad.addColorStop(0, '#881337');
+                grad.addColorStop(1, '#4c0519');
+            } else if (isActive) {
+                grad.addColorStop(0, '#0c4a6e');
+                grad.addColorStop(1, '#1e1b4b');
+            } else {
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#090d16');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 256);
+
+            // Glowing border frame
+            ctx.strokeStyle = isAccept ? '#34d399' : (isReject ? '#fb7185' : (isActive ? '#38bdf8' : '#334155'));
+            ctx.lineWidth = isActive ? 14 : 8;
+            ctx.strokeRect(10, 10, 236, 236);
+
+            // Cell Index Label
+            ctx.fillStyle = isActive ? '#7dd3fc' : '#64748b';
+            ctx.font = 'bold 26px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`#${index}`, 24, 44);
+
+            // Main Tape Symbol
+            const isBlank = symbol === BLANK;
+            ctx.fillStyle = isBlank ? '#475569' : (isActive ? '#ffffff' : '#e2e8f0');
+            ctx.font = 'bold 126px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(symbol, 128, 138);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function createPlaqueTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(10, 16, 32, 0.92)';
+            ctx.fillRect(0, 0, 1024, 160);
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 148);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 30px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('TURING MACHINE — UNIVERSAL COMPUTATION ARCHITECTURE', 512, 58);
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 34px Inter, sans-serif';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 114);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function createHeadHudSprite() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 160;
+            headHudCtx = canvas.getContext('2d');
+            headHudTex = new THREE.CanvasTexture(canvas);
+
+            const mat = new THREE.SpriteMaterial({ map: headHudTex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(2.9, 0.9, 1);
+            return sprite;
+        }
+
+        function updateHeadHudSprite() {
+            if (!headHudCtx || !headHudTex) return;
+            const ctx = headHudCtx;
+            ctx.clearRect(0, 0, 512, 160);
+
+            // Pill background
+            ctx.fillStyle = 'rgba(7, 13, 28, 0.9)';
+            ctx.beginPath();
+            ctx.roundRect(16, 16, 480, 128, 28);
+            ctx.fill();
+
+            const borderColor = tm.status === 'ACCEPTED' ? '#10b981' : (tm.status === 'REJECTED' ? '#f43f5e' : '#38bdf8');
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            const sym = getSymbolAt(tm.headPos);
+            ctx.fillStyle = '#a78bfa';
+            ctx.font = 'bold 34px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`STATE: ${tm.state}`, 44, 70);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(`SCAN: '${sym}'`, 44, 118);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.textAlign = 'right';
+            ctx.fillText(`[${tm.headPos}]`, 468, 94);
+
+            headHudTex.needsUpdate = true;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 420;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x060a14, 0.032);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+            camera.position.set(...CAMERA_PRESETS.overview.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.target.set(...CAMERA_PRESETS.overview.target);
+            controls.minDistance = 3.2;
+            controls.maxDistance = 18.0;
+            controls.maxPolarAngle = Math.PI * 0.49;
+
+            // Studio Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            keyLight.position.set(6, 12, 8);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+            rimLight.position.set(-8, 6, -6);
+            scene.add(rimLight);
+
+            // Subtle Cyber Grid Floor
+            const gridHelper = new THREE.GridHelper(32, 32, 0x1e293b, 0x0f172a);
+            gridHelper.position.y = -0.35;
+            scene.add(gridHelper);
+
+            // 1. Metallic Guide Rail beneath the Infinite Tape
+            const railMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(36, 0.16, 1.55),
+                new THREE.MeshPhongMaterial({ color: 0x1e293b, shininess: 80 })
+            );
+            railMesh.position.set(0, -0.14, 0);
+            scene.add(railMesh);
+
+            const railGlowLeft = new THREE.Mesh(
+                new THREE.BoxGeometry(36, 0.04, 0.05),
+                new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+            );
+            railGlowLeft.position.set(0, -0.05, 0.78);
+            scene.add(railGlowLeft);
+
+            const railGlowRight = railGlowLeft.clone();
+            railGlowRight.position.z = -0.78;
+            scene.add(railGlowRight);
+
+            // 2. Infinite Tape Group (slides horizontally along X)
+            tapeGroup = new THREE.Group();
+            scene.add(tapeGroup);
+
+            // 3. Futuristic Optical/Quantum Read/Write Head Gantry (Stationary at X = 0)
+            headGantryGroup = new THREE.Group();
+
+            // Arch Frame straddling the tape
+            const pillarMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, emissive: 0x0f172a, shininess: 90 });
+            const backPillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.35, 0.45), pillarMat);
+            backPillar.position.set(0, 1.0, -1.15);
+            headGantryGroup.add(backPillar);
+
+            const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 1.65), pillarMat);
+            topArm.position.set(0, 2.05, -0.45);
+            headGantryGroup.add(topArm);
+
+            // Laser Emitter Nozzle above active cell
+            const nozzle = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.24, 0.34, 0.42, 24),
+                new THREE.MeshPhongMaterial({ color: 0x334155, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+            );
+            nozzle.position.set(0, 1.72, 0);
+            headGantryGroup.add(nozzle);
+
+            // Vertical Optical Scanning Laser Beam
+            laserBeamMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.28, 1.5, 20, 1, true),
+                new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide
+                })
+            );
+            laserBeamMesh.position.set(0, 0.85, 0);
+            headGantryGroup.add(laserBeamMesh);
+
+            // Active Cell Energy Halo Frame at Y = 0.14
+            headHaloRing = new THREE.Mesh(
+                new THREE.RingGeometry(0.66, 0.78, 4).rotateZ(Math.PI / 4).rotateX(-Math.PI / 2),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+            );
+            headHaloRing.position.set(0, 0.14, 0);
+            headGantryGroup.add(headHaloRing);
+
+            // Floating Holographic HUD Badge above Head
+            headHudSprite = createHeadHudSprite();
+            headHudSprite.position.set(0, 2.75, 0);
+            headGantryGroup.add(headHudSprite);
+
+            scene.add(headGantryGroup);
+
+            // 4. Finite Control Unit (CPU Tower) positioned behind the tape (Z = -2.6)
+            cpuGroup = new THREE.Group();
+            cpuGroup.position.set(0, 2.2, -2.65);
+            scene.add(cpuGroup);
+
+            // 5. 3D Academic Title & Creator Plaque inside the Scene
+            const plaqueMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(6.8, 1.06),
+                new THREE.MeshBasicMaterial({ map: createPlaqueTexture(), transparent: true })
+            );
+            plaqueMesh.position.set(0, 0.25, 1.48);
+            plaqueMesh.rotation.x = -0.45;
+            scene.add(plaqueMesh);
+        }
+
+        function rebuild3DTapeCells() {
+            while (tapeGroup.children.length > 0) {
+                tapeGroup.remove(tapeGroup.children[0]);
+            }
+            cellMeshes = {};
+
+            for (let offset = -VISIBLE_RADIUS; offset <= VISIBLE_RADIUS; offset++) {
+                const idx = tm.headPos + offset;
+                const sym = getSymbolAt(idx);
+                const isActive = idx === tm.headPos;
+
+                const geo = new THREE.BoxGeometry(1.26, 0.22, 1.26);
+                const topTex = createCellTexture(sym, idx, isActive, false, false);
+                const sideMat = new THREE.MeshPhongMaterial({ color: 0x1e293b });
+                const topMat = new THREE.MeshBasicMaterial({ map: topTex });
+
+                const mesh = new THREE.Mesh(geo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+                mesh.position.set(idx * CELL_SPACING, 0.02, 0);
+                tapeGroup.add(mesh);
+                cellMeshes[idx] = mesh;
+            }
+        }
+
+        function updateTapeCellTextures() {
+            // Ensure cells around current headPos exist
+            const minIdx = tm.headPos - VISIBLE_RADIUS;
+            const maxIdx = tm.headPos + VISIBLE_RADIUS;
+
+            // Remove out-of-range cells
+            Object.keys(cellMeshes).forEach(k => {
+                const idx = parseInt(k, 10);
+                if (idx < minIdx || idx > maxIdx) {
+                    tapeGroup.remove(cellMeshes[idx]);
+                    delete cellMeshes[idx];
+                }
+            });
+
+            // Create or refresh visible cells
+            for (let idx = minIdx; idx <= maxIdx; idx++) {
+                const sym = getSymbolAt(idx);
+                const isActive = idx === tm.headPos;
+                const isAccept = isActive && tm.status === 'ACCEPTED';
+                const isReject = isActive && tm.status === 'REJECTED';
+
+                let mesh = cellMeshes[idx];
+                if (!mesh) {
+                    const geo = new THREE.BoxGeometry(1.26, 0.22, 1.26);
+                    const sideMat = new THREE.MeshPhongMaterial({ color: 0x1e293b });
+                    const topMat = new THREE.MeshBasicMaterial();
+                    mesh = new THREE.Mesh(geo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+                    mesh.position.set(idx * CELL_SPACING, 0.02, 0);
+                    tapeGroup.add(mesh);
+                    cellMeshes[idx] = mesh;
+                }
+
+                if (mesh.material[2].map) mesh.material[2].map.dispose();
+                mesh.material[2].map = createCellTexture(sym, idx, isActive, isAccept, isReject);
+                mesh.material[2].needsUpdate = true;
+            }
+
+            updateHeadHudSprite();
+        }
+
+        function createStateNodeSprite(label, isHighlighted, isAccept, isReject) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 96;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = isAccept ? 'rgba(6, 78, 59, 0.92)'
+                          : (isReject ? 'rgba(136, 19, 55, 0.92)'
+                          : (isHighlighted ? 'rgba(91, 33, 182, 0.95)' : 'rgba(15, 23, 42, 0.85)'));
+            ctx.beginPath();
+            ctx.roundRect(12, 12, 232, 72, 18);
+            ctx.fill();
+
+            ctx.strokeStyle = isAccept ? '#34d399' : (isReject ? '#fb7185' : (isHighlighted ? '#c4b5fd' : '#475569'));
+            ctx.lineWidth = isHighlighted ? 6 : 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, 128, 48);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(1.35, 0.5, 1);
+            return sprite;
+        }
+
+        function rebuild3DControlUnit(prog) {
+            while (cpuGroup.children.length > 0) {
+                cpuGroup.remove(cpuGroup.children[0]);
+            }
+            stateNodeMeshes = {};
+            conduitMeshes = [];
+
+            const states = prog.states;
+            const width = Math.max(5.6, states.length * 1.45);
+
+            // Translucent Glassmorphic CPU Housing
+            const housing = new THREE.Mesh(
+                new THREE.BoxGeometry(width, 2.3, 0.55),
+                new THREE.MeshPhongMaterial({
+                    color: 0x1e1b4b,
+                    emissive: 0x0f172a,
+                    transparent: true,
+                    opacity: 0.55
+                })
+            );
+            cpuGroup.add(housing);
+
+            // Data Conduit linking Control Unit down to Read/Write Gantry
+            const linkBeam = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.05, 0.05, 1.5, 12).rotateX(Math.PI / 2),
+                new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.65 })
+            );
+            linkBeam.position.set(0, -0.35, 0.8);
+            cpuGroup.add(linkBeam);
+
+            // Place Glowing State Spheres horizontally inside the Control Unit
+            const startX = -((states.length - 1) * 1.25) / 2;
+            states.forEach((st, i) => {
+                const x = startX + i * 1.25;
+                const isAcc = st === prog.acceptState;
+                const isRej = st === prog.rejectState;
+
+                const sphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.26, 20, 20),
+                    new THREE.MeshPhongMaterial({
+                        color: isAcc ? 0x10b981 : (isRej ? 0xf43f5e : 0x6366f1),
+                        emissive: isAcc ? 0x059669 : (isRej ? 0xe11d48 : 0x4338ca),
+                        emissiveIntensity: 0.5
+                    })
+                );
+                sphere.position.set(x, 0.15, 0.15);
+                cpuGroup.add(sphere);
+
+                const badge = createStateNodeSprite(st, st === tm.state, isAcc, isRej);
+                badge.position.set(x, -0.45, 0.35);
+                cpuGroup.add(badge);
+
+                stateNodeMeshes[st] = { sphere, badge, isAcc, isRej };
+
+                if (i > 0) {
+                    const prevX = startX + (i - 1) * 1.25;
+                    const lineGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.25, 8).rotateZ(Math.PI / 2);
+                    const lineMesh = new THREE.Mesh(
+                        lineGeo,
+                        new THREE.MeshBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.7 })
+                    );
+                    lineMesh.position.set((prevX + x) / 2, 0.15, 0.15);
+                    cpuGroup.add(lineMesh);
+                    conduitMeshes.push(lineMesh);
+                }
+            });
+        }
+
+        function update3DControlUnitHighlight() {
+            const prog = PROGRAMS[tm.presetKey];
+            Object.entries(stateNodeMeshes).forEach(([st, obj]) => {
+                const active = st === tm.state;
+                obj.sphere.scale.setScalar(active ? 1.32 : 0.9);
+                obj.sphere.material.emissiveIntensity = active ? 1.2 : 0.25;
+
+                // Refresh label sprite texture
+                if (obj.badge.material.map) obj.badge.material.map.dispose();
+                const updated = createStateNodeSprite(st, active, st === prog.acceptState, st === prog.rejectState);
+                obj.badge.material.map = updated.material.map;
+                obj.badge.material.needsUpdate = true;
+            });
+        }
+
+        /**
+         * ============================================================================
+         * UI SYNCHRONIZATION, TRANSITION TABLE & INTERACTIVE CONTROLS
+         * ============================================================================
+         */
+        function renderTransitionTable(prog) {
+            const tbody = document.getElementById('transitionTableBody');
+            tbody.innerHTML = '';
+
+            Object.entries(prog.transitions).forEach(([key, rule]) => {
+                const [st, readSym] = key.split(',');
+                const tr = document.createElement('tr');
+                tr.dataset.ruleKey = key;
+                tr.className = "transition-colors hover:bg-slate-800/60";
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2.5 font-bold text-violet-300">${st}</td>
+                    <td class="py-1.5 px-2 text-sky-300">${readSym}</td>
+                    <td class="py-1.5 px-2 font-bold text-emerald-300">${rule.next}</td>
+                    <td class="py-1.5 px-2 text-amber-300">${rule.write}</td>
+                    <td class="py-1.5 px-2 text-slate-200">${rule.dir}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            highlightTransitionRow();
+        }
+
+        function highlightTransitionRow() {
+            const rows = document.querySelectorAll('#transitionTableBody tr');
+            rows.forEach(row => {
+                const isMatch = row.dataset.ruleKey === tm.activeRuleKey;
+                row.className = isMatch
+                    ? "bg-amber-500/25 text-white font-bold"
+                    : "transition-colors hover:bg-slate-800/60";
+                if (isMatch) {
+                    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            });
+        }
+
+        function updateTelemetryUI() {
+            const prog = PROGRAMS[tm.presetKey];
+            const currentSym = getSymbolAt(tm.headPos);
+            const lookupKey = `${tm.state},${currentSym}`;
+            const nextRule = prog.transitions[lookupKey];
+
+            document.getElementById('stepCounter').textContent = tm.stepCount;
+            document.getElementById('hudHeadPos').textContent = `Cell [${tm.headPos}]`;
+            document.getElementById('hudPhase').textContent = tm.phase;
+            document.getElementById('hudState').textContent = tm.state;
+            document.getElementById('hudSymbol').textContent = currentSym;
+            document.getElementById('hudDir').textContent = nextRule ? nextRule.dir : 'HALT';
+
+            if (tm.status === 'ACCEPTED') {
+                document.getElementById('hudActiveRule').textContent = `HALTED → ACCEPTED (${tm.state})`;
+            } else if (tm.status === 'REJECTED') {
+                document.getElementById('hudActiveRule').textContent = `HALTED → REJECTED (${tm.state})`;
+            } else if (nextRule) {
+                document.getElementById('hudActiveRule').textContent = `δ(${tm.state}, ${currentSym}) → (${nextRule.next}, ${nextRule.write}, ${nextRule.dir})`;
+            } else {
+                document.getElementById('hudActiveRule').textContent = `δ(${tm.state}, ${currentSym}) → Undefined (Reject)`;
+            }
+
+            // Update 3D Status Badge
+            const badge = document.getElementById('statusBadge3D');
+            if (tm.status === 'ACCEPTED') {
+                badge.textContent = "STATUS: ACCEPTED ✓";
+                badge.className = "px-3 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-300 font-mono-tech text-xs font-bold shadow";
+            } else if (tm.status === 'REJECTED') {
+                badge.textContent = "STATUS: REJECTED ✕";
+                badge.className = "px-3 py-1 rounded-lg bg-rose-500/25 border border-rose-400 text-rose-300 font-mono-tech text-xs font-bold shadow";
+            } else if (tm.status === 'RUNNING') {
+                badge.textContent = "STATUS: RUNNING";
+                badge.className = "px-3 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-sky-300 font-mono-tech text-xs font-bold shadow";
+            } else {
+                badge.textContent = "STATUS: READY";
+                badge.className = "px-3 py-1 rounded-lg bg-slate-800/90 border border-slate-600 text-slate-200 font-mono-tech text-xs font-bold shadow";
+            }
+
+            tm.activeRuleKey = lookupKey;
+            highlightTransitionRow();
+            update3DControlUnitHighlight();
+            updateHeadHudSprite();
+        }
+
+        function updatePlayButtonUI() {
+            const btn = document.getElementById('btnPlayPause');
+            const icon = document.getElementById('playIcon');
+            const label = document.getElementById('playLabel');
+            if (tm.isPlaying) {
+                icon.textContent = '❚❚';
+                label.textContent = 'Pause';
+                btn.className = "py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition flex items-center justify-center gap-1.5";
+            } else {
+                icon.textContent = '▶';
+                label.textContent = 'Run';
+                btn.className = "py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition flex items-center justify-center gap-1.5";
+            }
+        }
+
+        function initEventListeners() {
+            // Program Presets
+            document.querySelectorAll('.preset-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.preset-tab').forEach(b => {
+                        const isAct = b === btn;
+                        b.className = isAct
+                            ? "preset-tab active text-left p-3 rounded-xl border transition-all bg-sky-500/20 border-sky-400 shadow-lg shadow-sky-500/10"
+                            : "preset-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-slate-600";
+                    });
+                    loadProgram(btn.dataset.preset);
+                    updatePlayButtonUI();
+                });
+            });
+
+            // Custom Tape Input
+            document.getElementById('btnLoadTape').addEventListener('click', () => {
+                const raw = document.getElementById('customTapeInput').value.replace(/[^01XYBxyb]/g, '').toUpperCase();
+                loadProgram(tm.presetKey, raw || PROGRAMS[tm.presetKey].defaultTape);
+                updatePlayButtonUI();
+            });
+
+            // Play / Pause
+            document.getElementById('btnPlayPause').addEventListener('click', () => {
+                if (tm.status === 'ACCEPTED' || tm.status === 'REJECTED') {
+                    loadProgram(tm.presetKey, document.getElementById('customTapeInput').value);
+                }
+                tm.isPlaying = !tm.isPlaying;
+                if (tm.isPlaying && tm.status === 'READY') tm.status = 'RUNNING';
+                updatePlayButtonUI();
+                updateTelemetryUI();
+            });
+
+            // Step Forward
+            document.getElementById('btnStep').addEventListener('click', () => {
+                tm.isPlaying = false;
+                updatePlayButtonUI();
+                executeOneStep();
+            });
+
+            // Reset
+            document.getElementById('btnReset').addEventListener('click', () => {
+                loadProgram(tm.presetKey, document.getElementById('customTapeInput').value);
+                updatePlayButtonUI();
+            });
+
+            // Speed Slider
+            document.getElementById('speedSlider').addEventListener('input', (e) => {
+                tm.speed = parseFloat(e.target.value);
+                document.getElementById('speedLabel').textContent = `${tm.speed.toFixed(2).replace(/\.00$/, '.0')}×`;
+            });
+
+            // Camera Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        const isAct = b === btn;
+                        b.className = isAct
+                            ? "cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/25 text-sky-200 border border-sky-400 transition"
+                            : "cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition";
+                    });
+                    const preset = CAMERA_PRESETS[btn.dataset.cam];
+                    if (preset) {
+                        camTween = {
+                            pos: new THREE.Vector3(...preset.pos),
+                            target: new THREE.Vector3(...preset.target)
+                        };
+                    }
+                });
+            });
+
+            // Concept Explainer Tabs
+            document.querySelectorAll('.concept-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.concept-tab').forEach(b => {
+                        const isAct = b === btn;
+                        b.className = isAct
+                            ? "concept-tab active px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400 transition"
+                            : "concept-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition";
+                    });
+
+                    const body = document.getElementById('conceptBody');
+                    if (btn.dataset.concept === 'architecture') {
+                        body.innerHTML = `
+                            <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800/90">
+                                <h4 class="font-bold text-sky-300 mb-1">1. Infinite Tape &amp; Read/Write Head</h4>
+                                <p>
+                                    Proposed by <strong>Alan Turing (1936)</strong>, the machine manipulates symbols on an unbounded one-dimensional tape divided into discrete cells. At each clock cycle, the optical/mechanical <strong>Read/Write Head</strong> scans symbol <em>γ ∈ Γ</em>, writes a new symbol <em>γ'</em>, and shifts Left (<strong>L</strong>) or Right (<strong>R</strong>).
+                                </p>
+                            </div>
+                            <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800/90">
+                                <h4 class="font-bold text-violet-300 mb-1">2. Finite Control &amp; Transition Function δ</h4>
+                                <p>
+                                    The <strong>Finite Control Unit</strong> stores a finite set of internal states <em>Q</em>. Its deterministic transition rule <strong>δ(q, γ) → (q', γ', D)</strong> governs all computation—forming the mathematical blueprint for every modern stored-program CPU.
+                                </p>
+                            </div>
+                        `;
+                    } else {
+                        body.innerHTML = `
+                            <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800/90">
+                                <h4 class="font-bold text-amber-300 mb-1">1. Church-Turing Thesis &amp; The Halting Problem</h4>
+                                <p>
+                                    Any algorithm computable by a physical device can be simulated by a <strong>Universal Turing Machine (UTM)</strong>. However, Turing proved that the <strong>Halting Problem</strong> is undecidable—no general algorithm can determine whether an arbitrary program will halt or loop forever.
+                                </p>
+                            </div>
+                            <div class="bg-slate-950/75 p-3 rounded-xl border border-emerald-500/30">
+                                <h4 class="font-bold text-emerald-300 mb-1">2. Quantum Turing Machine (Deutsch, 1985)</h4>
+                                <p>
+                                    A <strong>Quantum Turing Machine (QTM)</strong> replaces classical deterministic states and tape bits with quantum superpositions (<strong>qubits |ψ⟩ = α|0⟩ + β|1⟩</strong>) and unitary transition operators <em>U</em>, enabling quantum parallelism (Shor's &amp; Grover's algorithms) while respecting classical computability bounds.
+                                </p>
+                            </div>
+                        `;
+                    }
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * MAIN 3D ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastTime = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+            lastTime = now;
+
+            // Advance Turing Machine Clock when Running
+            if (tm.isPlaying) {
+                tm.cycleTimer += dt * tm.speed;
+                const stepInterval = 0.85; // seconds per machine cycle at 1.0x
+
+                if (tm.cycleTimer < stepInterval * 0.45) {
+                    tm.phase = 'READ';
+                    document.getElementById('hudPhase').textContent = 'READ';
+                } else if (tm.cycleTimer >= stepInterval) {
+                    tm.cycleTimer = 0;
+                    executeOneStep();
+                }
+            }
+
+            // Smoothly slide tape horizontally so active headPos aligns at X = 0
+            tm.visualHeadPos += (tm.headPos - tm.visualHeadPos) * Math.min(1, dt * 10);
+            if (tapeGroup) {
+                tapeGroup.position.x = -tm.visualHeadPos * CELL_SPACING;
+            }
+
+            // Animate R/W Laser Beam color & pulse (Cyan = READ, Amber = WRITE, Emerald/Rose = HALT)
+            if (laserBeamMesh && headHaloRing) {
+                tm.writeFlash = Math.max(0, tm.writeFlash - dt * 2.4);
+
+                let beamHex = 0x38bdf8; // Cyan READ
+                if (tm.status === 'ACCEPTED') beamHex = 0x10b981;
+                else if (tm.status === 'REJECTED') beamHex = 0xf43f5e;
+                else if (tm.writeFlash > 0.15) beamHex = 0xf59e0b; // Amber WRITE pulse
+                else if (Math.abs(tm.headPos - tm.visualHeadPos) > 0.08) beamHex = 0xa78bfa; // Violet SHIFT
+
+                laserBeamMesh.material.color.setHex(beamHex);
+                headHaloRing.material.color.setHex(beamHex);
+
+                const pulse = 1.0 + Math.sin(now * 0.008) * 0.06 + tm.writeFlash * 0.25;
+                laserBeamMesh.scale.set(pulse, 1, pulse);
+                laserBeamMesh.material.opacity = 0.35 + tm.writeFlash * 0.45;
+            }
+
+            // Smooth Camera Preset Tweening
+            if (camTween && camera && controls) {
+                camera.position.lerp(camTween.pos, 0.08);
+                controls.target.lerp(camTween.target, 0.08);
+                if (camera.position.distanceTo(camTween.pos) < 0.05) {
+                    camTween = null;
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (!container || !renderer || !camera) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        window.onload = function () {
+            initThreeScene();
+            initEventListeners();
+            loadProgram('increment');
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

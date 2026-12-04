@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laser Diffraction Grating Experiment (100, 250, 500 LPI) — 3D Optical Lab | Dr. Keshavamurthy K, DSCE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #080c14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 26, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #080c14;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#080c14] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#0b1120]/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shadow-xl">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 via-amber-500 to-sky-500 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0 border border-white/20">
+                    <!-- Diffraction Grating Fan Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M2 12h7" />
+                        <path stroke-linecap="round" d="M9 5v14" stroke-dasharray="2 2" />
+                        <path stroke-linecap="round" d="M9 12l12-6M9 12l12-3M9 12h12M9 12l12 3M9 12l12 6" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/30">
+                            Engineering Physics &amp; Wave Optics Lab • d sin θₘ = mλ
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Laser Diffraction Grating Experiment — Variable Distance (D) &amp; Ruling (100, 250, 500 LPI)
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Laboratory Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top 3-Column Optical Bench Control Deck -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+            <!-- Control 1: Diffraction Grating Ruling (100 LPI, 250 LPI, 500 LPI) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-amber-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        1. Diffraction Grating Ruling (N)
+                    </h2>
+                    <span id="lpiActiveBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold">
+                        250 LPI
+                    </span>
+                </div>
+
+                <!-- Primary 100 LPI, 250 LPI, 500 LPI Buttons -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button data-lpi="100" class="lpi-btn py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-extrabold text-xs transition flex flex-col items-center">
+                        <span>100 LPI</span>
+                        <span class="text-[10px] font-mono-tech font-normal opacity-80">d = 254.0 µm</span>
+                    </button>
+                    <button data-lpi="250" class="lpi-btn active py-2.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition flex flex-col items-center">
+                        <span>250 LPI</span>
+                        <span class="text-[10px] font-mono-tech font-bold opacity-90">d = 101.6 µm</span>
+                    </button>
+                    <button data-lpi="500" class="lpi-btn py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-extrabold text-xs transition flex flex-col items-center">
+                        <span>500 LPI</span>
+                        <span class="text-[10px] font-mono-tech font-normal opacity-80">d = 50.8 µm</span>
+                    </button>
+                </div>
+
+                <!-- Grating Element Live Calculation Box -->
+                <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 font-mono-tech text-[11px] space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Grating Element d = 2.54 cm / N:</span>
+                        <span id="gratingDValue" class="text-cyan-300 font-bold">0.01016 cm (101.6 µm)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Lines per Meter (N_m):</span>
+                        <span id="gratingNmValue" class="text-amber-300 font-bold">9,842.5 lines/m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control 2: Variable Grating-to-Screen Distance D (20 cm to 150 cm) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-sky-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                        2. Grating-to-Screen Distance (D)
+                    </h2>
+                    <span id="distanceDBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 font-bold">
+                        D = 100.0 cm
+                    </span>
+                </div>
+
+                <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-slate-300 font-semibold">Slide Screen Along Optical Rail:</span>
+                        <span id="distanceDLabel" class="font-mono-tech font-extrabold text-sky-300">100.0 cm (1.000 m)</span>
+                    </div>
+                    <input id="distanceDSlider" type="range" min="20" max="150" step="1" value="100" class="w-full">
+                    <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                        <button data-dist="40" class="dist-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-mono-tech font-bold text-slate-300 border border-slate-700">40 cm</button>
+                        <button data-dist="80" class="dist-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-mono-tech font-bold text-slate-300 border border-slate-700">80 cm</button>
+                        <button data-dist="100" class="dist-preset-btn px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-[10px] font-mono-tech font-bold text-sky-300 border border-sky-400/40">100 cm</button>
+                        <button data-dist="150" class="dist-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-mono-tech font-bold text-slate-300 border border-slate-700">150 cm</button>
+                        <button id="btnAutoSweepD" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-[10px] font-mono-tech font-bold text-emerald-300 border border-emerald-400/40">
+                            ⟳ Sweep D
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between text-[10.5px] font-mono-tech px-1 text-slate-300">
+                    <span>1st Order Angle θ₁: <strong id="theta1QuickOut" class="text-amber-300">0.357°</strong></span>
+                    <span>1st Order y₁: <strong id="y1QuickOut" class="text-emerald-300">6.23 mm</strong></span>
+                </div>
+            </div>
+
+            <!-- Control 3: Laser Wavelength (λ) & 3D Wavefront Overlays -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-rose-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">
+                        3. Laser Source Wavelength (λ)
+                    </h2>
+                    <span id="lambdaBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30 font-bold">
+                        632.8 nm (He-Ne)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                    <button data-lambda="632.8" class="lambda-btn py-1.5 px-2 rounded-xl bg-rose-500/25 border border-rose-400/60 text-rose-200 font-extrabold transition">
+                        Red 632.8 nm
+                    </button>
+                    <button data-lambda="532.0" class="lambda-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold transition">
+                        Green 532 nm
+                    </button>
+                    <button data-lambda="405.0" class="lambda-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-violet-300 font-bold transition">
+                        Violet 405 nm
+                    </button>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[10.5px] font-mono-tech text-slate-400">
+                        <span>Continuous Tunable Laser (400 – 700 nm):</span>
+                        <span id="lambdaFineLabel" class="text-white font-bold">632.8 nm</span>
+                    </div>
+                    <input id="lambdaSlider" type="range" min="400" max="700" step="0.5" value="632.8" class="w-full">
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-300">
+                        <input id="chkShowWavelets" type="checkbox" checked class="accent-sky-400 rounded">
+                        <span>3D Huygens Wavefronts &amp; Path Δ</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-300">
+                        <input id="chkShowAnnotations" type="checkbox" checked class="accent-amber-400 rounded">
+                        <span>3D θ₁ &amp; D Callouts</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Stage: Interactive 3D Three.js Optical Bench + High-Magnification 2D Screen Vernier & Intensity Profile -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- Left/Main 3D Optical Bench Viewport (8 Cols) -->
+            <div class="lg:col-span-8 lab-panel rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="laserStatusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white">
+                            3D Optical Bench Simulation — Drag to Orbit • Scroll to Zoom
+                        </h2>
+                    </div>
+
+                    <!-- Camera Angle Preset Buttons -->
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <button data-cam="overview" class="cam-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition">
+                            3D Bench Overview
+                        </button>
+                        <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Top-Down Angle View
+                        </button>
+                        <button data-cam="screen" class="cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Screen Pattern View
+                        </button>
+                        <button data-cam="grating" class="cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Grating Slit Zoom
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-[430px] sm:h-[470px] bg-[#060911]">
+                    <div id="threeCanvasContainer" class="w-full h-full"></div>
+
+                    <!-- Floating Top-Left Live Physics Overlay inside 3D Viewport -->
+                    <div class="pointer-events-none absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 font-mono-tech text-[11px] space-y-0.5 shadow-lg">
+                        <div class="text-amber-300 font-bold">Grating Equation: d · sin(θₘ) = m · λ</div>
+                        <div class="text-slate-300">Ruling N = <span id="hudLpi" class="text-white font-bold">250 LPI</span> | d = <span id="hudD" class="text-cyan-300 font-bold">101.6 µm</span></div>
+                        <div class="text-slate-300">Screen Distance D = <span id="hudDist" class="text-sky-300 font-bold">100.0 cm</span> | λ = <span id="hudLam" class="text-rose-300 font-bold">632.8 nm</span></div>
+                    </div>
+
+                    <!-- Prominent Creator Attribution Plaque inside 3D Viewport -->
+                    <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-md border border-amber-400/60 rounded-lg px-3.5 py-1 text-center shadow-lg">
+                        <span class="text-[11px] sm:text-xs font-extrabold text-amber-300 tracking-wide">
+                            Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Magnified 2D Screen Vernier Strip + Intensity Distribution Graph (4 Cols) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                            Magnified Screen Ruler &amp; Intensity I(y)
+                        </h3>
+                        <span id="zoomScaleBadge" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                            ±30 mm Scale
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-snug">
+                        High-magnification front view of the diffraction spots on the millimeter ruler (resolves tight 100 LPI fringes down to 0.01 mm) and theoretical multi-slit interference intensity profile.
+                    </p>
+                </div>
+
+                <!-- High-DPI 2D Magnified Screen Strip + Intensity Plot Canvas -->
+                <div class="relative w-full h-[310px] rounded-xl overflow-hidden border border-slate-800 bg-[#060911]">
+                    <canvas id="screenIntensityCanvas"></canvas>
+                </div>
+
+                <!-- Quick Comparative Insight Box -->
+                <div id="comparativeInsightBox" class="bg-slate-950/90 p-2.5 rounded-xl border border-amber-500/30 text-[11px] text-slate-200 leading-relaxed">
+                    <!-- Dynamically updated insight -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Section: Live Observation Table + Step-by-Step Formula & Curriculum Notes -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Engineering Lab Observation Table (7 Cols) -->
+            <div class="lg:col-span-7 lab-panel rounded-2xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5 mb-3">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                            Live Diffraction Orders Observation Table (m = 0, 1, 2, 3, 4, 5)
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Exact angles θₘ = arcsin(mλ/d), screen displacements yₘ = D·tan(θₘ), and experimental wavelength verification
+                        </p>
+                    </div>
+                    <span id="verifiedLambdaPill" class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
+                        λ_exp = 632.8 nm
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse font-mono-tech text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-[10.5px] uppercase text-slate-400">
+                                <th class="py-2 px-2">Order (m)</th>
+                                <th class="py-2 px-2">sin(θₘ) = mλ/d</th>
+                                <th class="py-2 px-2 text-amber-300">Angle θₘ (deg)</th>
+                                <th class="py-2 px-2 text-sky-300">Position yₘ (mm)</th>
+                                <th class="py-2 px-2 text-emerald-300">Position yₘ (cm)</th>
+                                <th class="py-2 px-2">Spacing Δy (mm)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody" class="divide-y divide-slate-800/80 text-[11px]">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Formula Derivation & 4 Curriculum Modules (5 Cols) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+                        Engineering Physics Theory &amp; Viva Modules
+                    </h3>
+                    <span class="text-[11px] text-slate-400 font-semibold">4 Topics</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-tab="0" class="theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition">
+                        01 • Grating Equation (d sin θ = mλ)
+                    </button>
+                    <button data-tab="1" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                        02 • Comparing 100, 250, 500 LPI
+                    </button>
+                    <button data-tab="2" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                        03 • Variable Screen Distance (D)
+                    </button>
+                    <button data-tab="3" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                        04 • Lab Procedure &amp; Applications
+                    </button>
+                </div>
+
+                <div id="theoryContentBox" class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200 space-y-2 leading-relaxed min-h-[195px]">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * LASER DIFFRACTION GRATING EXPERIMENT — 3D & 2D ENGINEERING PHYSICS LAB
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        const THEORY_MODULES = [
+            {
+                title: '01 • Plane Transmission Diffraction Grating Theory',
+                html: `
+                    <p><strong class="text-amber-300">Physical Principle:</strong> A transmission diffraction grating consists of thousands of parallel, equidistant microscopic slits ruled onto an optical glass substrate. When a coherent monochromatic laser beam of wavelength <span class="font-mono-tech text-rose-300">λ</span> illuminates the grating at normal incidence, each slit acts as a source of secondary Huygens wavelets.</p>
+                    <p><strong class="text-cyan-300">Condition for Principal Maxima:</strong> Constructive interference occurs at angle <span class="font-mono-tech">θₘ</span> when the optical path difference between adjacent slits equals an integral multiple of <span class="font-mono-tech">λ</span>: <span class="font-mono-tech font-bold text-amber-300">d · sin(θₘ) = m · λ</span>, where <span class="font-mono-tech">m = 0, ±1, ±2, …</span> is the diffraction order and <span class="font-mono-tech">d = a + b</span> is the grating element.</p>
+                `
+            },
+            {
+                title: '02 • Effect of Grating Ruling: 100 LPI vs. 250 LPI vs. 500 LPI',
+                html: `
+                    <p><strong class="text-amber-300">Grating Element Formula:</strong> <span class="font-mono-tech">d = 1 inch / N = 2.54 cm / N (LPI)</span>:</p>
+                    <ul class="list-disc pl-4 space-y-1 font-mono-tech text-[11px] text-slate-300">
+                        <li><strong class="text-white">100 LPI:</strong> d = 0.0254 cm = 254.0 µm → Very small θ₁ (0.143° at 632.8 nm), closely spaced spots (y₁ = 2.49 mm at D = 100 cm).</li>
+                        <li><strong class="text-amber-300">250 LPI:</strong> d = 0.01016 cm = 101.6 µm → 2.5× wider angular spread (θ₁ = 0.357°, y₁ = 6.23 mm at D = 100 cm).</li>
+                        <li><strong class="text-cyan-300">500 LPI:</strong> d = 0.00508 cm = 50.8 µm → 5× wider angular spread than 100 LPI (θ₁ = 0.714°, y₁ = 12.46 mm at D = 100 cm).</li>
+                    </ul>
+                    <p class="text-[11px] text-emerald-300">Higher LPI reduces slit spacing <em>d</em>, increasing angular dispersion <span class="font-mono-tech">dθ/dλ = m / (d cos θ)</span>.</p>
+                `
+            },
+            {
+                title: '03 • Effect of Variable Screen-to-Grating Distance (D)',
+                html: `
+                    <p><strong class="text-sky-300">Geometric Projection Law:</strong> Once diffracted rays emerge from the grating at fixed angles <span class="font-mono-tech">θₘ = arcsin(mλ/d)</span>, their transverse distance <span class="font-mono-tech">yₘ</span> from the central maximum (<span class="font-mono-tech">m = 0</span>) on a screen at distance <span class="font-mono-tech">D</span> is given by:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-amber-300 font-bold">
+                        yₘ = D · tan(θₘ) &nbsp;≈&nbsp; (m · λ · D) / d
+                    </p>
+                    <p>Increasing <span class="font-mono-tech">D</span> from <span class="font-mono-tech">20 cm</span> to <span class="font-mono-tech">150 cm</span> linearly magnifies spot separation <span class="font-mono-tech">yₘ</span> without changing the diffraction angles <span class="font-mono-tech">θₘ</span>, significantly improving measurement precision in undergraduate physics laboratories.</p>
+                `
+            },
+            {
+                title: '04 • Engineering Lab Procedure & Applications',
+                html: `
+                    <p><strong class="text-emerald-300">Laboratory Measurement Steps:</strong> (1) Align the laser beam perpendicular to the diffraction grating. (2) Set screen distance <span class="font-mono-tech">D</span> (e.g., 100 cm). (3) Measure distance <span class="font-mono-tech">2yₘ</span> between left (<span class="font-mono-tech">-m</span>) and right (<span class="font-mono-tech">+m</span>) spots to eliminate zero-offset error, giving <span class="font-mono-tech">yₘ = (2yₘ)/2</span>. (4) Compute <span class="font-mono-tech">θₘ = arctan(yₘ / D)</span> and determine laser wavelength <span class="font-mono-tech">λ = (d · sin θₘ) / m</span>.</p>
+                    <p><strong class="text-sky-300">Engineering Applications:</strong> Optical spectrometers, DWDM fiber-optic wavelength multiplexers, monochromators, and laser metrology.</p>
+                `
+            }
+        ];
+
+        const expState = {
+            lpi: 250,              // 100, 250, 500 LPI
+            distanceCm: 100.0,     // 20 cm to 150 cm
+            lambdaNm: 632.8,       // 400 nm to 700 nm
+            autoSweepD: false,
+            sweepDir: 1,
+            showWavelets: true,
+            showAnnotations: true,
+            ordersData: []
+        };
+
+        /**
+         * Convert wavelength in nm (380 - 750) to RGB color string and hex integer
+         */
+        function wavelengthToColor(lambdaNm) {
+            let r = 0, g = 0, b = 0;
+            if (lambdaNm >= 380 && lambdaNm < 440) {
+                r = -(lambdaNm - 440) / (440 - 380);
+                g = 0;
+                b = 1;
+            } else if (lambdaNm >= 440 && lambdaNm < 490) {
+                r = 0;
+                g = (lambdaNm - 440) / (490 - 440);
+                b = 1;
+            } else if (lambdaNm >= 490 && lambdaNm < 510) {
+                r = 0;
+                g = 1;
+                b = -(lambdaNm - 510) / (510 - 490);
+            } else if (lambdaNm >= 510 && lambdaNm < 580) {
+                r = (lambdaNm - 510) / (580 - 510);
+                g = 1;
+                b = 0;
+            } else if (lambdaNm >= 580 && lambdaNm < 645) {
+                r = 1;
+                g = -(lambdaNm - 645) / (645 - 580);
+                b = 0;
+            } else if (lambdaNm >= 645 && lambdaNm <= 750) {
+                r = 1;
+                g = 0;
+                b = 0;
+            }
+
+            // Intensity attenuation near edges of visible spectrum
+            let factor = 1.0;
+            if (lambdaNm >= 380 && lambdaNm < 420) {
+                factor = 0.45 + 0.55 * (lambdaNm - 380) / (420 - 380);
+            } else if (lambdaNm > 700 && lambdaNm <= 750) {
+                factor = 0.45 + 0.55 * (750 - lambdaNm) / (750 - 700);
+            }
+
+            const R = Math.round(255 * Math.pow(r * factor, 0.85));
+            const G = Math.round(255 * Math.pow(g * factor, 0.85));
+            const B = Math.round(255 * Math.pow(b * factor, 0.85));
+            const hex = (R << 16) | (G << 8) | B;
+            return {
+                r: R,
+                g: G,
+                b: B,
+                css: `rgb(${R}, ${G}, ${B})`,
+                rgba: (alpha) => `rgba(${R}, ${G}, ${B}, ${alpha})`,
+                hex
+            };
+        }
+
+        /**
+         * Compute exact physical quantities for d sin(theta_m) = m * lambda
+         */
+        function computePhysics() {
+            const dCm = 2.54 / expState.lpi;          // Grating element in cm
+            const dMm = dCm * 10.0;                    // Grating element in mm
+            const dUm = dCm * 10000.0;                 // Grating element in micrometers
+            const dMeters = dCm * 0.01;                // Grating element in meters
+            const lambdaMeters = expState.lambdaNm * 1e-9;
+            const linesPerMeter = 1.0 / dMeters;
+
+            const orders = [];
+            let prevYMm = 0;
+
+            for (let m = 0; m <= 6; m++) {
+                const sinTheta = (m * lambdaMeters) / dMeters;
+                if (sinTheta >= 0.999) break; // Physical cutoff sin(theta) < 1
+                const thetaRad = Math.asin(sinTheta);
+                const thetaDeg = (thetaRad * 180) / Math.PI;
+                const yCm = expState.distanceCm * Math.tan(thetaRad);
+                const yMm = yCm * 10.0;
+                const deltaYMm = m === 0 ? 0 : (yMm - prevYMm);
+                prevYMm = yMm;
+
+                // Single-slit envelope modulation (assuming slit width a = d / 3.5)
+                const aMeters = dMeters / 3.5;
+                const beta = m === 0 ? 0 : (Math.PI * aMeters * sinTheta) / lambdaMeters;
+                const sincSq = m === 0 ? 1.0 : Math.pow(Math.sin(beta) / beta, 2);
+
+                orders.push({
+                    m,
+                    sinTheta,
+                    thetaRad,
+                    thetaDeg,
+                    yCm,
+                    yMm,
+                    deltaYMm,
+                    relIntensity: sincSq
+                });
+            }
+
+            expState.ordersData = orders;
+            return { dCm, dMm, dUm, dMeters, linesPerMeter, orders };
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D OPTICAL BENCH SIMULATION
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let screenGroup, gratingLinesGroup, beamsGroup, waveletsGroup, annotationsGroup;
+        let laserApertureMesh, laserBodyGlowMesh;
+        let screenSpotMeshes = [];
+        let screenRulerTexture, screenRulerCanvas;
+
+        // Spatial mapping in Three.js world units:
+        // 1 Three.js world unit = 10 cm on the optical bench
+        // Laser exit at X = -4.0 (-40 cm), Grating at X = 0.0 (0 cm), Screen at X = D / 10 (2.0 to 15.0)
+        const GRATING_X = 0.0;
+        const LASER_X = -4.2;
+        const BEAM_Y = 2.15;
+
+        function initThreeScene() {
+            const container = document.getElementById('threeCanvasContainer');
+            const width = container.clientWidth || 800;
+            const height = container.clientHeight || 460;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x060911);
+            scene.fog = new THREE.FogExp2(0x060911, 0.015);
+
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 200);
+            camera.position.set(4.5, 6.2, 14.5);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.target.set(3.5, 1.8, 0);
+            controls.minDistance = 2.0;
+            controls.maxDistance = 35.0;
+
+            // Studio & Optical Lab Lighting
+            const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xf8fafc, 1.05);
+            dirLight.position.set(6, 14, 10);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const rimLight = new THREE.PointLight(0x38bdf8, 0.7, 30);
+            rimLight.position.set(-5, 6, -8);
+            scene.add(rimLight);
+
+            // Laboratory Grid Floor
+            const gridHelper = new THREE.GridHelper(44, 44, 0x1e293b, 0x0f172a);
+            gridHelper.position.y = -0.02;
+            scene.add(gridHelper);
+
+            buildOpticalBenchRail();
+            buildLaserAssembly();
+            buildDiffractionGratingMount();
+            buildObservationScreenAssembly();
+
+            beamsGroup = new THREE.Group();
+            scene.add(beamsGroup);
+
+            waveletsGroup = new THREE.Group();
+            scene.add(waveletsGroup);
+
+            annotationsGroup = new THREE.Group();
+            scene.add(annotationsGroup);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeCanvasContainer');
+            if (!container || !renderer || !camera) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        /**
+         * Build Extruded Aluminum Optical Rail with Centimeter Scale (0 cm to 150 cm)
+         * and 3D Academic Plaque: "Dr. Keshavamurthy K • DSCE, Bengaluru"
+         */
+        function buildOpticalBenchRail() {
+            const benchGroup = new THREE.Group();
+
+            // Main Optical Rail Beam from X = -5.5 (-55 cm) to X = 16.0 (+160 cm)
+            const railLength = 21.5;
+            const railGeo = new THREE.BoxGeometry(railLength, 0.42, 1.35);
+            const railMat = new THREE.MeshStandardMaterial({
+                color: 0x334155,
+                metalness: 0.78,
+                roughness: 0.28
+            });
+            const railMesh = new THREE.Mesh(railGeo, railMat);
+            railMesh.position.set(5.25, 0.28, 0);
+            railMesh.receiveShadow = true;
+            benchGroup.add(railMesh);
+
+            // Top Ruler Strip Texture along the Rail (0 cm at Grating up to 150 cm)
+            const rulerCanvas = document.createElement('canvas');
+            rulerCanvas.width = 2048;
+            rulerCanvas.height = 128;
+            const rCtx = rulerCanvas.getContext('2d');
+            rCtx.fillStyle = '#0f172a';
+            rCtx.fillRect(0, 0, 2048, 128);
+
+            // Map X = -5.5..16.0 (215 cm total) onto 2048 px
+            const totalCm = 215;
+            const zeroOffsetCm = 55; // Grating at 0 cm
+            rCtx.strokeStyle = '#94a3b8';
+            rCtx.fillStyle = '#e2e8f0';
+            rCtx.font = 'bold 22px monospace';
+            rCtx.textAlign = 'center';
+
+            for (let cm = -50; cm <= 155; cm += 1) {
+                const px = ((cm + zeroOffsetCm) / totalCm) * 2048;
+                const isMajor = cm % 10 === 0;
+                const isMed = cm % 5 === 0;
+                rCtx.beginPath();
+                rCtx.moveTo(px, 0);
+                rCtx.lineTo(px, isMajor ? 46 : isMed ? 30 : 16);
+                rCtx.lineWidth = isMajor ? 3 : 1.5;
+                rCtx.strokeStyle = cm === 0 ? '#fbbf24' : isMajor ? '#38bdf8' : '#64748b';
+                rCtx.stroke();
+
+                if (isMajor && cm >= 0 && cm <= 150) {
+                    rCtx.fillStyle = cm === 0 ? '#fbbf24' : '#e2e8f0';
+                    rCtx.fillText(`${cm}cm`, px, 78);
+                }
+            }
+
+            const rulerTex = new THREE.CanvasTexture(rulerCanvas);
+            const rulerPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(railLength, 0.55),
+                new THREE.MeshBasicMaterial({ map: rulerTex })
+            );
+            rulerPlane.rotation.x = -Math.PI / 2;
+            rulerPlane.position.set(5.25, 0.495, 0.36);
+            benchGroup.add(rulerPlane);
+
+            // Support Pedestal Feet
+            const footMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7, metalness: 0.3 });
+            [-4.5, 2.5, 9.5, 15.0].forEach(fx => {
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.14, 1.8), footMat);
+                foot.position.set(fx, 0.07, 0);
+                benchGroup.add(foot);
+            });
+
+            // 3D Mounted Academic Plaque on Front Side of Optical Bench
+            const plaqueCanvas = document.createElement('canvas');
+            plaqueCanvas.width = 1024;
+            plaqueCanvas.height = 128;
+            const pCtx = plaqueCanvas.getContext('2d');
+            pCtx.fillStyle = '#090d16';
+            pCtx.fillRect(0, 0, 1024, 128);
+            pCtx.strokeStyle = '#fbbf24';
+            pCtx.lineWidth = 6;
+            pCtx.strokeRect(6, 6, 1012, 116);
+            pCtx.fillStyle = '#fcd34d';
+            pCtx.font = 'bold 34px system-ui, sans-serif';
+            pCtx.textAlign = 'center';
+            pCtx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 76);
+
+            const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
+            const plaqueMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(5.6, 0.42, 0.08),
+                new THREE.MeshBasicMaterial({ map: plaqueTex })
+            );
+            plaqueMesh.position.set(3.2, 0.28, 0.72);
+            benchGroup.add(plaqueMesh);
+
+            scene.add(benchGroup);
+        }
+
+        /**
+         * Build Machined Cylindrical Laser Diode / He-Ne Source on Post Mount
+         */
+        function buildLaserAssembly() {
+            const laserGroup = new THREE.Group();
+            laserGroup.position.set(LASER_X, 0, 0);
+
+            // Carrier & Vertical Post
+            const carrier = new THREE.Mesh(
+                new THREE.BoxGeometry(1.1, 0.26, 1.55),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+            );
+            carrier.position.y = 0.56;
+            laserGroup.add(carrier);
+
+            const post = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.14, 1.6, 20),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
+            );
+            post.position.y = 1.35;
+            laserGroup.add(post);
+
+            // Machined Black Anodized Laser Barrel
+            const barrel = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.36, 0.36, 2.3, 32),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.32 })
+            );
+            barrel.rotation.z = Math.PI / 2;
+            barrel.position.set(-0.6, BEAM_Y, 0);
+            laserGroup.add(barrel);
+
+            // Gold Accent Rings
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.25 });
+            [-1.55, 0.35].forEach(rx => {
+                const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 32), ringMat);
+                ring.rotation.z = Math.PI / 2;
+                ring.position.set(rx, BEAM_Y, 0);
+                laserGroup.add(ring);
+            });
+
+            // Glowing Exit Aperture
+            laserApertureMesh = new THREE.Mesh(
+                new THREE.CircleGeometry(0.12, 24),
+                new THREE.MeshBasicMaterial({ color: 0xff2a2a })
+            );
+            laserApertureMesh.rotation.y = Math.PI / 2;
+            laserApertureMesh.position.set(0.56, BEAM_Y, 0);
+            laserGroup.add(laserApertureMesh);
+
+            scene.add(laserGroup);
+        }
+
+        /**
+         * Build Transmission Diffraction Grating Holder at X = 0 cm
+         */
+        function buildDiffractionGratingMount() {
+            const mountGroup = new THREE.Group();
+            mountGroup.position.set(GRATING_X, 0, 0);
+
+            // Base Saddle at 0.0 cm
+            const saddle = new THREE.Mesh(
+                new THREE.BoxGeometry(0.75, 0.26, 1.55),
+                new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.6, roughness: 0.3 })
+            );
+            saddle.position.y = 0.56;
+            mountGroup.add(saddle);
+
+            const post = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.12, 0.12, 1.2, 16),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+            );
+            post.position.y = 1.1;
+            mountGroup.add(post);
+
+            // Outer Optical Frame (2.4 x 2.4 units)
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.28 });
+            const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 2.5), frameMat);
+            topBar.position.set(0, BEAM_Y + 1.15, 0);
+            const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 2.5), frameMat);
+            botBar.position.set(0, BEAM_Y - 1.15, 0);
+            const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.45, 0.18), frameMat);
+            leftBar.position.set(0, BEAM_Y, -1.16);
+            const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.45, 0.18), frameMat);
+            rightBar.position.set(0, BEAM_Y, 1.16);
+            mountGroup.add(topBar, botBar, leftBar, rightBar);
+
+            // Transparent Optical Glass Substrate
+            const glassMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 2.15, 2.15),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xbae6fd,
+                    transparent: true,
+                    opacity: 0.26,
+                    roughness: 0.08,
+                    metalness: 0.1
+                })
+            );
+            glassMesh.position.set(0, BEAM_Y, 0);
+            mountGroup.add(glassMesh);
+
+            // Dynamic Vertical Ruling Lines Group (updated per 100 / 250 / 500 LPI)
+            gratingLinesGroup = new THREE.Group();
+            gratingLinesGroup.position.set(0, BEAM_Y, 0);
+            mountGroup.add(gratingLinesGroup);
+
+            scene.add(mountGroup);
+        }
+
+        function rebuildGratingVisualLines() {
+            while (gratingLinesGroup.children.length > 0) {
+                gratingLinesGroup.remove(gratingLinesGroup.children[0]);
+            }
+            // Visual representation of ruling density (proportional to 100, 250, 500 LPI)
+            const lineCount = expState.lpi === 100 ? 15 : expState.lpi === 250 ? 31 : 55;
+            const spanZ = 2.05;
+            const lineMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.45
+            });
+            for (let i = 0; i < lineCount; i++) {
+                const z = -spanZ / 2 + (i / (lineCount - 1)) * spanZ;
+                const slitLine = new THREE.Mesh(new THREE.BoxGeometry(0.075, 2.08, 0.008), lineMat);
+                slitLine.position.set(0, 0, z);
+                gratingLinesGroup.add(slitLine);
+            }
+        }
+
+        /**
+         * Build Translating Observation Screen Assembly (X = D / 10)
+         * Screen physical width in 3D = 6.4 units (representing ±32 cm / ±320 mm horizontal span)
+         */
+        const SCREEN_WIDTH_3D = 6.4;
+        const SCREEN_HALF_CM = 32.0; // ±32 cm across screen face
+
+        function buildObservationScreenAssembly() {
+            screenGroup = new THREE.Group();
+            screenGroup.position.set(expState.distanceCm / 10.0, 0, 0);
+
+            // Sliding Optical Carrier
+            const carrier = new THREE.Mesh(
+                new THREE.BoxGeometry(0.8, 0.28, 1.6),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.65, roughness: 0.3 })
+            );
+            carrier.position.y = 0.56;
+            screenGroup.add(carrier);
+
+            const post = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.13, 0.13, 1.2, 18),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+            );
+            post.position.y = 1.1;
+            screenGroup.add(post);
+
+            // Screen Backing Board
+            const board = new THREE.Mesh(
+                new THREE.BoxGeometry(0.16, 2.6, SCREEN_WIDTH_3D + 0.3),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.5 })
+            );
+            board.position.set(0.09, BEAM_Y, 0);
+            screenGroup.add(board);
+
+            // Screen Front Surface with Engraved Ruler Texture
+            screenRulerCanvas = document.createElement('canvas');
+            screenRulerCanvas.width = 1024;
+            screenRulerCanvas.height = 512;
+            drawScreenRulerTexture();
+
+            screenRulerTexture = new THREE.CanvasTexture(screenRulerCanvas);
+            const screenFace = new THREE.Mesh(
+                new THREE.PlaneGeometry(SCREEN_WIDTH_3D, 2.4),
+                new THREE.MeshBasicMaterial({ map: screenRulerTexture })
+            );
+            // Face toward -X (toward the grating/laser)
+            screenFace.rotation.y = -Math.PI / 2;
+            screenFace.position.set(0.0, BEAM_Y, 0);
+            screenGroup.add(screenFace);
+
+            scene.add(screenGroup);
+        }
+
+        function drawScreenRulerTexture() {
+            const ctx = screenRulerCanvas.getContext('2d');
+            ctx.fillStyle = '#0b1120';
+            ctx.fillRect(0, 0, 1024, 512);
+
+            // Subtle Optical Grid
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.lineWidth = 1;
+            for (let y = 0; y <= 512; y += 32) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+            }
+
+            // Center Optical Axis Line (y = 0 mm)
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(512, 0);
+            ctx.lineTo(512, 512);
+            ctx.stroke();
+
+            // Horizontal Ruler Scale (-30 cm to +30 cm)
+            const midY = 256;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(0, midY);
+            ctx.lineTo(1024, midY);
+            ctx.stroke();
+
+            ctx.font = 'bold 16px monospace';
+            ctx.textAlign = 'center';
+            for (let cm = -30; cm <= 30; cm += 1) {
+                const px = 512 + (cm / SCREEN_HALF_CM) * 512;
+                const isMajor = cm % 5 === 0;
+                ctx.beginPath();
+                ctx.moveTo(px, midY - (isMajor ? 22 : 10));
+                ctx.lineTo(px, midY + (isMajor ? 22 : 10));
+                ctx.strokeStyle = cm === 0 ? '#fbbf24' : isMajor ? '#38bdf8' : '#475569';
+                ctx.lineWidth = isMajor ? 2 : 1;
+                ctx.stroke();
+
+                if (isMajor) {
+                    ctx.fillStyle = cm === 0 ? '#fbbf24' : '#cbd5e1';
+                    ctx.fillText(cm === 0 ? '0' : `${cm > 0 ? '+' : ''}${cm}cm`, px, midY + 46);
+                }
+            }
+        }
+
+        /**
+         * Rebuild 3D Laser Rays, Screen Diffraction Spots, Wavefronts & Annotations
+         */
+        function updateThreeSceneGeometry() {
+            const colorInfo = wavelengthToColor(expState.lambdaNm);
+            const screenX = expState.distanceCm / 10.0;
+            screenGroup.position.x = screenX;
+
+            // Update Laser Aperture Color
+            if (laserApertureMesh) {
+                laserApertureMesh.material.color.setHex(colorInfo.hex);
+            }
+
+            // Clear previous beams, spots, wavelets, annotations
+            while (beamsGroup.children.length > 0) beamsGroup.remove(beamsGroup.children[0]);
+            while (waveletsGroup.children.length > 0) waveletsGroup.remove(waveletsGroup.children[0]);
+            while (annotationsGroup.children.length > 0) annotationsGroup.remove(annotationsGroup.children[0]);
+            screenSpotMeshes.forEach(m => screenGroup.remove(m));
+            screenSpotMeshes = [];
+
+            // 1. Incident Laser Beam (Laser Exit at LASER_X + 0.56 -> Grating at X = 0)
+            const incLen = Math.abs(GRATING_X - (LASER_X + 0.56));
+            const incCyl = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.035, 0.035, incLen, 16),
+                new THREE.MeshBasicMaterial({ color: colorInfo.hex })
+            );
+            incCyl.rotation.z = Math.PI / 2;
+            incCyl.position.set((LASER_X + 0.56 + GRATING_X) / 2, BEAM_Y, 0);
+            beamsGroup.add(incCyl);
+
+            // Outer Laser Glow Halo
+            const incHalo = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.09, 0.09, incLen, 16),
+                new THREE.MeshBasicMaterial({ color: colorInfo.hex, transparent: true, opacity: 0.25 })
+            );
+            incHalo.rotation.z = Math.PI / 2;
+            incHalo.position.copy(incCyl.position);
+            beamsGroup.add(incHalo);
+
+            // 2. Diffracted Beams for Orders m = 0, ±1, ±2, ±3, ±4, ±5...
+            expState.ordersData.forEach(item => {
+                const signs = item.m === 0 ? [0] : [-1, 1];
+                signs.forEach(sign => {
+                    const signedYCm = sign * item.yCm;
+                    // Map yCm to 3D Z coordinate on the screen (1 unit = 10 cm)
+                    const targetZ = signedYCm / 10.0;
+
+                    // Clamp beam endpoint if angle is very wide beyond screen edges
+                    let endX = screenX;
+                    let endZ = targetZ;
+                    const maxZ = SCREEN_WIDTH_3D / 2;
+                    let hitsScreen = true;
+
+                    if (Math.abs(targetZ) > maxZ) {
+                        hitsScreen = false;
+                        const ratio = maxZ / Math.abs(targetZ);
+                        endX = screenX * ratio;
+                        endZ = sign * maxZ;
+                    }
+
+                    const startVec = new THREE.Vector3(GRATING_X, BEAM_Y, 0);
+                    const endVec = new THREE.Vector3(endX, BEAM_Y, endZ);
+                    const rayVec = new THREE.Vector3().subVectors(endVec, startVec);
+                    const rayLen = rayVec.length();
+
+                    const opacity = Math.max(0.28, Math.min(0.95, 0.35 + item.relIntensity * 0.65));
+                    const radius = item.m === 0 ? 0.032 : Math.max(0.015, 0.026 * Math.sqrt(item.relIntensity));
+
+                    const rayMesh = new THREE.Mesh(
+                        new THREE.CylinderGeometry(radius, radius, rayLen, 12),
+                        new THREE.MeshBasicMaterial({
+                            color: colorInfo.hex,
+                            transparent: true,
+                            opacity
+                        })
+                    );
+                    rayMesh.position.copy(startVec).addScaledVector(rayVec, 0.5);
+                    rayMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), rayVec.clone().normalize());
+                    beamsGroup.add(rayMesh);
+
+                    // Glowing Diffraction Spot on the Screen Face if within screen bounds
+                    if (hitsScreen) {
+                        const spotRadius = item.m === 0 ? 0.11 : Math.max(0.055, 0.095 * Math.sqrt(item.relIntensity));
+                        const spotCore = new THREE.Mesh(
+                            new THREE.CircleGeometry(spotRadius * 0.55, 24),
+                            new THREE.MeshBasicMaterial({ color: 0xffffff })
+                        );
+                        spotCore.rotation.y = -Math.PI / 2;
+                        spotCore.position.set(-0.008, BEAM_Y, targetZ);
+
+                        const spotHalo = new THREE.Mesh(
+                            new THREE.CircleGeometry(spotRadius * 1.45, 24),
+                            new THREE.MeshBasicMaterial({
+                                color: colorInfo.hex,
+                                transparent: true,
+                                opacity: Math.max(0.35, item.relIntensity)
+                            })
+                        );
+                        spotHalo.rotation.y = -Math.PI / 2;
+                        spotHalo.position.set(-0.006, BEAM_Y, targetZ);
+
+                        screenGroup.add(spotCore);
+                        screenGroup.add(spotHalo);
+                        screenSpotMeshes.push(spotCore, spotHalo);
+                    }
+                });
+            });
+
+            // 3. Optional 3D Huygens Secondary Wavefront Arcs near Grating
+            if (expState.showWavelets) {
+                const waveRadiusStep = 0.45;
+                for (let w = 1; w <= 4; w++) {
+                    const r = w * waveRadiusStep;
+                    if (r < screenX - 0.3) {
+                        const arcGeo = new THREE.RingGeometry(r - 0.015, r + 0.015, 48, 1, -Math.PI * 0.38, Math.PI * 0.76);
+                        const arcMat = new THREE.MeshBasicMaterial({
+                            color: colorInfo.hex,
+                            side: THREE.DoubleSide,
+                            transparent: true,
+                            opacity: 0.22 - w * 0.035
+                        });
+                        const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+                        arcMesh.rotation.x = -Math.PI / 2;
+                        arcMesh.position.set(GRATING_X, BEAM_Y, 0);
+                        waveletsGroup.add(arcMesh);
+                    }
+                }
+            }
+
+            // 4. Optional 3D Dimension Lines (D and y1) & Angle Arc (theta_1)
+            if (expState.showAnnotations && expState.ordersData.length > 1) {
+                const firstOrder = expState.ordersData[1];
+                // Distance D line just above the rail
+                const dLineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+                const dPoints = [
+                    new THREE.Vector3(0, 0.72, 0.85),
+                    new THREE.Vector3(screenX, 0.72, 0.85)
+                ];
+                const dLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(dPoints), dLineMat);
+                annotationsGroup.add(dLine);
+
+                // Transverse displacement y1 highlight line on screen
+                const z1 = Math.min(SCREEN_WIDTH_3D / 2, firstOrder.yCm / 10.0);
+                const y1Points = [
+                    new THREE.Vector3(screenX - 0.02, BEAM_Y + 0.25, 0),
+                    new THREE.Vector3(screenX - 0.02, BEAM_Y + 0.25, z1)
+                ];
+                const y1Line = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints(y1Points),
+                    new THREE.LineBasicMaterial({ color: 0xfbbf24 })
+                );
+                annotationsGroup.add(y1Line);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D MAGNIFIED SCREEN VERNIER & INTENSITY DISTRIBUTION CANVAS
+         * ============================================================================
+         */
+        function renderScreenIntensityCanvas() {
+            const canvas = document.getElementById('screenIntensityCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(280, Math.floor(rect.width));
+            const H = Math.max(260, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#060911';
+            ctx.fillRect(0, 0, W, H);
+
+            const colorInfo = wavelengthToColor(expState.lambdaNm);
+            const dCm = 2.54 / expState.lpi;
+            const dMm = dCm * 10.0;
+            const lambdaMm = expState.lambdaNm * 1e-6;
+            const dScreenMm = expState.distanceCm * 10.0;
+
+            // Adaptive horizontal half-span in mm so 100 LPI (y1 ~ 2.5 mm) and 500 LPI (y1 ~ 12.5 mm) are both crystal clear
+            const firstOrderYMm = expState.ordersData[1] ? expState.ordersData[1].yMm : 10;
+            const spanHalfMm = Math.max(12, Math.min(180, Math.ceil((firstOrderYMm * 3.4) / 5) * 5));
+            document.getElementById('zoomScaleBadge').textContent = `±${spanHalfMm} mm Scale`;
+
+            const padL = 24;
+            const padR = 24;
+            const plotW = W - padL - padR;
+            const midX = padL + plotW / 2;
+
+            // TOP HALF: Magnified Screen Laser Spots Strip + Vernier Millimeter Ruler
+            const stripY = 18;
+            const stripH = 88;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(padL, stripY, plotW, stripH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('MAGNIFIED SCREEN SPOTS (FRONT VIEW)', padL + 8, stripY + 14);
+
+            // Draw Glowing Laser Spots on the Magnified Strip
+            const spotCenterY = stripY + 42;
+            expState.ordersData.forEach(item => {
+                const signs = item.m === 0 ? [0] : [-1, 1];
+                signs.forEach(sign => {
+                    const yPosMm = sign * item.yMm;
+                    if (Math.abs(yPosMm) <= spanHalfMm) {
+                        const sx = midX + (yPosMm / spanHalfMm) * (plotW / 2);
+                        const rHalo = item.m === 0 ? 15 : Math.max(7, 13 * Math.sqrt(item.relIntensity));
+
+                        const grad = ctx.createRadialGradient(sx, spotCenterY, 1, sx, spotCenterY, rHalo);
+                        grad.addColorStop(0, '#ffffff');
+                        grad.addColorStop(0.3, colorInfo.rgba(0.95));
+                        grad.addColorStop(1, colorInfo.rgba(0));
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(sx, spotCenterY, rHalo, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Order tag above/below spot
+                        ctx.fillStyle = item.m === 0 ? '#fde047' : '#cbd5e1';
+                        ctx.font = 'bold 9px monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`m=${sign * item.m}`, sx, spotCenterY - 16);
+                    }
+                });
+            });
+
+            // Vernier Millimeter Ruler Ticks at bottom of strip
+            const rulerY = stripY + 64;
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padL + 4, rulerY);
+            ctx.lineTo(padL + plotW - 4, rulerY);
+            ctx.stroke();
+
+            const tickStepMm = spanHalfMm <= 20 ? 1 : spanHalfMm <= 50 ? 5 : 10;
+            const labelStepMm = tickStepMm * 2;
+            for (let mm = -spanHalfMm; mm <= spanHalfMm; mm += tickStepMm) {
+                const tx = midX + (mm / spanHalfMm) * (plotW / 2);
+                const isMajor = mm % labelStepMm === 0;
+                ctx.beginPath();
+                ctx.moveTo(tx, rulerY);
+                ctx.lineTo(tx, rulerY + (isMajor ? 8 : 4));
+                ctx.strokeStyle = mm === 0 ? '#fbbf24' : '#94a3b8';
+                ctx.stroke();
+
+                if (isMajor) {
+                    ctx.fillStyle = mm === 0 ? '#fbbf24' : '#94a3b8';
+                    ctx.font = '8.5px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${mm}`, tx, rulerY + 18);
+                }
+            }
+
+            // BOTTOM HALF: Theoretical Multi-Slit Interference Intensity Curve I(y)
+            const graphTop = stripY + stripH + 22;
+            const graphBot = H - 24;
+            const graphH = graphBot - graphTop;
+
+            ctx.fillStyle = '#0b1120';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.beginPath();
+            ctx.roundRect(padL, graphTop, plotW, graphH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('INTENSITY I(y) ∝ [sin(Nγ)/sin(γ)]² · sinc²(β)', padL + 8, graphTop + 14);
+
+            // Compute N_eff = 10 slits for sharp principal maxima peaks
+            const N_slits = 10;
+            const aMm = dMm / 3.5;
+
+            ctx.beginPath();
+            ctx.strokeStyle = colorInfo.css;
+            ctx.lineWidth = 2;
+
+            for (let px = 0; px <= plotW; px += 1) {
+                const yMm = ((px - plotW / 2) / (plotW / 2)) * spanHalfMm;
+                const sinTheta = yMm / Math.sqrt(yMm * yMm + dScreenMm * dScreenMm);
+                const gamma = (Math.PI * dMm * sinTheta) / lambdaMm;
+                const beta = (Math.PI * aMm * sinTheta) / lambdaMm;
+
+                let interferenceFactor = 1.0;
+                if (Math.abs(Math.sin(gamma)) > 1e-6) {
+                    const num = Math.sin(N_slits * gamma);
+                    const den = N_slits * Math.sin(gamma);
+                    interferenceFactor = Math.pow(num / den, 2);
+                }
+                const envelopeFactor = Math.abs(beta) > 1e-6 ? Math.pow(Math.sin(beta) / beta, 2) : 1.0;
+                const intensity = interferenceFactor * envelopeFactor;
+
+                const gx = padL + px;
+                const gy = graphBot - 8 - intensity * (graphH - 28);
+                if (px === 0) ctx.moveTo(gx, gy);
+                else ctx.lineTo(gx, gy);
+            }
+            ctx.stroke();
+
+            // X-axis label
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '9px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Transverse Screen Position y (mm) from Central Maximum (m = 0)', midX, H - 7);
+        }
+
+        /**
+         * ============================================================================
+         * UPDATE UI TABLES, READOUTS & COMPARATIVE INSIGHTS
+         * ============================================================================
+         */
+        function refreshAllOutputs() {
+            const phys = computePhysics();
+            const colorInfo = wavelengthToColor(expState.lambdaNm);
+
+            // Update Badges & HUD
+            document.getElementById('lpiActiveBadge').textContent = `${expState.lpi} LPI`;
+            document.getElementById('gratingDValue').textContent = `${phys.dCm.toFixed(5)} cm (${phys.dUm.toFixed(1)} µm)`;
+            document.getElementById('gratingNmValue').textContent = `${phys.linesPerMeter.toLocaleString('en-US', { maximumFractionDigits: 1 })} lines/m`;
+
+            document.getElementById('distanceDBadge').textContent = `D = ${expState.distanceCm.toFixed(1)} cm`;
+            document.getElementById('distanceDLabel').textContent = `${expState.distanceCm.toFixed(1)} cm (${(expState.distanceCm / 100).toFixed(3)} m)`;
+
+            const laserType = Math.abs(expState.lambdaNm - 632.8) < 0.6 ? 'He-Ne'
+                : Math.abs(expState.lambdaNm - 532) < 1 ? 'DPSS Green'
+                : Math.abs(expState.lambdaNm - 405) < 1 ? 'Violet Diode' : 'Tunable';
+            document.getElementById('lambdaBadge').textContent = `${expState.lambdaNm.toFixed(1)} nm (${laserType})`;
+            document.getElementById('lambdaFineLabel').textContent = `${expState.lambdaNm.toFixed(1)} nm`;
+            document.getElementById('laserStatusDot').style.backgroundColor = colorInfo.css;
+
+            // HUD inside 3D Viewport
+            document.getElementById('hudLpi').textContent = `${expState.lpi} LPI`;
+            document.getElementById('hudD').textContent = `${phys.dUm.toFixed(1)} µm`;
+            document.getElementById('hudDist').textContent = `${expState.distanceCm.toFixed(1)} cm`;
+            document.getElementById('hudLam').textContent = `${expState.lambdaNm.toFixed(1)} nm`;
+
+            // Quick 1st-Order Readout
+            const ord1 = phys.orders[1];
+            if (ord1) {
+                document.getElementById('theta1QuickOut').textContent = `${ord1.thetaDeg.toFixed(3)}°`;
+                document.getElementById('y1QuickOut').textContent = `${ord1.yMm.toFixed(2)} mm (${ord1.yCm.toFixed(2)} cm)`;
+                const lambdaExpNm = ((phys.dMeters * Math.sin(ord1.thetaRad)) / 1) * 1e9;
+                document.getElementById('verifiedLambdaPill').textContent = `λ_calc = ${lambdaExpNm.toFixed(1)} nm`;
+            }
+
+            // Populate Observation Table
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            phys.orders.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = item.m === 0 ? 'bg-amber-500/10 font-bold' : 'hover:bg-slate-800/40';
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2 text-white font-bold">m = ${item.m === 0 ? '0 (Central)' : '±' + item.m}</td>
+                    <td class="py-1.5 px-2 text-slate-300">${item.sinTheta.toFixed(5)}</td>
+                    <td class="py-1.5 px-2 text-amber-300 font-bold">${item.thetaDeg.toFixed(3)}°</td>
+                    <td class="py-1.5 px-2 text-sky-300 font-bold">${item.yMm.toFixed(2)} mm</td>
+                    <td class="py-1.5 px-2 text-emerald-300">${item.yCm.toFixed(3)} cm</td>
+                    <td class="py-1.5 px-2 text-slate-300">${item.m === 0 ? '—' : item.deltaYMm.toFixed(2) + ' mm'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Comparative Insight Box
+            const y1_100 = (expState.distanceCm * 10) * Math.tan(Math.asin((expState.lambdaNm * 1e-9) / (0.0254 / 100)));
+            const y1_250 = (expState.distanceCm * 10) * Math.tan(Math.asin((expState.lambdaNm * 1e-9) / (0.0254 / 250)));
+            const y1_500 = (expState.distanceCm * 10) * Math.tan(Math.asin((expState.lambdaNm * 1e-9) / (0.0254 / 500)));
+
+            document.getElementById('comparativeInsightBox').innerHTML = `
+                <div class="font-bold text-amber-300 mb-0.5">1st-Order Fringe Spacing (y₁) at D = ${expState.distanceCm.toFixed(0)} cm:</div>
+                <div class="font-mono-tech text-[10.5px] flex justify-between text-slate-300">
+                    <span>100 LPI: <strong class="text-white">${y1_100.toFixed(2)} mm</strong></span>
+                    <span>250 LPI: <strong class="text-amber-300">${y1_250.toFixed(2)} mm</strong></span>
+                    <span>500 LPI: <strong class="text-cyan-300">${y1_500.toFixed(2)} mm</strong></span>
+                </div>
+            `;
+
+            updateThreeSceneGeometry();
+            renderScreenIntensityCanvas();
+        }
+
+        function setCameraPreset(preset) {
+            if (!camera || !controls) return;
+            const screenX = expState.distanceCm / 10.0;
+            if (preset === 'overview') {
+                camera.position.set(screenX * 0.45, 6.2, 14.5);
+                controls.target.set(screenX * 0.45, 1.8, 0);
+            } else if (preset === 'top') {
+                camera.position.set(screenX * 0.5, 16.5, 0.01);
+                controls.target.set(screenX * 0.5, 2.0, 0);
+            } else if (preset === 'screen') {
+                camera.position.set(screenX - 5.2, 2.3, 0);
+                controls.target.set(screenX, 2.15, 0);
+            } else if (preset === 'grating') {
+                camera.position.set(-1.6, 3.0, 3.2);
+                controls.target.set(0.3, 2.15, 0);
+            }
+            controls.update();
+        }
+
+        function selectTheoryTab(idx) {
+            const mod = THEORY_MODULES[idx] || THEORY_MODULES[0];
+            document.getElementById('theoryContentBox').innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs sm:text-sm">${mod.title}</h4>
+                ${mod.html}
+            `;
+            document.querySelectorAll('.theory-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition'
+                    : 'theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition';
+            });
+        }
+
+        function bindControlEvents() {
+            // 100 LPI, 250 LPI, 500 LPI buttons
+            document.querySelectorAll('.lpi-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    expState.lpi = parseInt(btn.dataset.lpi, 10);
+                    document.querySelectorAll('.lpi-btn').forEach(b => {
+                        const active = parseInt(b.dataset.lpi, 10) === expState.lpi;
+                        b.className = active
+                            ? 'lpi-btn active py-2.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition flex flex-col items-center'
+                            : 'lpi-btn py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-extrabold text-xs transition flex flex-col items-center';
+                    });
+                    rebuildGratingVisualLines();
+                    refreshAllOutputs();
+                });
+            });
+
+            // Distance D Slider & Quick Presets
+            const distSlider = document.getElementById('distanceDSlider');
+            distSlider.addEventListener('input', (e) => {
+                expState.autoSweepD = false;
+                expState.distanceCm = parseFloat(e.target.value);
+                refreshAllOutputs();
+            });
+
+            document.querySelectorAll('.dist-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    expState.autoSweepD = false;
+                    expState.distanceCm = parseFloat(btn.dataset.dist);
+                    distSlider.value = expState.distanceCm;
+                    refreshAllOutputs();
+                });
+            });
+
+            document.getElementById('btnAutoSweepD').addEventListener('click', () => {
+                expState.autoSweepD = !expState.autoSweepD;
+            });
+
+            // Laser Wavelength Presets & Slider
+            const lamSlider = document.getElementById('lambdaSlider');
+            document.querySelectorAll('.lambda-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    expState.lambdaNm = parseFloat(btn.dataset.lambda);
+                    lamSlider.value = expState.lambdaNm;
+                    refreshAllOutputs();
+                });
+            });
+
+            lamSlider.addEventListener('input', (e) => {
+                expState.lambdaNm = parseFloat(e.target.value);
+                refreshAllOutputs();
+            });
+
+            // 3D Overlay Checkboxes
+            document.getElementById('chkShowWavelets').addEventListener('change', (e) => {
+                expState.showWavelets = e.target.checked;
+                updateThreeSceneGeometry();
+            });
+            document.getElementById('chkShowAnnotations').addEventListener('change', (e) => {
+                expState.showAnnotations = e.target.checked;
+                updateThreeSceneGeometry();
+            });
+
+            // Camera Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'cam-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition'
+                            : 'cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition';
+                    });
+                    setCameraPreset(btn.dataset.cam);
+                });
+            });
+
+            // Theory Tabs
+            document.querySelectorAll('.theory-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectTheoryTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+
+            if (expState.autoSweepD) {
+                expState.distanceCm += expState.sweepDir * 0.45;
+                if (expState.distanceCm >= 150) {
+                    expState.distanceCm = 150;
+                    expState.sweepDir = -1;
+                } else if (expState.distanceCm <= 20) {
+                    expState.distanceCm = 20;
+                    expState.sweepDir = 1;
+                }
+                document.getElementById('distanceDSlider').value = expState.distanceCm.toFixed(0);
+                refreshAllOutputs();
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.onload = function () {
+            initThreeScene();
+            rebuildGratingVisualLines();
+            bindControlEvents();
+            selectTheoryTab(0);
+            refreshAllOutputs();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>

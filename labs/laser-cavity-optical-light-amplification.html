@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laser Cavity & Optical Light Amplification — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp Physics equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #f43f5e;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(244, 63, 94, 0.7);
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range].sky-slider::-webkit-slider-thumb {
+            background: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+        }
+        input[type=range].amber-slider::-webkit-slider-thumb {
+            background: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-rose-500/30 selection:text-rose-200">
+
+    <!-- Top Header with Creator Credentials -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+                    <span class="font-mono font-bold text-slate-950 text-xs">LASER</span>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Laser Cavity & Optical Light Amplification Lab</h1>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+                            DSCE Quantum Physics & Applications
+                        </span>
+                    </div>
+                    <p class="text-xs text-amber-300 font-medium mt-0.5">
+                        Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4-Step Animated Storyboard Tabs -->
+            <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                <button onclick="setCavScene(0)" id="cav-tab-0" class="cav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap transition">
+                    1. Optical Pumping
+                </button>
+                <button onclick="setCavScene(1)" id="cav-tab-1" class="cav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    2. Population Inversion
+                </button>
+                <button onclick="setCavScene(2)" id="cav-tab-2" class="cav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    3. Stimulated Avalanche
+                </button>
+                <button onclick="setCavScene(3)" id="cav-tab-3" class="cav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    4. Resonator Output
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Animated Lesson Storyboard & Video Recorder Bar -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 mb-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <button id="cavPlayBtn" onclick="toggleCavPlay()" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-rose-500/25">
+                        ❚❚ Pause Animation
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="cavSceneBadge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                Step 1 / 4 • Optical Pumping
+                            </span>
+                            <h2 id="cavSceneTitle" class="text-sm sm:text-base font-bold text-white">
+                                External Pump Source Excites Atoms from Ground State $E_1$ to Pump Level $E_3$
+                            </h2>
+                        </div>
+                        <p id="cavSceneCaption" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                            Optical or electrical pumping lifts electrons from $E_1 \rightarrow E_3$, followed by rapid non-radiative relaxation into the long-lived metastable state $E_2$.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Auto-Lesson, Video Recorder & Seed Photon Trigger -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="cavAutoBtn" onclick="toggleCavAuto()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition">
+                        ▶ Auto-Lesson: ON
+                    </button>
+                    <button id="cavRecordBtn" onclick="toggleCavRecording()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition">
+                        ⏺ Record Video
+                    </button>
+                    <a id="cavDownloadLink" class="hidden px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-mono transition">
+                        ⬇ Save .webm
+                    </a>
+                    <button onclick="injectAxialSeed()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-mono font-semibold transition active:scale-95">
+                        ⚡ Trigger Seed Photon
+                    </button>
+                </div>
+            </div>
+            <div id="cavVideoStatus" class="hidden mt-2 text-xs font-mono text-rose-300"></div>
+
+            <!-- Lesson Progress Bar -->
+            <div class="mt-3.5 w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                <div id="cavProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Live Telemetry Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-rose-400 mb-1">Population Inversion ($\Delta N$)</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="statDeltaN" class="text-xl sm:text-2xl font-bold font-mono text-white">+14</span>
+                    <span id="statN2N1" class="text-xs font-mono text-slate-400">N₂=21, N₁=7</span>
+                </div>
+                <p id="statInversionNote" class="text-[11px] text-emerald-400 mt-1">Inversion achieved (N₂ &gt; N₁)</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1">Round-Trip Net Gain ($G_{\text{rt}}$)</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="statRoundTripGain" class="text-xl sm:text-2xl font-bold font-mono text-amber-300">1.42×</span>
+                    <span class="text-xs font-mono text-slate-400">$R_1 R_2 e^{2gL}$</span>
+                </div>
+                <p id="statGainThreshold" class="text-[11px] text-slate-400 mt-1">Above lasing threshold (&gt; 1.00×)</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400 mb-1">Intracavity Coherent Photons</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="statCavityPhotons" class="text-xl sm:text-2xl font-bold font-mono text-sky-300">28</span>
+                    <span class="text-xs font-mono text-slate-400">Axial Resonant</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Oscillating between HR &amp; OC</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-1">Amplified Laser Output</div>
+                <div class="flex items-baseline justify-between">
+                    <span id="statOutputPower" class="text-xl sm:text-2xl font-bold font-mono text-emerald-300">86 mW</span>
+                    <span id="statWavelength" class="text-xs font-mono text-slate-400">694.3 nm</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Monochromatic &amp; phase-coherent</p>
+            </div>
+        </div>
+
+        <!-- Main Workspace: 12-Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 8 Cols: Laser Cavity Animation Canvas + Exponential Gain Curve -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+
+                <!-- Primary Laser Resonator & Stimulated Amplification Stage -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Fabry–Pérot Optical Resonator &amp; Stimulated Emission Cascade</h3>
+                            <p class="text-xs text-slate-400">Left: 3-Level Energy Pumping ($E_1 \rightarrow E_3 \rightarrow E_2$) • Right: Optical Cavity ($R_1 = 100\%$ HR Mirror &amp; $R_2$ Output Coupler)</p>
+                        </div>
+                        <div class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-300">
+                            Dr. Keshavamurthy K, DSCE
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-96 sm:h-[420px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="cavityCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Ground Atom ($E_1$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Metastable Atom ($E_2$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span> Coherent Stimulated Wave</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Spontaneous Photon</span>
+                        </div>
+                        <span class="font-mono text-slate-300">$I(z) = I_0 e^{(g - \alpha)z}$</span>
+                    </div>
+                </div>
+
+                <!-- Live Exponential Amplification & Output Intensity Graph -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Optical Amplification Buildup &amp; Population Inversion vs. Time</h3>
+                            <p class="text-xs text-slate-400">Watch photon intensity amplify exponentially once $N_2 > N_1$ overcomes cavity mirror transmission loss</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-mono">
+                            <span class="flex items-center gap-1.5 text-rose-300"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span> Output Laser Intensity</span>
+                            <span class="flex items-center gap-1.5 text-amber-300"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> Inversion $\Delta N$</span>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="amplificationPlotCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right 4 Cols: Cavity Controls & DSCE Photonics Notes -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+
+                <!-- Interactive Cavity Controls -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm sm:text-base font-bold text-white">Cavity &amp; Pumping Controls</h3>
+                        <button onclick="resetCavityDefaults()" class="text-xs font-mono text-sky-400 hover:text-sky-300 underline">Reset</button>
+                    </div>
+
+                    <!-- Optical Pump Rate -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Optical Pump Power ($W_p$)</span>
+                            <span id="labelPumpRate" class="font-mono text-rose-400 font-bold">85%</span>
+                        </div>
+                        <input type="range" id="sliderPumpRate" min="10" max="100" step="1" value="85" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>10% (LED/Spont.)</span>
+                            <span>Threshold ≈ 50%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Output Coupler Reflectivity R2 -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Output Coupler Reflectivity ($R_2$)</span>
+                            <span id="labelMirrorR2" class="font-mono text-sky-400 font-bold">92%</span>
+                        </div>
+                        <input type="range" id="sliderMirrorR2" min="55" max="99" step="1" value="92" class="w-full sky-slider">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>55% (High Loss)</span>
+                            <span>92% (Optimal)</span>
+                            <span>99%</span>
+                        </div>
+                    </div>
+
+                    <!-- Stimulated Cross-Section / Gain Coefficient -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Stimulated Gain Factor ($\sigma$)</span>
+                            <span id="labelGainSigma" class="font-mono text-amber-400 font-bold">1.30×</span>
+                        </div>
+                        <input type="range" id="sliderGainSigma" min="0.5" max="2.0" step="0.05" value="1.30" class="w-full amber-slider">
+                    </div>
+
+                    <!-- Active Laser Medium Presets -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-medium text-slate-300">Active Laser Medium</div>
+                        <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+                            <button onclick="selectLaserMedium('ruby')" id="cmed-ruby" class="py-2 px-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold transition">
+                                Ruby<br><span class="text-[10px]">694.3 nm</span>
+                            </button>
+                            <button onclick="selectLaserMedium('hene')" id="cmed-hene" class="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                                He–Ne<br><span class="text-[10px]">632.8 nm</span>
+                            </button>
+                            <button onclick="selectLaserMedium('ndyag')" id="cmed-ndyag" class="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                                Nd:YAG<br><span class="text-[10px]">1064 nm</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DSCE Quantum Physics & Applications Notes -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm sm:text-base font-bold text-white">DSCE Quantum Physics &amp; Applications</h3>
+                        <span class="text-[11px] font-mono text-indigo-300">Module: Lasers</span>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-center space-y-1.5">
+                        <div>$$I(2L) = I_0 \, R_1 R_2 \, e^{2(g - \alpha)L} \ge I_0$$</div>
+                        <div>$$g_{\text{th}} = \alpha + \frac{1}{2L}\ln\!\left(\frac{1}{R_1 R_2}\right), \quad L = m\frac{\lambda}{2}$$</div>
+                    </div>
+
+                    <ul class="text-xs text-slate-400 space-y-1.5 list-disc pl-4 leading-relaxed">
+                        <li><strong class="text-sky-300">Optical Pumping:</strong> Excites atoms to $E_3$, populating metastable $E_2$ ($\tau \sim 10^{-3}\text{ s}$) to achieve <strong class="text-slate-200">$N_2 > N_1$</strong>.</li>
+                        <li><strong class="text-rose-300">Stimulated Amplification:</strong> Each photon triggers an identical phase-locked clone ($1 \rightarrow 2 \rightarrow 4 \rightarrow 8 \dots$).</li>
+                        <li><strong class="text-amber-300">Resonator Feedback:</strong> Multiple passes between the $100\%$ High Reflector ($R_1$) and partial Output Coupler ($R_2$) amplify axial waves into a coherent laser beam.</li>
+                    </ul>
+
+                    <div class="pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400 flex items-center justify-between">
+                        <span>Creator: <strong class="text-amber-300">Dr. Keshavamurthy K</strong></span>
+                        <span>DSCE, Bengaluru</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * LASER CAVITY & OPTICAL LIGHT AMPLIFICATION ANIMATION LAB
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+         * DSCE Quantum Physics & Applications
+         */
+
+        const cavState = {
+            scene: 0,             // 0: Optical Pumping, 1: Population Inversion, 2: Stimulated Avalanche, 3: Resonator Output
+            pumpRate: 0.85,       // 0.10 .. 1.00
+            reflectivityR2: 0.92, // 0.55 .. 0.99
+            gainSigma: 1.30,      // 0.50 .. 2.00
+            medium: 'ruby',       // 'ruby' | 'hene' | 'ndyag'
+            isPlaying: true,
+            autoLesson: true,
+            sceneTimer: 0,
+            sceneDuration: 8.5,
+            animTime: 0,
+            atoms: [],
+            photons: [],
+            pumpFlashes: [],
+            powerHistory: [],
+            invHistory: [],
+            lastTimestamp: null,
+            mediaRecorder: null,
+            recordedChunks: [],
+            isRecording: false
+        };
+
+        const CAV_MEDIA = {
+            ruby:  { color: '#f43f5e', light: '#fda4af', wavelength: '694.3 nm', name: 'Ruby Crystal' },
+            hene:  { color: '#fb7185', light: '#fecdd3', wavelength: '632.8 nm', name: 'He–Ne Gas' },
+            ndyag: { color: '#38bdf8', light: '#bae6fd', wavelength: '1064 nm',  name: 'Nd:YAG Rod' }
+        };
+
+        const CAV_SCENES = [
+            {
+                badge: 'Step 1 / 4 • Optical Pumping',
+                title: 'External Pump Source Excites Atoms from Ground State E₁ to Pump Level E₃',
+                caption: 'Pump energy lifts electrons from E₁ → E₃, followed by rapid non-radiative relaxation into the long-lived metastable state E₂.'
+            },
+            {
+                badge: 'Step 2 / 4 • Population Inversion',
+                title: 'Metastable Level E₂ Accumulates More Atoms Than Ground State E₁ (N₂ > N₁)',
+                caption: 'Because electrons remain in metastable E₂ for milliseconds, strong pumping creates Population Inversion (N₂ > N₁), enabling net optical gain.'
+            },
+            {
+                badge: 'Step 3 / 4 • Stimulated Avalanche',
+                title: 'Stimulated Emission Clones Coherent Photons (1 → 2 → 4 → 8 ...)',
+                caption: 'An axial photon passing an excited E₂ atom triggers stimulated emission of a second photon with identical wavelength, phase, polarization, and direction.'
+            },
+            {
+                badge: 'Step 4 / 4 • Resonator Amplification & Output',
+                title: 'Fabry–Pérot Cavity Feedback Amplifies Light & Emits a Coherent Laser Beam',
+                caption: 'Photons reflect repeatedly between the 100% High Reflector (HR) and partial Output Coupler (OC), growing exponentially before emerging as a directional laser beam.'
+            }
+        ];
+
+        function initCavityAtoms() {
+            const cols = 7, rows = 4;
+            cavState.atoms = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    cavState.atoms.push({
+                        nx: (c + 0.5) / cols,
+                        ny: (r + 0.5) / rows,
+                        level: Math.random() < 0.72 ? 2 : 1, // 1 = E1, 2 = E2 (metastable), 3 = E3 (pump)
+                        levelTimer: Math.random() * 0.4,
+                        cloneCooldown: 0
+                    });
+                }
+            }
+            cavState.photons = [];
+            cavState.pumpFlashes = [];
+            // Seed initial axial photons
+            for (let i = 0; i < 3; i++) {
+                spawnCavityPhoton(0.15 + i * 0.25, 0.25 + i * 0.25, 1, true);
+            }
+        }
+
+        function spawnCavityPhoton(nx, ny, dir, isAxial = true) {
+            if (cavState.photons.length > 75) return;
+            const angle = isAxial ? 0 : (Math.random() - 0.5) * Math.PI * 1.5;
+            const speed = isAxial ? 0.68 : 0.36;
+            cavState.photons.push({
+                nx,
+                ny,
+                vx: (isAxial ? dir : Math.cos(angle)) * speed,
+                vy: isAxial ? 0 : Math.sin(angle) * speed,
+                axial: isAxial,
+                escaped: false,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function injectAxialSeed() {
+            for (let i = 0; i < 3; i++) {
+                spawnCavityPhoton(0.08, 0.28 + i * 0.22, 1, true);
+            }
+        }
+
+        function stepCavitySimulation(dt) {
+            cavState.animTime += dt;
+
+            if (cavState.autoLesson) {
+                cavState.sceneTimer += dt;
+                const pct = Math.min(100, (cavState.sceneTimer / cavState.sceneDuration) * 100);
+                document.getElementById('cavProgressBar').style.width = `${pct}%`;
+                if (cavState.sceneTimer >= cavState.sceneDuration) {
+                    setCavScene(cavState.scene + 1);
+                }
+            }
+
+            // 1. Atomic pumping E1 -> E3 -> E2 & spontaneous seed emission
+            cavState.atoms.forEach(atom => {
+                if (atom.levelTimer > 0) atom.levelTimer = Math.max(0, atom.levelTimer - dt);
+                if (atom.cloneCooldown > 0) atom.cloneCooldown = Math.max(0, atom.cloneCooldown - dt);
+
+                if (atom.level === 1) {
+                    if (Math.random() < cavState.pumpRate * dt * 2.3) {
+                        atom.level = 3;
+                        atom.levelTimer = 0.14;
+                        if (cavState.pumpFlashes.length < 18) {
+                            cavState.pumpFlashes.push({ nx: atom.nx, ny: atom.ny, life: 1.0 });
+                        }
+                    }
+                } else if (atom.level === 3) {
+                    if (atom.levelTimer <= 0) {
+                        atom.level = 2; // Fast non-radiative decay to metastable E2
+                    }
+                } else if (atom.level === 2) {
+                    // Occasional spontaneous emission seed
+                    if (Math.random() < dt * 0.26) {
+                        atom.level = 1;
+                        const isAxial = Math.random() < 0.42;
+                        spawnCavityPhoton(atom.nx, atom.ny, Math.random() < 0.5 ? 1 : -1, isAxial);
+                    }
+                }
+            });
+
+            // Decay pump flashes
+            cavState.pumpFlashes = cavState.pumpFlashes
+                .map(f => ({ ...f, life: f.life - dt * 2.8 }))
+                .filter(f => f.life > 0);
+
+            // 2. Photon propagation, HR/OC mirror reflections & stimulated emission cascade
+            const nextPhotons = [];
+            let escapedBeamPhotons = 0;
+
+            for (let i = 0; i < cavState.photons.length; i++) {
+                const p = cavState.photons[i];
+                p.nx += p.vx * dt;
+                p.ny += p.vy * dt;
+                p.phase -= dt * 20;
+
+                // Non-axial spontaneous photons exit through side walls
+                if (!p.axial) {
+                    if (p.nx >= 0 && p.nx <= 1 && p.ny >= 0 && p.ny <= 1) {
+                        nextPhotons.push(p);
+                    }
+                    continue;
+                }
+
+                // Axial photons already transmitted past Output Coupler R2
+                if (p.escaped) {
+                    escapedBeamPhotons++;
+                    if (p.nx <= 1.55) {
+                        nextPhotons.push(p);
+                    }
+                    continue;
+                }
+
+                // High Reflector Mirror (Left, R1 = 100%)
+                if (p.nx <= 0.02 && p.vx < 0) {
+                    p.nx = 0.02;
+                    p.vx = Math.abs(p.vx);
+                }
+
+                // Output Coupler Mirror (Right, R2)
+                if (p.nx >= 0.98 && p.vx > 0) {
+                    if (Math.random() < cavState.reflectivityR2) {
+                        p.nx = 0.98;
+                        p.vx = -Math.abs(p.vx);
+                    } else {
+                        p.escaped = true;
+                        escapedBeamPhotons++;
+                        nextPhotons.push(p);
+                        continue;
+                    }
+                }
+
+                // Check interaction with atoms inside active gain medium
+                let absorbed = false;
+                const interactRadiusSq = 0.0022 * cavState.gainSigma;
+                for (let a = 0; a < cavState.atoms.length; a++) {
+                    const atom = cavState.atoms[a];
+                    if (atom.cloneCooldown > 0) continue;
+                    const dx = p.nx - atom.nx;
+                    const dy = p.ny - atom.ny;
+                    if (dx * dx + dy * dy < interactRadiusSq) {
+                        if (atom.level === 2) {
+                            // Stimulated Emission! Clone identical coherent axial photon
+                            atom.level = 1;
+                            atom.cloneCooldown = 0.25;
+                            spawnCavityPhoton(
+                                p.nx,
+                                Math.min(0.90, Math.max(0.10, p.ny + (Math.random() > 0.5 ? 0.035 : -0.035))),
+                                p.vx > 0 ? 1 : -1,
+                                true
+                            );
+                        } else if (atom.level === 1) {
+                            // Stimulated absorption
+                            atom.level = 2;
+                            atom.cloneCooldown = 0.25;
+                            absorbed = true;
+                        }
+                        break;
+                    }
+                }
+
+                if (!absorbed) nextPhotons.push(p);
+            }
+
+            cavState.photons = nextPhotons;
+
+            // 3. Compute Live Telemetry
+            const totalAtoms = cavState.atoms.length;
+            const n2 = cavState.atoms.filter(a => a.level >= 2).length;
+            const n1 = totalAtoms - n2;
+            const deltaN = n2 - n1;
+
+            const axialInCavity = cavState.photons.filter(p => p.axial && !p.escaped).length;
+            const gainExponent = (deltaN / totalAtoms) * cavState.gainSigma * 1.15;
+            const roundTripGain = Math.max(0.1, cavState.reflectivityR2 * Math.exp(gainExponent));
+            const outputPowerMw = Math.max(0, Math.round((axialInCavity * (1 - cavState.reflectivityR2) * 38) + escapedBeamPhotons * 4));
+
+            document.getElementById('statDeltaN').textContent = `${deltaN >= 0 ? '+' : ''}${deltaN}`;
+            document.getElementById('statN2N1').textContent = `N₂=${n2}, N₁=${n1}`;
+            const invNote = document.getElementById('statInversionNote');
+            if (deltaN > 0) {
+                invNote.textContent = 'Inversion achieved (N₂ > N₁)';
+                invNote.className = 'text-[11px] text-emerald-400 mt-1';
+            } else {
+                invNote.textContent = 'No inversion (N₁ ≥ N₂)';
+                invNote.className = 'text-[11px] text-amber-400 mt-1';
+            }
+
+            document.getElementById('statRoundTripGain').textContent = `${roundTripGain.toFixed(2)}×`;
+            const gainNote = document.getElementById('statGainThreshold');
+            if (roundTripGain >= 1.0) {
+                gainNote.textContent = 'Above lasing threshold (G_rt ≥ 1)';
+                gainNote.className = 'text-[11px] text-emerald-400 mt-1';
+            } else {
+                gainNote.textContent = 'Below threshold (G_rt < 1)';
+                gainNote.className = 'text-[11px] text-slate-400 mt-1';
+            }
+
+            document.getElementById('statCavityPhotons').textContent = axialInCavity;
+            document.getElementById('statOutputPower').textContent = `${outputPowerMw} mW`;
+            document.getElementById('statWavelength').textContent = CAV_MEDIA[cavState.medium].wavelength;
+
+            cavState.powerHistory.push(outputPowerMw);
+            cavState.invHistory.push(deltaN);
+            if (cavState.powerHistory.length > 140) {
+                cavState.powerHistory.shift();
+                cavState.invHistory.shift();
+            }
+
+            renderCavityCanvas(n1, n2, outputPowerMw, roundTripGain);
+            renderAmplificationPlot();
+        }
+
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function drawCoherentWavelet(ctx, x, y, dir, color, phase, scale = 1.0) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (dir < 0) ctx.scale(-1, 1);
+            ctx.scale(scale, scale);
+
+            const len = 26;
+            const amp = 4.2;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 7;
+
+            ctx.beginPath();
+            for (let dx = -len; dx <= 0; dx += 2) {
+                const env = Math.sin(((dx + len) / len) * Math.PI);
+                const wy = Math.sin(dx * 0.45 + phase) * amp * env;
+                if (dx === -len) ctx.moveTo(dx, wy);
+                else ctx.lineTo(dx, wy);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(4, 0);
+            ctx.lineTo(-3, -3);
+            ctx.lineTo(-3, 3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderCavityCanvas(n1, n2, outputPowerMw, roundTripGain) {
+            const canvas = document.getElementById('cavityCanvas');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const med = CAV_MEDIA[cavState.medium];
+            const splitX = width * 0.30;
+
+            // --- LEFT PANEL: 3-LEVEL ENERGY PUMPING & POPULATION DIAGRAM ---
+            const lx = 22;
+            const lw = splitX - 40;
+            const yE3 = height * 0.20;
+            const yE2 = height * 0.39;
+            const yE1 = height * 0.78;
+
+            ctx.save();
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'center';
+            ctx.fillText('ENERGY LEVELS (3-LEVEL)', lx + lw / 2, 18);
+
+            const drawEnergyBar = (y, col, title, popCount) => {
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(lx, y);
+                ctx.lineTo(lx + lw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = col;
+                ctx.textAlign = 'left';
+                ctx.fillText(title, lx, y - 6);
+
+                const dots = Math.min(12, Math.round(popCount / 2.2));
+                for (let d = 0; d < dots; d++) {
+                    ctx.beginPath();
+                    ctx.arc(lx + 8 + d * ((lw - 16) / 11), y, 3.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            };
+
+            drawEnergyBar(yE3, '#38bdf8', 'E₃ (Pump Band)', 2);
+            drawEnergyBar(yE2, med.color, `E₂ (Metastable: ${n2})`, n2);
+            drawEnergyBar(yE1, '#94a3b8', `E₁ (Ground: ${n1})`, n1);
+
+            // Upward Pump Transition E1 -> E3
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(lx + lw * 0.20, yE1 - 6);
+            ctx.lineTo(lx + lw * 0.20, yE3 + 6);
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('Pump', lx + 2, (yE1 + yE3) / 2);
+
+            // Fast Non-Radiative Decay E3 -> E2
+            ctx.strokeStyle = '#fbbf24';
+            ctx.setLineDash([2.5, 2.5]);
+            ctx.beginPath();
+            ctx.moveTo(lx + lw * 0.52, yE3 + 4);
+            ctx.lineTo(lx + lw * 0.52, yE2 - 4);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText('Fast', lx + lw * 0.56, (yE3 + yE2) / 2 + 3);
+
+            // Stimulated Lasing Transition E2 -> E1
+            ctx.strokeStyle = med.color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(lx + lw * 0.78, yE2 + 6);
+            ctx.lineTo(lx + lw * 0.78, yE1 - 6);
+            ctx.stroke();
+            ctx.fillStyle = med.color;
+            ctx.fillText('hν (Laser)', lx + lw * 0.52, (yE2 + yE1) / 2 + 12);
+            ctx.restore();
+
+            // Divider line
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(splitX, 12);
+            ctx.lineTo(splitX, height - 12);
+            ctx.stroke();
+
+            // --- RIGHT PANEL: OPTICAL RESONATOR CAVITY & AMPLIFIED BEAM ---
+            const cavX = splitX + 26;
+            const cavW = (width - splitX) * 0.62;
+            const cavY = height * 0.21;
+            const cavH = height * 0.56;
+
+            // Optical Pump Flash Background inside Cavity
+            ctx.save();
+            ctx.fillStyle = `rgba(56, 189, 248, ${0.04 + cavState.pumpRate * 0.10})`;
+            ctx.fillRect(cavX, cavY, cavW, cavH);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(cavX, cavY, cavW, cavH);
+
+            // Optical Standing-Wave Resonance Mode Envelope inside Cavity when lasing
+            if (roundTripGain >= 0.95 && outputPowerMw > 4) {
+                ctx.save();
+                ctx.strokeStyle = med.color;
+                ctx.globalAlpha = Math.min(0.45, 0.12 + outputPowerMw / 240);
+                ctx.lineWidth = 1.5;
+                const midY = cavY + cavH * 0.5;
+                const envAmp = cavH * 0.34;
+                ctx.beginPath();
+                for (let px = 0; px <= cavW; px += 4) {
+                    const k = (px / cavW) * Math.PI * 10;
+                    const osc = Math.sin(k) * Math.cos(cavState.animTime * 9);
+                    const py = midY - osc * envAmp;
+                    if (px === 0) ctx.moveTo(cavX + px, py);
+                    else ctx.lineTo(cavX + px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Left Mirror: 100% High Reflector (HR)
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(cavX - 8, cavY - 10, 8, cavH + 20);
+
+            // Right Mirror: Partially Transmitting Output Coupler (OC)
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.fillRect(cavX + cavW, cavY - 10, 6, cavH + 20);
+
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#7dd3fc';
+            ctx.textAlign = 'center';
+            ctx.fillText('HR (R₁=100%)', cavX - 4, cavY - 16);
+            ctx.fillText(`OC (R₂=${Math.round(cavState.reflectivityR2 * 100)}%)`, cavX + cavW + 3, cavY - 16);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText(`ACTIVE GAIN MEDIUM: ${med.name} (${med.wavelength})`, cavX + cavW / 2, cavY + cavH + 18);
+            ctx.restore();
+
+            // Amplified Coherent Laser Output Beam Emerging to the Right
+            if (outputPowerMw > 4) {
+                const beamStartX = cavX + cavW + 6;
+                const beamEndX = width - 8;
+                const beamMidY = cavY + cavH * 0.5;
+                const beamAlpha = Math.min(0.92, 0.22 + outputPowerMw / 130);
+
+                ctx.save();
+                ctx.strokeStyle = med.color;
+                ctx.shadowColor = med.color;
+                ctx.shadowBlur = 18;
+                ctx.lineWidth = 7;
+                ctx.globalAlpha = beamAlpha;
+                ctx.beginPath();
+                ctx.moveTo(beamStartX, beamMidY);
+                ctx.lineTo(beamEndX, beamMidY);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(beamStartX, beamMidY);
+                ctx.lineTo(beamEndX, beamMidY);
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = med.light;
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('COHERENT BEAM', (beamStartX + beamEndX) / 2, beamMidY - 12);
+                ctx.restore();
+            }
+
+            // Pump Excitation Rings
+            cavState.pumpFlashes.forEach(f => {
+                const fx = cavX + 14 + f.nx * (cavW - 28);
+                const fy = cavY + 14 + f.ny * (cavH - 28);
+                ctx.save();
+                ctx.strokeStyle = `rgba(56, 189, 248, ${f.life * 0.7})`;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(fx, fy, 11 + (1 - f.life) * 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Draw Atoms Inside Gain Medium
+            cavState.atoms.forEach(atom => {
+                const ax = cavX + 14 + atom.nx * (cavW - 28);
+                const ay = cavY + 14 + atom.ny * (cavH - 28);
+                const isExcited = atom.level >= 2;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(ax, ay, 8.5, 0, Math.PI * 2);
+                ctx.fillStyle = isExcited ? 'rgba(244, 63, 94, 0.25)' : 'rgba(56, 189, 248, 0.12)';
+                ctx.strokeStyle = isExcited ? med.color : '#38bdf8';
+                ctx.lineWidth = 1.6;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isExcited ? med.light : '#bae6fd';
+                ctx.font = 'bold 8px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(atom.level === 3 ? 'E₃' : (isExcited ? 'E₂' : 'E₁'), ax, ay + 3);
+                ctx.restore();
+            });
+
+            // Draw Coherent Stimulated Wavelets & Spontaneous Photons
+            cavState.photons.forEach(p => {
+                const px = cavX + p.nx * cavW;
+                const py = cavY + p.ny * cavH;
+                if (px > width - 8) return;
+
+                if (p.axial) {
+                    drawCoherentWavelet(ctx, px, py, p.vx >= 0 ? 1 : -1, med.color, p.phase, 0.85);
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.shadowColor = '#fbbf24';
+                    ctx.shadowBlur = 7;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            });
+
+            // Watermark Attribution inside Canvas for Video Export
+            ctx.save();
+            ctx.textAlign = 'right';
+            ctx.fillStyle = 'rgba(253, 230, 138, 0.78)';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru • DSCE Quantum Physics & Applications', width - 14, height - 10);
+            ctx.restore();
+        }
+
+        function renderAmplificationPlot() {
+            const canvas = document.getElementById('amplificationPlotCanvas');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const pad = { left: 42, right: 16, top: 14, bottom: 20 };
+            const plotW = width - pad.left - pad.right;
+            const plotH = height - pad.top - pad.bottom;
+            const baseY = height - pad.bottom;
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, baseY);
+            ctx.lineTo(width - pad.right, baseY);
+            ctx.stroke();
+
+            const pHist = cavState.powerHistory;
+            const iHist = cavState.invHistory;
+            if (pHist.length > 1) {
+                const maxP = Math.max(110, ...pHist);
+                ctx.save();
+                ctx.strokeStyle = CAV_MEDIA[cavState.medium].color;
+                ctx.lineWidth = 2.3;
+                ctx.beginPath();
+                for (let i = 0; i < pHist.length; i++) {
+                    const px = pad.left + (i / (pHist.length - 1)) * plotW;
+                    const py = baseY - (pHist[i] / maxP) * plotH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // Inversion curve
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let i = 0; i < iHist.length; i++) {
+                    const px = pad.left + (i / (iHist.length - 1)) * plotW;
+                    const normInv = Math.max(0, Math.min(1, (iHist[i] + 28) / 56));
+                    const py = baseY - normInv * plotH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function applyCavSceneUI(idx) {
+            const sIdx = ((idx % CAV_SCENES.length) + CAV_SCENES.length) % CAV_SCENES.length;
+            cavState.scene = sIdx;
+            const sc = CAV_SCENES[sIdx];
+            document.getElementById('cavSceneBadge').textContent = sc.badge;
+            document.getElementById('cavSceneTitle').textContent = sc.title;
+            document.getElementById('cavSceneCaption').textContent = sc.caption;
+
+            document.querySelectorAll('.cav-tab').forEach((tab, i) => {
+                if (i === sIdx) {
+                    tab.className = 'cav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap transition';
+                } else {
+                    tab.className = 'cav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition';
+                }
+            });
+
+            if (sIdx === 2) {
+                injectAxialSeed();
+            }
+        }
+
+        function setCavScene(idx) {
+            cavState.sceneTimer = 0;
+            document.getElementById('cavProgressBar').style.width = '0%';
+            applyCavSceneUI(idx);
+        }
+
+        function selectLaserMedium(med) {
+            cavState.medium = med;
+            ['ruby', 'hene', 'ndyag'].forEach(k => {
+                const btn = document.getElementById(`cmed-${k}`);
+                if (!btn) return;
+                btn.className = (k === med)
+                    ? 'py-2 px-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold transition'
+                    : 'py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition';
+            });
+        }
+
+        function resetCavityDefaults() {
+            cavState.pumpRate = 0.85;
+            cavState.reflectivityR2 = 0.92;
+            cavState.gainSigma = 1.30;
+            document.getElementById('sliderPumpRate').value = 85;
+            document.getElementById('labelPumpRate').textContent = '85%';
+            document.getElementById('sliderMirrorR2').value = 92;
+            document.getElementById('labelMirrorR2').textContent = '92%';
+            document.getElementById('sliderGainSigma').value = 1.30;
+            document.getElementById('labelGainSigma').textContent = '1.30×';
+            initCavityAtoms();
+        }
+
+        function toggleCavPlay() {
+            cavState.isPlaying = !cavState.isPlaying;
+            document.getElementById('cavPlayBtn').textContent = cavState.isPlaying ? '❚❚ Pause Animation' : '▶ Play Animation';
+            if (cavState.isPlaying) {
+                cavState.lastTimestamp = performance.now();
+                requestAnimationFrame(cavLoop);
+            }
+        }
+
+        function toggleCavAuto() {
+            cavState.autoLesson = !cavState.autoLesson;
+            const btn = document.getElementById('cavAutoBtn');
+            btn.textContent = cavState.autoLesson ? '▶ Auto-Lesson: ON' : '❚❚ Auto-Lesson: OFF';
+            btn.className = cavState.autoLesson
+                ? 'px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono transition';
+            if (!cavState.autoLesson) {
+                cavState.sceneTimer = 0;
+                document.getElementById('cavProgressBar').style.width = '0%';
+            }
+        }
+
+        function setCavVideoStatus(msg) {
+            const el = document.getElementById('cavVideoStatus');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.classList.remove('hidden');
+                el.textContent = msg;
+            }
+        }
+
+        function toggleCavRecording() {
+            const btn = document.getElementById('cavRecordBtn');
+            const dlLink = document.getElementById('cavDownloadLink');
+            const canvas = document.getElementById('cavityCanvas');
+
+            if (!cavState.isRecording) {
+                try {
+                    if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        setCavVideoStatus('Video recording is not supported in this browser/sandbox.');
+                        return;
+                    }
+                    const stream = canvas.captureStream(30);
+                    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                        ? 'video/webm;codecs=vp9'
+                        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+                    cavState.recordedChunks = [];
+                    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) cavState.recordedChunks.push(e.data);
+                    };
+
+                    recorder.onstop = () => {
+                        const blob = new Blob(cavState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        dlLink.href = url;
+                        dlLink.download = 'Laser_Cavity_Amplification_Dr_Keshavamurthy_K.webm';
+                        dlLink.classList.remove('hidden');
+                        setCavVideoStatus('Recording complete. Click "Save .webm" to download your Laser Cavity animation video.');
+                    };
+
+                    recorder.start();
+                    cavState.mediaRecorder = recorder;
+                    cavState.isRecording = true;
+                    dlLink.classList.add('hidden');
+                    btn.textContent = '⏹ Stop Recording';
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-xs font-mono font-semibold animate-pulse transition';
+                    setCavVideoStatus('Recording Laser Cavity animation... Click "Stop Recording" when finished.');
+                } catch (err) {
+                    setCavVideoStatus(`Could not start recording: ${err.message}`);
+                }
+            } else {
+                try {
+                    if (cavState.mediaRecorder && cavState.mediaRecorder.state !== 'inactive') {
+                        cavState.mediaRecorder.stop();
+                    }
+                } catch (err) {
+                    setCavVideoStatus(`Error stopping recording: ${err.message}`);
+                }
+                cavState.isRecording = false;
+                btn.textContent = '⏺ Record Video';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition';
+            }
+        }
+
+        function cavLoop(now) {
+            if (!cavState.isPlaying) return;
+            if (cavState.lastTimestamp !== null) {
+                const dt = Math.min((now - cavState.lastTimestamp) / 1000, 0.05);
+                stepCavitySimulation(dt);
+            }
+            cavState.lastTimestamp = now;
+            requestAnimationFrame(cavLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCavityAtoms();
+
+            document.getElementById('sliderPumpRate').addEventListener('input', (e) => {
+                const pct = parseInt(e.target.value, 10);
+                cavState.pumpRate = pct / 100;
+                document.getElementById('labelPumpRate').textContent = `${pct}%`;
+            });
+
+            document.getElementById('sliderMirrorR2').addEventListener('input', (e) => {
+                const pct = parseInt(e.target.value, 10);
+                cavState.reflectivityR2 = pct / 100;
+                document.getElementById('labelMirrorR2').textContent = `${pct}%`;
+            });
+
+            document.getElementById('sliderGainSigma').addEventListener('input', (e) => {
+                cavState.gainSigma = parseFloat(e.target.value);
+                document.getElementById('labelGainSigma').textContent = `${cavState.gainSigma.toFixed(2)}×`;
+            });
+
+            applyCavSceneUI(0);
+            stepCavitySimulation(0.016);
+
+            window.addEventListener('resize', () => {
+                const n2 = cavState.atoms.filter(a => a.level >= 2).length;
+                const n1 = cavState.atoms.length - n2;
+                renderCavityCanvas(n1, n2, cavState.powerHistory[cavState.powerHistory.length - 1] || 0, 1.0);
+                renderAmplificationPlot();
+            });
+
+            cavState.lastTimestamp = performance.now();
+            requestAnimationFrame(cavLoop);
+        });
+    </script>
+</body>
+</html>

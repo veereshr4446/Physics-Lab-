@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Physics & Applications: Optical Fiber Structure — Dr. Keshavamurthy K, DSCE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for Interactive 3D Optical Fiber Structure -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom sleek range sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.8);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+
+    <!-- Top Academic Header Banner -->
+    <header class="glass-panel border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                    <!-- Optical Waveguide Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-10 6 10 6-10M2 5h20M2 19h20" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Quantum Physics &amp; Applications
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• Engineering Physics Lecture Module</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight mt-0.5">
+                        Structure of Optical Fiber &amp; Total Internal Reflection
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/90 border border-amber-500/30 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-amber-400/90 font-semibold leading-none">
+                        Created By
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K
+                    </p>
+                    <p class="text-xs text-slate-300 leading-tight">
+                        DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left & Center Stage (8 Columns on Desktop) -->
+        <div class="lg:col-span-8 flex flex-col gap-5">
+            
+            <!-- 1. Interactive 3D Exploded Structural View -->
+            <section class="glass-panel rounded-2xl overflow-hidden glow-cyan flex flex-col">
+                <div class="px-4 sm:px-5 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-900/40">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                            3D Structural Anatomy of an Optical Fiber
+                        </h2>
+                        <p class="text-xs text-slate-400">Drag to rotate • Scroll to zoom • Click layers or use buttons to inspect</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btnToggleExplode" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/30 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                            </svg>
+                            <span id="explodeBtnText">Collapse View</span>
+                        </button>
+                        <button id="btnResetCamera" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                            Reset Angle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3D Canvas Container -->
+                <div id="threeContainer" class="relative w-full h-[310px] sm:h-[360px] bg-gradient-to-b from-slate-950 to-slate-900 cursor-grab active:cursor-grabbing">
+                    <!-- Overlay Legend Badges -->
+                    <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                        <div class="flex items-center gap-2 bg-slate-950/75 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                            <span class="w-3 h-3 rounded-sm bg-cyan-400 inline-block shadow shadow-cyan-400/50"></span>
+                            <span class="text-slate-200 font-medium">1. Core (n₁ ≈ 1.48)</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-950/75 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                            <span class="w-3 h-3 rounded-sm bg-indigo-400 inline-block shadow shadow-indigo-400/50"></span>
+                            <span class="text-slate-200 font-medium">2. Cladding (n₂ ≈ 1.46)</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-950/75 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                            <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block shadow shadow-amber-500/50"></span>
+                            <span class="text-slate-200 font-medium">3. Polyurethane Buffer Jacket</span>
+                        </div>
+                    </div>
+
+                    <!-- Watermark inside 3D Viewport -->
+                    <div class="absolute bottom-2.5 right-3 pointer-events-none z-10 text-right">
+                        <span class="text-[11px] font-medium text-slate-400/80 bg-slate-950/60 px-2.5 py-1 rounded-md border border-slate-800/80">
+                            Dr. Keshavamurthy K • DSCE, Bengaluru
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Longitudinal Cross-Section: Photon / Light Propagation & Total Internal Reflection -->
+            <section class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-4 sm:px-5 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-900/40">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            Longitudinal Cross-Section: Total Internal Reflection (TIR)
+                        </h2>
+                        <p class="text-xs text-slate-400">Quantum photon wave-packets guided along the core-cladding boundary (n₁ &gt; n₂)</p>
+                    </div>
+                    <div id="tirStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        ✓ Total Internal Reflection Active
+                    </div>
+                </div>
+
+                <!-- 2D Physics Canvas -->
+                <div id="tirCanvasWrapper" class="relative w-full h-[250px] sm:h-[280px] bg-slate-950">
+                    <canvas id="tirCanvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Live Physics Readout Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 px-4 py-3 bg-slate-900/70 border-t border-slate-800 text-xs">
+                    <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                        <span class="text-slate-400 block">Launch Angle (θ₀)</span>
+                        <span id="readoutLaunch" class="font-mono-tech text-sm font-bold text-cyan-300">14.0°</span>
+                    </div>
+                    <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                        <span class="text-slate-400 block">Boundary Angle (θᵢ)</span>
+                        <span id="readoutIncidence" class="font-mono-tech text-sm font-bold text-indigo-300">80.5°</span>
+                    </div>
+                    <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                        <span class="text-slate-400 block">Critical Angle (θc)</span>
+                        <span id="readoutCritical" class="font-mono-tech text-sm font-bold text-amber-300">80.6°</span>
+                    </div>
+                    <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                        <span class="text-slate-400 block">Numerical Aperture</span>
+                        <span id="readoutNA" class="font-mono-tech text-sm font-bold text-emerald-300">0.242</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Control & Educational Inspector Panel (4 Columns on Desktop) -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+            
+            <!-- Layer Selection & Detailed Physics Notes -->
+            <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-2.5">
+                        1. Inspect Fiber Layers
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2" id="layerButtons">
+                        <button data-layer="all" class="layer-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-left flex items-center gap-2 bg-cyan-500/20 border-cyan-400 text-white">
+                            <span class="w-2.5 h-2.5 rounded-full bg-white shrink-0"></span>
+                            All Layers
+                        </button>
+                        <button data-layer="core" class="layer-btn px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-left flex items-center gap-2 bg-slate-900/70 border-slate-700 text-slate-300 hover:border-cyan-500/50">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                            Core (Inner)
+                        </button>
+                        <button data-layer="cladding" class="layer-btn px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-left flex items-center gap-2 bg-slate-900/70 border-slate-700 text-slate-300 hover:border-indigo-500/50">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
+                            Cladding
+                        </button>
+                        <button data-layer="jacket" class="layer-btn px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-left flex items-center gap-2 bg-slate-900/70 border-slate-700 text-slate-300 hover:border-amber-500/50">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                            Polyurethane
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Layer Educational Card -->
+                <div id="layerInfoCard" class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="infoTag" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
+                            Complete Waveguide Assembly
+                        </span>
+                        <span id="infoDiameter" class="font-mono-tech text-xs text-slate-400">Ø 250 µm Total</span>
+                    </div>
+                    <h4 id="infoTitle" class="text-base font-bold text-white mb-1.5">
+                        Coaxial Dielectric Waveguide
+                    </h4>
+                    <p id="infoDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">
+                        An optical fiber is a cylindrical dielectric waveguide composed of three concentric regions: a high-index silica <strong>Core</strong>, a lower-index <strong>Cladding</strong> that enforces Total Internal Reflection, and an outer <strong>Polyurethane Buffer Coating</strong> for mechanical protection.
+                    </p>
+                    <ul id="infoBullets" class="space-y-1.5 text-xs text-slate-300 border-t border-slate-800/80 pt-2.5">
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 font-bold">•</span>
+                            <span><strong>Condition for TIR:</strong> n₁ (Core) &gt; n₂ (Cladding) and θᵢ &gt; θc.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 font-bold">•</span>
+                            <span><strong>Quantum View:</strong> Photons are confined in discrete guided modes without radiative tunneling loss.</span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Interactive Simulation Controls -->
+            <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">
+                        2. Waveguide Controls
+                    </h3>
+                    <button id="btnPlayPause" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                        <span id="playPauseIcon">❚❚</span>
+                        <span id="playPauseText">Pause Pulse</span>
+                    </button>
+                </div>
+
+                <!-- Launch Angle Control -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderAngle" class="font-medium text-slate-200">Incidence / Launch Angle (θ₀)</label>
+                        <span id="labelAngle" class="font-mono-tech font-bold text-cyan-300">12.0°</span>
+                    </div>
+                    <input id="sliderAngle" type="range" min="2" max="28" step="0.5" value="12" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Shallow (TIR)</span>
+                        <span>Acceptance Cone Limit</span>
+                        <span>Steep (Refraction Leak)</span>
+                    </div>
+                </div>
+
+                <!-- Core Refractive Index n1 -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderN1" class="font-medium text-slate-200">Core Refractive Index (n₁)</label>
+                        <span id="labelN1" class="font-mono-tech font-bold text-cyan-300">1.480</span>
+                    </div>
+                    <input id="sliderN1" type="range" min="1.465" max="1.520" step="0.005" value="1.480" class="w-full">
+                </div>
+
+                <!-- Exploded View Separation Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderExplode" class="font-medium text-slate-200">3D Layer Cutaway Offset</label>
+                        <span id="labelExplode" class="font-mono-tech font-bold text-amber-300">100%</span>
+                    </div>
+                    <input id="sliderExplode" type="range" min="0" max="100" step="1" value="100" class="w-full">
+                </div>
+
+                <!-- Quick Preset Buttons -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="presetGuided" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                        Guided TIR Mode (θ₀ = 10°)
+                    </button>
+                    <button id="presetLeak" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">
+                        Cladding Leak (θ₀ = 24°)
+                    </button>
+                </div>
+            </section>
+
+            <!-- Mathematical Formula Reference -->
+            <section class="glass-panel rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-indigo-950/60 border border-indigo-500/20">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">
+                    Key Governing Equations
+                </h4>
+                <div class="space-y-1.5 font-mono-tech text-xs text-slate-200 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div>θ<sub>c</sub> = sin⁻¹(n₂ / n₁)</div>
+                    <div>NA = sin(θ<sub>max</sub>) = √(n₁² − n₂²)</div>
+                    <div>E<sub>photon</sub> = hν = hc / λ</div>
+                </div>
+            </section>
+
+        </aside>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 py-3 px-4 text-center text-xs text-slate-400">
+        Quantum Physics &amp; Applications • Interactive Optical Fiber Simulation • <span class="text-amber-300 font-semibold">Created by Dr. Keshavamurthy K, DSCE, Bengaluru</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * EDUCATIONAL CONTENT DATA FOR EACH OPTICAL FIBER LAYER
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+         * ============================================================================
+         */
+        const LAYER_DETAILS = {
+            all: {
+                tag: "Complete Waveguide Assembly",
+                tagClass: "bg-cyan-500/15 text-cyan-300",
+                diameter: "Ø 250 µm Total",
+                title: "Coaxial Dielectric Waveguide",
+                desc: "An optical fiber consists of three concentric dielectric/polymer layers: an ultra-pure silica Core (n₁), a lower-index Cladding (n₂) that sustains Total Internal Reflection, and an outer Polyurethane Buffer Jacket that absorbs mechanical stress.",
+                bullets: [
+                    "Condition for TIR: Core index n₁ > Cladding index n₂ (typically n₁ ≈ 1.48, n₂ ≈ 1.46).",
+                    "Quantum confinement: Photons propagate along the axis with negligible attenuation."
+                ]
+            },
+            core: {
+                tag: "Layer 1 • Light Guiding Region",
+                tagClass: "bg-cyan-500/20 text-cyan-300",
+                diameter: "Ø 8–50 µm (Silica + GeO₂)",
+                title: "Core (High Refractive Index, n₁)",
+                desc: "The innermost cylindrical region fabricated from ultra-pure fused silica (SiO₂) doped with Germania (GeO₂) to raise its refractive index (n₁ ≈ 1.48). All optical signal energy and quantum photon wave-packets travel inside the core.",
+                bullets: [
+                    "Single-mode core: ~8–10 µm diameter; Multi-mode core: ~50–62.5 µm.",
+                    "Higher refractive index slows light velocity (v = c / n₁) and traps photons."
+                ]
+            },
+            cladding: {
+                tag: "Layer 2 • Optical Confinement",
+                tagClass: "bg-indigo-500/20 text-indigo-300",
+                diameter: "Ø 125 µm (Pure / Fluorine Silica)",
+                title: "Cladding (Lower Refractive Index, n₂)",
+                desc: "Surrounding the core is a concentric silica cladding with a slightly lower refractive index (n₂ ≈ 1.46). This abrupt index step at the core-cladding interface creates the boundary condition required for Total Internal Reflection.",
+                bullets: [
+                    "Prevents optical cross-talk between adjacent fibers and reduces scattering loss.",
+                    "Supports a rapidly decaying evanescent quantum wave field just beyond the interface."
+                ]
+            },
+            jacket: {
+                tag: "Layer 3 • Mechanical & Environmental Shield",
+                tagClass: "bg-amber-500/20 text-amber-300",
+                diameter: "Ø 250 µm (Polyurethane)",
+                title: "Polyurethane Buffer Coating",
+                desc: "The outermost protective polymeric sheath made of tough, flexible polyurethane. Glass fibers are brittle against microscopic surface flaws; the polyurethane buffer cushions bending stresses, moisture, and abrasion.",
+                bullets: [
+                    "Prevents micro-bending losses that would otherwise cause guided photons to escape.",
+                    "Provides tensile strength, chemical resistance, and safe handling in practical cables."
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * APPLICATION STATE
+         * ============================================================================
+         */
+        const state = {
+            selectedLayer: 'all',
+            isPlaying: true,
+            launchAngleDeg: 12.0,
+            n1: 1.480,
+            n2: 1.460,
+            explodeFactor: 1.0, // 0 = collapsed, 1 = stepped cutaway
+            time: 0
+        };
+
+        /**
+         * ============================================================================
+         * PART 1: INTERACTIVE 3D OPTICAL FIBER STRUCTURE (THREE.JS)
+         * ============================================================================
+         */
+        let scene, camera, renderer, fiberGroup;
+        let coreMesh, claddingMesh, jacketMesh, internalBeamGroup;
+        let coreLabelSprite, claddingLabelSprite, jacketLabelSprite;
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let targetRot = { x: 0.28, y: -0.42 };
+        let currentRot = { x: 0.28, y: -0.42 };
+        let targetZoom = 8.4;
+        let currentZoom = 8.4;
+
+        function createTextSprite(text, bgColor, borderColor) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            // Rounded badge background
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.roundRect(16, 20, 480, 88, 24);
+            ctx.fill();
+
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = borderColor;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 256, 65);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+            const sprite = new THREE.Sprite(material);
+            sprite.scale.set(2.5, 0.62, 1);
+            return sprite;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('threeContainer');
+            if (!container) return;
+
+            scene = new THREE.Scene();
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 340;
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+            camera.position.set(0, 0.4, currentZoom);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Lighting setup for clear glass & polymer differentiation
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            keyLight.position.set(5, 8, 7);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
+            rimLight.position.set(-6, -4, 5);
+            scene.add(rimLight);
+
+            fiberGroup = new THREE.Group();
+            scene.add(fiberGroup);
+
+            // 1. CORE CYLINDER (Innermost - Glowing Cyan Silica)
+            const coreGeo = new THREE.CylinderGeometry(0.42, 0.42, 6.2, 48);
+            coreGeo.rotateZ(Math.PI / 2);
+            const coreMat = new THREE.MeshPhongMaterial({
+                color: 0x06b6d4,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.45,
+                shininess: 110,
+                transparent: true,
+                opacity: 0.95
+            });
+            coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            fiberGroup.add(coreMesh);
+
+            // 2. CLADDING CYLINDER (Middle - Translucent Indigo Dielectric)
+            const cladGeo = new THREE.CylinderGeometry(0.88, 0.88, 5.2, 48);
+            cladGeo.rotateZ(Math.PI / 2);
+            const cladMat = new THREE.MeshPhongMaterial({
+                color: 0x6366f1,
+                emissive: 0x312e81,
+                emissiveIntensity: 0.25,
+                shininess: 90,
+                transparent: true,
+                opacity: 0.58
+            });
+            claddingMesh = new THREE.Mesh(cladGeo, cladMat);
+            fiberGroup.add(claddingMesh);
+
+            // 3. POLYURETHANE BUFFER JACKET (Outer - Matte Amber Polymer)
+            const jacketGeo = new THREE.CylinderGeometry(1.32, 1.32, 4.2, 48);
+            jacketGeo.rotateZ(Math.PI / 2);
+            const jacketMat = new THREE.MeshPhongMaterial({
+                color: 0xd97706,
+                emissive: 0x78350f,
+                emissiveIntensity: 0.2,
+                shininess: 45,
+                transparent: true,
+                opacity: 0.88
+            });
+            jacketMesh = new THREE.Mesh(jacketGeo, jacketMat);
+            fiberGroup.add(jacketMesh);
+
+            // End-face rings for crisp engineering cross-section readability
+            const addEndRing = (radius, tube, color, xPos) => {
+                const ringGeo = new THREE.TorusGeometry(radius, tube, 16, 48);
+                ringGeo.rotateY(Math.PI / 2);
+                const ringMat = new THREE.MeshBasicMaterial({ color });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.position.x = xPos;
+                return ring;
+            };
+
+            coreMesh.add(addEndRing(0.42, 0.018, 0x67e8f9, 3.1));
+            claddingMesh.add(addEndRing(0.88, 0.02, 0xa5b4fc, 2.6));
+            jacketMesh.add(addEndRing(1.32, 0.025, 0xfbbf24, 2.1));
+
+            // Internal animated 3D photon pulses inside the core
+            internalBeamGroup = new THREE.Group();
+            for (let i = 0; i < 6; i++) {
+                const photonGeo = new THREE.SphereGeometry(0.13, 16, 16);
+                const photonMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                const photon = new THREE.Mesh(photonGeo, photonMat);
+                photon.userData.phase = (i / 6) * Math.PI * 2;
+                internalBeamGroup.add(photon);
+            }
+            fiberGroup.add(internalBeamGroup);
+
+            // 3D Floating Callout Sprites
+            coreLabelSprite = createTextSprite("Core (n₁ ≈ 1.48)", "rgba(8, 51, 68, 0.9)", "#22d3ee");
+            claddingLabelSprite = createTextSprite("Cladding (n₂ ≈ 1.46)", "rgba(30, 27, 75, 0.9)", "#818cf8");
+            jacketLabelSprite = createTextSprite("Polyurethane Jacket", "rgba(69, 26, 3, 0.9)", "#f59e0b");
+
+            fiberGroup.add(coreLabelSprite);
+            fiberGroup.add(claddingLabelSprite);
+            fiberGroup.add(jacketLabelSprite);
+
+            updateExplodedPositions();
+            setupThreeInteraction(container);
+        }
+
+        function updateExplodedPositions() {
+            if (!coreMesh || !claddingMesh || !jacketMesh) return;
+            const e = state.explodeFactor;
+            // Stepped telescopic cutaway so all 3 concentric layers are distinctly visible
+            jacketMesh.position.x = -1.15 * e;
+            claddingMesh.position.x = 0.05 * e;
+            coreMesh.position.x = 1.15 * e;
+
+            // Position callout sprites cleanly above/below each stepped section
+            jacketLabelSprite.position.set(-1.3 * e, 1.85, 0);
+            claddingLabelSprite.position.set(0.35 * e, -1.48, 0.4);
+            coreLabelSprite.position.set(2.45 * e, 1.15, 0);
+        }
+
+        function applyLayerHighlight() {
+            const sel = state.selectedLayer;
+            if (!coreMesh || !claddingMesh || !jacketMesh) return;
+
+            // Default opacities
+            let coreOp = 0.95, cladOp = 0.55, jackOp = 0.88;
+            if (sel === 'core') {
+                coreOp = 1.0; cladOp = 0.16; jackOp = 0.16;
+            } else if (sel === 'cladding') {
+                coreOp = 0.35; cladOp = 0.88; jackOp = 0.16;
+            } else if (sel === 'jacket') {
+                coreOp = 0.25; cladOp = 0.25; jackOp = 0.98;
+            }
+
+            coreMesh.material.opacity = coreOp;
+            claddingMesh.material.opacity = cladOp;
+            jacketMesh.material.opacity = jackOp;
+
+            coreLabelSprite.visible = (sel === 'all' || sel === 'core');
+            claddingLabelSprite.visible = (sel === 'all' || sel === 'cladding');
+            jacketLabelSprite.visible = (sel === 'all' || sel === 'jacket');
+        }
+
+        function setupThreeInteraction(container) {
+            const onDown = (x, y) => {
+                isDragging = true;
+                prevMouse = { x, y };
+            };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                const dx = x - prevMouse.x;
+                const dy = y - prevMouse.y;
+                targetRot.y += dx * 0.008;
+                targetRot.x = Math.max(-1.1, Math.min(1.1, targetRot.x + dy * 0.008));
+                prevMouse = { x, y };
+            };
+            const onUp = () => { isDragging = false; };
+
+            container.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchend', onUp);
+
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetZoom = Math.max(5.2, Math.min(12.5, targetZoom + e.deltaY * 0.005));
+            }, { passive: false });
+        }
+
+        /**
+         * ============================================================================
+         * PART 2: 2D LONGITUDINAL CROSS-SECTION & TOTAL INTERNAL REFLECTION (TIR)
+         * ============================================================================
+         */
+        const tirCanvas = document.getElementById('tirCanvas');
+        const tirCtx = tirCanvas.getContext('2d');
+
+        function resizeTirCanvas() {
+            const wrapper = document.getElementById('tirCanvasWrapper');
+            if (!wrapper || !tirCanvas) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+            tirCanvas.width = w * dpr;
+            tirCanvas.height = h * dpr;
+            tirCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function computeOpticsMetrics() {
+            const n1 = state.n1;
+            const n2 = state.n2;
+            const theta0Rad = (state.launchAngleDeg * Math.PI) / 180;
+
+            // Snell's Law at air (n0 = 1.0) -> core (n1) entry face: sin(theta0) = n1 * sin(theta_r)
+            const sinThetaR = Math.sin(theta0Rad) / n1;
+            const thetaRRad = Math.asin(Math.min(1, sinThetaR));
+
+            // Angle of incidence at the core-cladding horizontal interface: theta_i = 90 deg - theta_r
+            const thetaIRad = (Math.PI / 2) - thetaRRad;
+            const thetaIDeg = (thetaIRad * 180) / Math.PI;
+
+            // Critical angle: sin(theta_c) = n2 / n1
+            const thetaCRad = Math.asin(Math.min(1, n2 / n1));
+            const thetaCDeg = (thetaCRad * 180) / Math.PI;
+
+            // Numerical Aperture: NA = sqrt(n1^2 - n2^2)
+            const na = Math.sqrt(Math.max(0, n1 * n1 - n2 * n2));
+
+            const isTIR = thetaIDeg >= thetaCDeg;
+
+            return {
+                n1, n2,
+                theta0Deg: state.launchAngleDeg,
+                thetaRRad,
+                thetaIDeg,
+                thetaCDeg,
+                na,
+                isTIR
+            };
+        }
+
+        function updatePhysicsUI(metrics) {
+            document.getElementById('readoutLaunch').textContent = `${metrics.theta0Deg.toFixed(1)}°`;
+            document.getElementById('readoutIncidence').textContent = `${metrics.thetaIDeg.toFixed(1)}°`;
+            document.getElementById('readoutCritical').textContent = `${metrics.thetaCDeg.toFixed(1)}°`;
+            document.getElementById('readoutNA').textContent = metrics.na.toFixed(3);
+
+            const badge = document.getElementById('tirStatusBadge');
+            if (metrics.isTIR) {
+                badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                badge.textContent = "✓ Total Internal Reflection Active (θᵢ > θc)";
+            } else {
+                badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+                badge.textContent = "⚠ Refraction Leak into Cladding (θᵢ < θc)";
+            }
+        }
+
+        function drawTirCrossSection() {
+            const wrapper = document.getElementById('tirCanvasWrapper');
+            const W = wrapper.clientWidth;
+            const H = wrapper.clientHeight;
+            tirCtx.clearRect(0, 0, W, H);
+
+            const metrics = computeOpticsMetrics();
+            updatePhysicsUI(metrics);
+
+            // Geometry layout for cross-section
+            const entryX = Math.max(85, W * 0.14);
+            const fiberEndX = W - 24;
+            const centerY = H * 0.5;
+
+            const jacketHalfH = H * 0.40;
+            const cladHalfH = H * 0.28;
+            const coreHalfH = H * 0.15;
+
+            const sel = state.selectedLayer;
+            const dimFactor = (layer) => (sel === 'all' || sel === layer) ? 1.0 : 0.25;
+
+            // 1. Draw Polyurethane Buffer Jacket (Top & Bottom outer bands)
+            tirCtx.save();
+            tirCtx.globalAlpha = dimFactor('jacket');
+            tirCtx.fillStyle = 'rgba(217, 119, 6, 0.32)';
+            tirCtx.fillRect(entryX, centerY - jacketHalfH, fiberEndX - entryX, jacketHalfH - cladHalfH);
+            tirCtx.fillRect(entryX, centerY + cladHalfH, fiberEndX - entryX, jacketHalfH - cladHalfH);
+
+            tirCtx.strokeStyle = '#f59e0b';
+            tirCtx.lineWidth = 2;
+            tirCtx.beginPath();
+            tirCtx.moveTo(entryX, centerY - jacketHalfH);
+            tirCtx.lineTo(fiberEndX, centerY - jacketHalfH);
+            tirCtx.moveTo(entryX, centerY + jacketHalfH);
+            tirCtx.lineTo(fiberEndX, centerY + jacketHalfH);
+            tirCtx.stroke();
+            tirCtx.restore();
+
+            // 2. Draw Cladding Layer (Top & Bottom middle bands)
+            tirCtx.save();
+            tirCtx.globalAlpha = dimFactor('cladding');
+            tirCtx.fillStyle = 'rgba(99, 102, 241, 0.28)';
+            tirCtx.fillRect(entryX, centerY - cladHalfH, fiberEndX - entryX, cladHalfH - coreHalfH);
+            tirCtx.fillRect(entryX, centerY + coreHalfH, fiberEndX - entryX, cladHalfH - coreHalfH);
+
+            tirCtx.strokeStyle = '#818cf8';
+            tirCtx.lineWidth = 1.5;
+            tirCtx.beginPath();
+            tirCtx.moveTo(entryX, centerY - cladHalfH);
+            tirCtx.lineTo(fiberEndX, centerY - cladHalfH);
+            tirCtx.moveTo(entryX, centerY + cladHalfH);
+            tirCtx.lineTo(fiberEndX, centerY + cladHalfH);
+            tirCtx.stroke();
+            tirCtx.restore();
+
+            // 3. Draw Core Layer (Central waveguide channel)
+            tirCtx.save();
+            tirCtx.globalAlpha = dimFactor('core');
+            const coreGrad = tirCtx.createLinearGradient(entryX, centerY - coreHalfH, entryX, centerY + coreHalfH);
+            coreGrad.addColorStop(0, 'rgba(6, 182, 212, 0.28)');
+            coreGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.14)');
+            coreGrad.addColorStop(1, 'rgba(6, 182, 212, 0.28)');
+            tirCtx.fillStyle = coreGrad;
+            tirCtx.fillRect(entryX, centerY - coreHalfH, fiberEndX - entryX, coreHalfH * 2);
+
+            // Core-Cladding Optical Interface Boundaries
+            tirCtx.strokeStyle = '#22d3ee';
+            tirCtx.lineWidth = 2;
+            tirCtx.beginPath();
+            tirCtx.moveTo(entryX, centerY - coreHalfH);
+            tirCtx.lineTo(fiberEndX, centerY - coreHalfH);
+            tirCtx.moveTo(entryX, centerY + coreHalfH);
+            tirCtx.lineTo(fiberEndX, centerY + coreHalfH);
+            tirCtx.stroke();
+            tirCtx.restore();
+
+            // 4. Optical Axis (Dashed Centerline)
+            tirCtx.save();
+            tirCtx.setLineDash([6, 6]);
+            tirCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            tirCtx.lineWidth = 1.2;
+            tirCtx.beginPath();
+            tirCtx.moveTo(14, centerY);
+            tirCtx.lineTo(fiberEndX, centerY);
+            tirCtx.stroke();
+            tirCtx.restore();
+
+            // 5. Acceptance Cone Shading at Fiber Entry
+            const maxAngleRad = Math.asin(Math.min(0.95, metrics.na));
+            const coneLen = entryX - 18;
+            const coneSpread = Math.tan(maxAngleRad) * coneLen;
+            tirCtx.save();
+            const coneGrad = tirCtx.createLinearGradient(18, centerY, entryX, centerY);
+            coneGrad.addColorStop(0, 'rgba(56, 189, 248, 0.02)');
+            coneGrad.addColorStop(1, 'rgba(56, 189, 248, 0.18)');
+            tirCtx.fillStyle = coneGrad;
+            tirCtx.beginPath();
+            tirCtx.moveTo(entryX, centerY);
+            tirCtx.lineTo(18, centerY - coneSpread);
+            tirCtx.lineTo(18, centerY + coneSpread);
+            tirCtx.closePath();
+            tirCtx.fill();
+            tirCtx.restore();
+
+            // 6. Incident Ray (Outside Air -> Entry Point)
+            const incSlope = Math.tan((metrics.theta0Deg * Math.PI) / 180);
+            const startX = 18;
+            const startY = centerY + incSlope * (entryX - startX);
+
+            tirCtx.save();
+            tirCtx.strokeStyle = '#38bdf8';
+            tirCtx.lineWidth = 2.5;
+            tirCtx.beginPath();
+            tirCtx.moveTo(startX, startY);
+            tirCtx.lineTo(entryX, centerY);
+            tirCtx.stroke();
+            tirCtx.restore();
+
+            // 7. Compute Ray Path Inside Core (and Refraction Leak if theta_i < theta_c)
+            const internalSlope = Math.tan(metrics.thetaRRad);
+            const pathPoints = [{ x: entryX, y: centerY }];
+            let curX = entryX;
+            let curY = centerY;
+            let dirY = -1; // initially refracts upward toward top core-cladding boundary
+
+            if (metrics.isTIR) {
+                // Zig-zag Total Internal Reflection along the entire core
+                let safety = 0;
+                while (curX < fiberEndX && safety < 40) {
+                    const targetY = dirY < 0 ? (centerY - coreHalfH) : (centerY + coreHalfH);
+                    const distY = Math.abs(targetY - curY);
+                    const stepX = distY / Math.max(0.03, internalSlope);
+
+                    if (curX + stepX >= fiberEndX) {
+                        const remX = fiberEndX - curX;
+                        pathPoints.push({ x: fiberEndX, y: curY + dirY * remX * internalSlope });
+                        break;
+                    } else {
+                        curX += stepX;
+                        curY = targetY;
+                        pathPoints.push({ x: curX, y: curY });
+                        dirY *= -1;
+                    }
+                    safety++;
+                }
+            } else {
+                // First hit at top core-cladding boundary, then refracts into cladding & leaks out!
+                const hitY = centerY - coreHalfH;
+                const stepX1 = coreHalfH / Math.max(0.03, internalSlope);
+                const hitX = Math.min(fiberEndX, entryX + stepX1);
+                pathPoints.push({ x: hitX, y: hitY });
+
+                if (hitX < fiberEndX) {
+                    // Refracted angle in cladding via Snell's law: n1 * sin(theta_i) = n2 * sin(theta_t)
+                    const sinThetaT = Math.min(0.99, (metrics.n1 / metrics.n2) * Math.sin((metrics.thetaIDeg * Math.PI) / 180));
+                    const thetaTRad = Math.asin(sinThetaT);
+                    const leakSlope = 1 / Math.max(0.08, Math.tan(thetaTRad));
+                    const leakDistY = jacketHalfH - coreHalfH + 18;
+                    const leakEndX = Math.min(fiberEndX, hitX + leakDistY / leakSlope);
+                    const leakEndY = hitY - (leakEndX - hitX) * leakSlope;
+                    pathPoints.push({ x: leakEndX, y: leakEndY });
+                }
+            }
+
+            // Draw glowing laser beam path
+            tirCtx.save();
+            tirCtx.strokeStyle = metrics.isTIR ? '#22d3ee' : '#fb7185';
+            tirCtx.shadowColor = metrics.isTIR ? '#06b6d4' : '#f43f5e';
+            tirCtx.shadowBlur = 12;
+            tirCtx.lineWidth = 3;
+            tirCtx.lineJoin = 'round';
+            tirCtx.beginPath();
+            tirCtx.moveTo(pathPoints[0].x, pathPoints[0].y);
+            for (let i = 1; i < pathPoints.length; i++) {
+                tirCtx.lineTo(pathPoints[i].x, pathPoints[i].y);
+            }
+            tirCtx.stroke();
+            tirCtx.restore();
+
+            // Draw Normal Line & Bounce Highlight at First Reflection Point
+            if (pathPoints.length >= 2) {
+                const bouncePt = pathPoints[1];
+                tirCtx.save();
+                tirCtx.setLineDash([3, 3]);
+                tirCtx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                tirCtx.lineWidth = 1.2;
+                tirCtx.beginPath();
+                tirCtx.moveTo(bouncePt.x, bouncePt.y - 26);
+                tirCtx.lineTo(bouncePt.x, bouncePt.y + 26);
+                tirCtx.stroke();
+
+                // Glow dot at reflection interface
+                tirCtx.fillStyle = metrics.isTIR ? '#fde047' : '#fb7185';
+                tirCtx.beginPath();
+                tirCtx.arc(bouncePt.x, bouncePt.y, 4, 0, Math.PI * 2);
+                tirCtx.fill();
+                tirCtx.restore();
+            }
+
+            // 8. Animate Quantum Photon Wave-Packets along the ray path
+            const fullPath = [{ x: startX, y: startY }, ...pathPoints];
+            let totalLen = 0;
+            const segLengths = [];
+            for (let i = 0; i < fullPath.length - 1; i++) {
+                const dx = fullPath[i + 1].x - fullPath[i].x;
+                const dy = fullPath[i + 1].y - fullPath[i].y;
+                const len = Math.hypot(dx, dy);
+                segLengths.push(len);
+                totalLen += len;
+            }
+
+            const pulseSpacing = 95;
+            const numPulses = Math.max(3, Math.floor(totalLen / pulseSpacing));
+            const speedPx = 155; // pixels per second
+
+            for (let p = 0; p < numPulses; p++) {
+                const dist = ((state.time * speedPx) + p * (totalLen / numPulses)) % totalLen;
+                let acc = 0;
+                for (let s = 0; s < segLengths.length; s++) {
+                    if (dist <= acc + segLengths[s]) {
+                        const t = (dist - acc) / Math.max(0.001, segLengths[s]);
+                        const px = fullPath[s].x + (fullPath[s + 1].x - fullPath[s].x) * t;
+                        const py = fullPath[s].y + (fullPath[s + 1].y - fullPath[s].y) * t;
+
+                        // Draw luminous photon packet
+                        tirCtx.save();
+                        const grad = tirCtx.createRadialGradient(px, py, 1, px, py, 11);
+                        grad.addColorStop(0, '#ffffff');
+                        grad.addColorStop(0.4, metrics.isTIR ? 'rgba(34, 211, 238, 0.9)' : 'rgba(251, 113, 133, 0.9)');
+                        grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+                        tirCtx.fillStyle = grad;
+                        tirCtx.beginPath();
+                        tirCtx.arc(px, py, 11, 0, Math.PI * 2);
+                        tirCtx.fill();
+                        tirCtx.restore();
+                        break;
+                    }
+                    acc += segLengths[s];
+                }
+            }
+
+            // 9. Clean Technical Labels on Cross-Section
+            tirCtx.save();
+            tirCtx.font = '600 11px Inter, sans-serif';
+            tirCtx.textAlign = 'right';
+
+            tirCtx.fillStyle = '#fbbf24';
+            tirCtx.fillText('Polyurethane Buffer Coating', fiberEndX - 10, centerY - (jacketHalfH + cladHalfH) / 2 + 4);
+
+            tirCtx.fillStyle = '#a5b4fc';
+            tirCtx.fillText(`Cladding (n₂ = ${metrics.n2.toFixed(3)})`, fiberEndX - 10, centerY - (cladHalfH + coreHalfH) / 2 + 4);
+
+            tirCtx.fillStyle = '#67e8f9';
+            tirCtx.fillText(`Core (n₁ = ${metrics.n1.toFixed(3)})`, fiberEndX - 10, centerY + coreHalfH - 7);
+
+            tirCtx.textAlign = 'left';
+            tirCtx.fillStyle = '#94a3b8';
+            tirCtx.fillText('Air (n₀ = 1.0)', 14, centerY - coneSpread - 8);
+            tirCtx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * PART 3: UI CONTROLS & EVENT LISTENERS
+         * ============================================================================
+         */
+        function selectLayer(layerKey) {
+            state.selectedLayer = layerKey;
+            const info = LAYER_DETAILS[layerKey];
+
+            // Update button active states
+            document.querySelectorAll('.layer-btn').forEach(btn => {
+                const isMatch = btn.dataset.layer === layerKey;
+                if (isMatch) {
+                    btn.className = "layer-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-left flex items-center gap-2 bg-cyan-500/20 border-cyan-400 text-white shadow-sm";
+                } else {
+                    btn.className = "layer-btn px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-left flex items-center gap-2 bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500";
+                }
+            });
+
+            // Update educational card content
+            const tagEl = document.getElementById('infoTag');
+            tagEl.textContent = info.tag;
+            tagEl.className = `text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${info.tagClass}`;
+            document.getElementById('infoDiameter').textContent = info.diameter;
+            document.getElementById('infoTitle').textContent = info.title;
+            document.getElementById('infoDesc').innerHTML = info.desc;
+
+            const bulletsEl = document.getElementById('infoBullets');
+            bulletsEl.innerHTML = info.bullets.map(b => `
+                <li class="flex items-start gap-2">
+                    <span class="text-cyan-400 font-bold">•</span>
+                    <span>${b}</span>
+                </li>
+            `).join('');
+
+            applyLayerHighlight();
+        }
+
+        function initUIControls() {
+            // Layer inspection buttons
+            document.querySelectorAll('.layer-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectLayer(btn.dataset.layer));
+            });
+
+            // Play / Pause animation toggle
+            const btnPlayPause = document.getElementById('btnPlayPause');
+            btnPlayPause.addEventListener('click', () => {
+                state.isPlaying = !state.isPlaying;
+                document.getElementById('playPauseIcon').textContent = state.isPlaying ? '❚❚' : '▶';
+                document.getElementById('playPauseText').textContent = state.isPlaying ? 'Pause Pulse' : 'Play Pulse';
+                btnPlayPause.className = state.isPlaying
+                    ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+                    : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20";
+            });
+
+            // Launch angle slider
+            const sliderAngle = document.getElementById('sliderAngle');
+            sliderAngle.addEventListener('input', (e) => {
+                state.launchAngleDeg = parseFloat(e.target.value);
+                document.getElementById('labelAngle').textContent = `${state.launchAngleDeg.toFixed(1)}°`;
+            });
+
+            // Core index n1 slider
+            const sliderN1 = document.getElementById('sliderN1');
+            sliderN1.addEventListener('input', (e) => {
+                state.n1 = parseFloat(e.target.value);
+                document.getElementById('labelN1').textContent = state.n1.toFixed(3);
+            });
+
+            // 3D Exploded offset slider
+            const sliderExplode = document.getElementById('sliderExplode');
+            sliderExplode.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                state.explodeFactor = val / 100;
+                document.getElementById('labelExplode').textContent = `${val}%`;
+                document.getElementById('explodeBtnText').textContent = val > 20 ? 'Collapse View' : 'Explode View';
+                updateExplodedPositions();
+            });
+
+            // Quick Explode/Collapse button
+            document.getElementById('btnToggleExplode').addEventListener('click', () => {
+                const nextVal = state.explodeFactor > 0.2 ? 0 : 100;
+                sliderExplode.value = nextVal;
+                state.explodeFactor = nextVal / 100;
+                document.getElementById('labelExplode').textContent = `${nextVal}%`;
+                document.getElementById('explodeBtnText').textContent = nextVal > 20 ? 'Collapse View' : 'Explode View';
+                updateExplodedPositions();
+            });
+
+            // Reset 3D camera orientation
+            document.getElementById('btnResetCamera').addEventListener('click', () => {
+                targetRot = { x: 0.28, y: -0.42 };
+                targetZoom = 8.4;
+            });
+
+            // Preset buttons
+            document.getElementById('presetGuided').addEventListener('click', () => {
+                state.launchAngleDeg = 10.0;
+                sliderAngle.value = 10.0;
+                document.getElementById('labelAngle').textContent = "10.0°";
+            });
+
+            document.getElementById('presetLeak').addEventListener('click', () => {
+                state.launchAngleDeg = 24.0;
+                sliderAngle.value = 24.0;
+                document.getElementById('labelAngle').textContent = "24.0°";
+            });
+        }
+
+        /**
+         * ============================================================================
+         * MAIN ANIMATION LOOP & RESPONSIVE RESIZE HANDLER
+         * ============================================================================
+         */
+        let lastTimestamp = 0;
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+
+            const dt = lastTimestamp ? (timestamp - lastTimestamp) / 1000 : 0.016;
+            lastTimestamp = timestamp;
+
+            if (state.isPlaying) {
+                state.time += dt;
+            }
+
+            // Smooth 3D rotation & zoom interpolation
+            if (fiberGroup && renderer && scene && camera) {
+                currentRot.x += (targetRot.x - currentRot.x) * 0.1;
+                currentRot.y += (targetRot.y - currentRot.y) * 0.1;
+                currentZoom += (targetZoom - currentZoom) * 0.1;
+
+                fiberGroup.rotation.x = currentRot.x;
+                fiberGroup.rotation.y = currentRot.y + Math.sin(state.time * 0.45) * 0.06;
+                camera.position.z = currentZoom;
+
+                // Animate 3D photon spheres propagating through the core
+                if (internalBeamGroup) {
+                    const coreCenterX = coreMesh.position.x;
+                    internalBeamGroup.children.forEach((photon) => {
+                        const progress = ((state.time * 0.85) + photon.userData.phase / (Math.PI * 2)) % 1;
+                        const localX = -2.9 + progress * 5.8;
+                        const waveY = Math.sin(progress * Math.PI * 6) * 0.22;
+                        const waveZ = Math.cos(progress * Math.PI * 6) * 0.14;
+                        photon.position.set(coreCenterX + localX, waveY, waveZ);
+                    });
+                }
+
+                renderer.render(scene, camera);
+            }
+
+            // Render 2D TIR cross-section physics simulation
+            drawTirCrossSection();
+        }
+
+        function handleResize() {
+            const container = document.getElementById('threeContainer');
+            if (container && renderer && camera) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            resizeTirCanvas();
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        window.onload = function () {
+            initThreeScene();
+            resizeTirCanvas();
+            initUIControls();
+            selectLayer('all');
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

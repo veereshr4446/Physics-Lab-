@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qubit (Quantum Bit) for Engineering Students — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060b19;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(11, 18, 36, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .glow-card {
+            box-shadow: 0 22px 55px -16px rgba(0, 240, 255, 0.18);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 7px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #00f0ff;
+            border: 2px solid #060b19;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.9);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.16);
+            background: #67e8f9;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#040712] via-[#060b19] to-[#0d152b]">
+
+    <!-- Top Academic Header Bar -->
+    <header class="glass-panel border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-violet-500 to-amber-400 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+                    <!-- Bloch Sphere SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <ellipse cx="12" cy="12" rx="9" ry="3.5" />
+                        <path stroke-linecap="round" d="M12 3v18M12 12l5-5" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Quantum Physics &amp; Applications
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• Bloch Sphere, Superposition, Unitary Gates &amp; Wavefunction Collapse</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Quantum Physics and Applications — Qubit (Quantum Bit) for Engineering Students
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/50 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                    <p class="text-[11px] text-emerald-300 font-medium leading-tight">
+                        • Free Educational Resource
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Primary 12-Column Interactive Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 7 Columns: 3D Bloch Sphere & Classical Bit Comparison Stage -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+
+                <!-- 3D Three.js Viewport -->
+                <section class="glass-panel rounded-2xl overflow-hidden glow-card flex flex-col">
+                    <div class="px-4 sm:px-5 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-900/55">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span id="statusPulseDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                                <span>3D Bloch Sphere &amp; Quantum State Vector |ψ⟩</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit • Scroll to zoom • Apply Unitary Gates or Measure Wavefunction Collapse</p>
+                        </div>
+
+                        <!-- Camera & Comparison Preset Buttons -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button data-cam="bloch" class="cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition">
+                                Bloch Sphere
+                            </button>
+                            <button data-cam="compare" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">
+                                Compare Bit vs Qubit
+                            </button>
+                            <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Top-Down Phase View
+                            </button>
+                            <button data-cam="reset" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Reset View
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Three.js Canvas Stage -->
+                    <div id="threeViewport" class="relative w-full h-[410px] sm:h-[470px] bg-gradient-to-b from-[#040712] via-[#060b19] to-[#0d152b] cursor-grab active:cursor-grabbing">
+
+                        <!-- Top-Left 3D Coordinate Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block shadow shadow-amber-400/80"></span>
+                                <span class="text-slate-200 font-medium">State Vector |ψ⟩ &amp; Probability Halo</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block shadow shadow-cyan-400/80"></span>
+                                <span class="text-slate-200 font-medium">+Z North Pole: |0⟩ • -Z South Pole: |1⟩</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-full bg-violet-400 inline-block shadow shadow-violet-400/80"></span>
+                                <span class="text-slate-200 font-medium">Equator Plane: Equal Superposition (θ = 90°)</span>
+                            </div>
+                        </div>
+
+                        <!-- Top-Right Live Quantum Regime & Precession Toggle -->
+                        <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5 z-10">
+                            <div id="hudStateBadge" class="pointer-events-none px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 font-mono-tech text-xs font-bold shadow">
+                                STATE: |+⟩ SUPERPOSITION
+                            </div>
+                            <button id="btnPrecession" class="px-3 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-violet-500/50 text-violet-200 font-mono-tech text-[11px] font-bold transition shadow">
+                                ↻ Larmor Precession: OFF
+                            </button>
+                        </div>
+
+                        <!-- Bottom-Left Measurement Collapse Banner -->
+                        <div class="absolute bottom-2.5 left-3 max-w-[56%] pointer-events-none z-10 hidden sm:block">
+                            <div id="collapseStatusBox" class="text-xs text-slate-200 bg-slate-950/85 px-3 py-1.5 rounded-lg border border-slate-800 leading-snug">
+                                <strong>Hilbert Space ℂ²:</strong> Adjust θ and φ or apply X, Y, Z, H, S, T gates to rotate |ψ⟩ continuously on the Bloch Sphere.
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Right Prominent Creator Credentials Overlay -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/90 px-3 py-1 rounded-lg border border-amber-500/45 shadow-lg">
+                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4 Curriculum Module Tabs & Dynamic Explanation -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+                    <nav aria-label="Qubit Engineering Curriculum Modules" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button data-tab="bitvsqubit" class="module-tab active text-left p-2.5 rounded-xl border transition-all bg-cyan-500/20 border-cyan-400">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300 block">01 • Foundations</span>
+                            <span class="text-xs font-bold text-white">Bit vs. Qubit (2ⁿ)</span>
+                        </button>
+                        <button data-tab="bloch" class="module-tab text-left p-2.5 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-amber-400/50">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">02 • Geometry</span>
+                            <span class="text-xs font-bold text-white">Bloch Sphere (θ/2)</span>
+                        </button>
+                        <button data-tab="gates" class="module-tab text-left p-2.5 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-violet-400/50">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300 block">03 • Operations</span>
+                            <span class="text-xs font-bold text-white">Unitary Gates U†U=I</span>
+                        </button>
+                        <button data-tab="hardware" class="module-tab text-left p-2.5 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-emerald-400/50">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">04 • Engineering</span>
+                            <span class="text-xs font-bold text-white">Hardware &amp; T₁/T₂</span>
+                        </button>
+                    </nav>
+
+                    <div id="moduleTheoryContainer" class="pt-1">
+                        <!-- Dynamically rendered curriculum content -->
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Right 5 Columns: Dirac Ket / Matrix Telemetry, Unitary Gates & Born Rule Measurement -->
+            <aside class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- 1. Live Dirac Ket, 2x1 Column Vector & Density Matrix -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-cyan-500/30">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                            Live Quantum State Vector &amp; Matrix Form
+                        </h3>
+                        <span id="normCheckBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+                            |α|² + |β|² = 1.000
+                        </span>
+                    </div>
+
+                    <!-- Dirac Ket Formula Banner -->
+                    <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 font-mono-tech">
+                        <div class="text-[10px] text-slate-400 mb-1">|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩</div>
+                        <div id="diracKetDisplay" class="text-xs sm:text-sm font-bold text-amber-300 break-words">
+                            |ψ⟩ = 0.707|0⟩ + (0.707 + 0.000i)|1⟩
+                        </div>
+                    </div>
+
+                    <!-- 2x1 State Column Vector & 2x2 Density Matrix Side-by-Side -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono-tech text-xs">
+                        <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-cyan-300 font-bold block mb-1">2×1 State Vector [α, β]ᵀ</span>
+                            <div class="border-l-2 border-r-2 border-cyan-400/70 px-2 py-1 rounded text-[11px] leading-relaxed">
+                                <div id="vecAlpha" class="text-cyan-200">α = 0.7071</div>
+                                <div id="vecBeta" class="text-rose-300">β = 0.7071 + 0.0000i</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-violet-300 font-bold block mb-1">Density Matrix ρ = |ψ⟩⟨ψ|</span>
+                            <div class="border-l-2 border-r-2 border-violet-400/70 px-2 py-1 rounded text-[10px] leading-relaxed text-slate-200">
+                                <div id="rhoRow0">[ 0.500 , 0.500+0.00i ]</div>
+                                <div id="rhoRow1">[ 0.500-0.00i , 0.500 ]</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Bloch Sphere Angles, Unitary Quantum Gates & Basis Presets -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-violet-500/30">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">
+                            Bloch Angles &amp; Unitary Logic Gates
+                        </h3>
+                        <span class="font-mono-tech text-[10px] text-slate-400">SU(2) Rotations</span>
+                    </div>
+
+                    <!-- Theta & Phi Sliders -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="thetaSlider" class="font-semibold text-slate-200">Polar θ (0°–180°)</label>
+                                <span id="thetaValLabel" class="font-mono-tech font-bold text-cyan-300">90° (0.50π)</span>
+                            </div>
+                            <input id="thetaSlider" type="range" min="0" max="180" step="1" value="90" class="w-full">
+                        </div>
+
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="phiSlider" class="font-semibold text-slate-200">Phase φ (0°–360°)</label>
+                                <span id="phiValLabel" class="font-mono-tech font-bold text-amber-300">0° (0.00π)</span>
+                            </div>
+                            <input id="phiSlider" type="range" min="0" max="360" step="1" value="0" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Single-Qubit Unitary Quantum Gates -->
+                    <div>
+                        <span class="text-[11px] font-semibold text-slate-300 block mb-1.5">Apply Single-Qubit Unitary Gate (Animated 3D Rotation):</span>
+                        <div class="grid grid-cols-6 gap-1.5 font-mono-tech">
+                            <button data-gate="X" title="Pauli-X (Quantum NOT): 180° around X-axis" class="gate-btn py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-extrabold text-xs transition shadow">X</button>
+                            <button data-gate="Y" title="Pauli-Y: 180° around Y-axis" class="gate-btn py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-extrabold text-xs transition shadow">Y</button>
+                            <button data-gate="Z" title="Pauli-Z (Phase Flip): 180° around Z-axis" class="gate-btn py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-200 font-extrabold text-xs transition shadow">Z</button>
+                            <button data-gate="H" title="Hadamard Gate: Maps |0⟩ → |+⟩ and |1⟩ → |-⟩" class="gate-btn py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/70 text-amber-200 font-extrabold text-xs transition shadow">H</button>
+                            <button data-gate="S" title="S Gate (Phase π/2): 90° around Z-axis" class="gate-btn py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/60 text-violet-200 font-extrabold text-xs transition shadow">S</button>
+                            <button data-gate="T" title="T Gate (π/8 Phase): 45° around Z-axis" class="gate-btn py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/60 text-indigo-200 font-extrabold text-xs transition shadow">T</button>
+                        </div>
+                    </div>
+
+                    <!-- 6 Canonical Basis States -->
+                    <div>
+                        <span class="text-[11px] font-semibold text-slate-300 block mb-1.5">Canonical Bloch Axis Basis States:</span>
+                        <div class="grid grid-cols-6 gap-1.5 font-mono-tech">
+                            <button data-basis="0"  class="basis-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition">|0⟩</button>
+                            <button data-basis="1"  class="basis-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-rose-500/40 text-rose-300 text-xs font-bold transition">|1⟩</button>
+                            <button data-basis="+"  class="basis-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-bold transition">|+⟩</button>
+                            <button data-basis="-"  class="basis-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-bold transition">|-⟩</button>
+                            <button data-basis="+i" class="basis-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-violet-500/40 text-violet-300 text-xs font-bold transition">|+i⟩</button>
+                            <button data-basis="-i" class="basis-btn py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-violet-500/40 text-violet-300 text-xs font-bold transition">|-i⟩</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Born Rule Probabilities & Wavefunction Collapse Simulator -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-rose-500/30">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-300">
+                            Born Rule &amp; Wavefunction Collapse (Z-Basis)
+                        </h3>
+                        <button id="btnResetSuperposition" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">
+                            ↺ Reset Superposition
+                        </button>
+                    </div>
+
+                    <!-- Theoretical Born Rule Probability Bars -->
+                    <div class="space-y-2 font-mono-tech text-xs">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-cyan-300 font-bold">P(|0⟩) = |α|² = cos²(θ/2)</span>
+                                <span id="prob0Text" class="text-cyan-200 font-extrabold">50.0%</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                                <div id="prob0Bar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all duration-150" style="width: 50%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-rose-300 font-bold">P(|1⟩) = |β|² = sin²(θ/2)</span>
+                                <span id="prob1Text" class="text-rose-200 font-extrabold">50.0%</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                                <div id="prob1Bar" class="h-full bg-gradient-to-r from-rose-500 to-pink-400 transition-all duration-150" style="width: 50%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Measurement Trigger Buttons -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btnMeasureSingle" class="py-2 px-3 rounded-xl font-bold text-xs bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 shadow-lg shadow-cyan-500/25 transition">
+                            ⚡ Measure Qubit (1 Shot)
+                        </button>
+                        <button id="btnMeasure100" class="py-2 px-3 rounded-xl font-bold text-xs bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white shadow-lg shadow-violet-500/25 transition">
+                            📊 Run 100 Shots Ensemble
+                        </button>
+                    </div>
+
+                    <!-- Live Experimental Monte Carlo Histogram -->
+                    <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 flex flex-col gap-2 font-mono-tech text-xs">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-300 font-bold">Experimental Counts (Total: <span id="totalShotsCount" class="text-amber-300">0</span>)</span>
+                            <button id="btnClearHistogram" class="text-slate-400 hover:text-white underline">Clear</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div class="bg-slate-900/90 p-2 rounded-lg border border-cyan-500/30 flex items-center justify-between">
+                                <span class="text-cyan-300 font-bold">|0⟩ Hits:</span>
+                                <span id="histCount0" class="text-white font-extrabold">0 (0%)</span>
+                            </div>
+                            <div class="bg-slate-900/90 p-2 rounded-lg border border-rose-500/30 flex items-center justify-between">
+                                <span class="text-rose-300 font-bold">|1⟩ Hits:</span>
+                                <span id="histCount1" class="text-white font-extrabold">0 (0%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * QUANTUM STATE & COMPLEX LINEAR ALGEBRA ENGINE
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+        const qState = {
+            thetaDeg: 90,          // Polar angle θ in degrees [0, 180]
+            phiDeg: 0,             // Azimuthal phase φ in degrees [0, 360]
+            precession: false,     // Larmor precession toggle
+            compareMode: false,    // Classical Bit vs Qubit side-by-side mode
+            classicalBitVal: 0,    // 0 or 1 for classical capsule
+            activeTab: 'bitvsqubit',
+            numQubitsDemo: 4,      // Interactive N-qubit exponential scaling demo
+            preCollapseTheta: 90,
+            preCollapsePhi: 0,
+            shots0: 0,
+            shots1: 0,
+            // Smooth 3D Bloch vector animation interpolation
+            animVector: null,
+            targetVector: null
+        };
+
+        const DEG2RAD = Math.PI / 180;
+        const RAD2DEG = 180 / Math.PI;
+
+        function wrapPhi360(deg) {
+            let d = deg % 360;
+            if (d < 0) d += 360;
+            return Math.round(d * 10) / 10;
+        }
+
+        // Convert (thetaDeg, phiDeg) -> Cartesian Bloch unit vector (bx, by, bz)
+        // Standard convention: Z is vertical (+Z = |0⟩, -Z = |1⟩), X front-right, Y right-back
+        function anglesToBlochXYZ(thetaDeg, phiDeg) {
+            const th = thetaDeg * DEG2RAD;
+            const ph = phiDeg * DEG2RAD;
+            return {
+                bx: Math.sin(th) * Math.cos(ph),
+                by: Math.sin(th) * Math.sin(ph),
+                bz: Math.cos(th)
+            };
+        }
+
+        // Convert Cartesian Bloch unit vector (bx, by, bz) -> (thetaDeg, phiDeg)
+        function blochXYZToAngles(bx, by, bz) {
+            const r = Math.hypot(bx, by, bz) || 1;
+            const nz = Math.max(-1, Math.min(1, bz / r));
+            const th = Math.acos(nz);
+            let ph = Math.atan2(by, bx);
+            if (ph < 0) ph += Math.PI * 2;
+            return {
+                thetaDeg: Math.round(th * RAD2DEG * 10) / 10,
+                phiDeg: Math.round(ph * RAD2DEG * 10) / 10
+            };
+        }
+
+        // Apply exact 3D SO(3) Bloch rotation corresponding to SU(2) unitary gate
+        function applyUnitaryGate(gate) {
+            const { bx, by, bz } = anglesToBlochXYZ(qState.thetaDeg, qState.phiDeg);
+            let nx = bx, ny = by, nz = bz;
+
+            if (gate === 'X') {
+                // 180 deg around X: (x, -y, -z)
+                nx = bx; ny = -by; nz = -bz;
+            } else if (gate === 'Y') {
+                // 180 deg around Y: (-x, y, -z)
+                nx = -bx; ny = by; nz = -bz;
+            } else if (gate === 'Z') {
+                // 180 deg around Z: (-x, -y, z)
+                nx = -bx; ny = -by; nz = bz;
+            } else if (gate === 'H') {
+                // Hadamard: 180 deg around (X+Z)/√2 axis => (z, -y, x)
+                nx = bz; ny = -by; nz = bx;
+            } else if (gate === 'S') {
+                // Phase S: +90 deg around Z => (-y, x, z)
+                nx = -by; ny = bx; nz = bz;
+            } else if (gate === 'T') {
+                // Phase T: +45 deg around Z
+                const c = Math.SQRT1_2;
+                nx = bx * c - by * c;
+                ny = bx * c + by * c;
+                nz = bz;
+            }
+
+            const next = blochXYZToAngles(nx, ny, nz);
+            // Preserve azimuthal angle cleanly at exact poles (theta = 0 or 180)
+            if (next.thetaDeg < 0.2 || next.thetaDeg > 179.8) {
+                next.phiDeg = qState.phiDeg;
+            }
+            setQuantumAngles(next.thetaDeg, next.phiDeg, true);
+        }
+
+        function setQuantumAngles(thetaDeg, phiDeg, saveAsPreCollapse = true) {
+            qState.thetaDeg = Math.max(0, Math.min(180, thetaDeg));
+            qState.phiDeg = wrapPhi360(phiDeg);
+
+            if (saveAsPreCollapse) {
+                qState.preCollapseTheta = qState.thetaDeg;
+                qState.preCollapsePhi = qState.phiDeg;
+            }
+
+            document.getElementById('thetaSlider').value = Math.round(qState.thetaDeg);
+            document.getElementById('phiSlider').value = Math.round(qState.phiDeg);
+
+            const { bx, by, bz } = anglesToBlochXYZ(qState.thetaDeg, qState.phiDeg);
+            if (qState.targetVector) {
+                // Map Bloch (bx, by, bz) -> Three.js (x: bx, y: bz, z: by) so +Z Bloch is UP (+Y Three.js)
+                qState.targetVector.set(bx, bz, by).normalize();
+            }
+            updateQuantumTelemetry();
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D BLOCH SPHERE & CLASSICAL BIT COMPARISON ENGINE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let blochGroup, classicalGroup;
+        let stateArrowShaft, stateArrowHead, tipHaloMesh, tipCoreMesh;
+        let projZLine, projXYLine, projRadiusLine;
+        let collapseRippleMesh, collapseRippleScale = 0;
+        let classicalCapsuleMesh;
+        let camTween = null;
+
+        const CAMERA_PRESETS = {
+            bloch:   { pos: [3.6, 2.7, 4.4], target: [0.0, 0.1, 0.0], compare: false },
+            compare: { pos: [0.0, 2.6, 6.6], target: [0.0, 0.15, 0.0], compare: true },
+            top:     { pos: [0.01, 5.8, 0.01], target: [0.0, 0.0, 0.0], compare: false },
+            reset:   { pos: [3.6, 2.7, 4.4], target: [0.0, 0.1, 0.0], compare: false }
+        };
+
+        function createAxisLabelSprite(text, subtext, borderHex, textHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 360;
+            canvas.height = 120;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(6, 11, 25, 0.90)';
+            ctx.beginPath();
+            ctx.roundRect(10, 10, 340, 100, 18);
+            ctx.fill();
+
+            ctx.strokeStyle = borderHex;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.fillStyle = textHex;
+            ctx.font = 'bold 34px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, 180, subtext ? 52 : 70);
+
+            if (subtext) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 20px Inter, sans-serif';
+                ctx.fillText(subtext, 180, 88);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(1.35, 0.45, 1);
+            return sprite;
+        }
+
+        function createCreatorPlaqueTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 140;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(6, 11, 25, 0.94)';
+            ctx.fillRect(0, 0, 1024, 140);
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 128);
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = 'bold 25px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('BLOCH SPHERE & QUANTUM BIT (QUBIT) SIMULATOR', 512, 48);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 33px Inter, sans-serif';
+            ctx.fillText('Dr. Keshavamurthy K • DSCE, Bengaluru', 512, 102);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 440;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x060b19, 0.032);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+            camera.position.set(...CAMERA_PRESETS.bloch.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.target.set(...CAMERA_PRESETS.bloch.target);
+            controls.minDistance = 2.6;
+            controls.maxDistance = 14.0;
+
+            // Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            keyLight.position.set(6, 10, 8);
+            scene.add(keyLight);
+            const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.85);
+            rimLight.position.set(-6, -4, -6);
+            scene.add(rimLight);
+
+            // Subtle Reference Floor Grid
+            const grid = new THREE.GridHelper(24, 24, 0x1e293b, 0x091022);
+            grid.position.y = -2.25;
+            scene.add(grid);
+
+            // =========================================================================
+            // HERO 3D BLOCH SPHERE GROUP (Radius R = 1.65)
+            // =========================================================================
+            const R = 1.65;
+            blochGroup = new THREE.Group();
+            scene.add(blochGroup);
+
+            // Translucent Glass Sphere
+            const sphereGeo = new THREE.SphereGeometry(R, 48, 36);
+            const sphereMat = new THREE.MeshPhongMaterial({
+                color: 0x0ea5e9,
+                emissive: 0x0369a1,
+                emissiveIntensity: 0.16,
+                transparent: true,
+                opacity: 0.14,
+                shininess: 110,
+                depthWrite: false
+            });
+            blochGroup.add(new THREE.Mesh(sphereGeo, sphereMat));
+
+            // Glowing Equatorial Superposition Ring (θ = 90°)
+            const eqGeo = new THREE.TorusGeometry(R, 0.016, 16, 96);
+            const eqMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.72 });
+            const eqRing = new THREE.Mesh(eqGeo, eqMat);
+            eqRing.rotation.x = Math.PI / 2;
+            blochGroup.add(eqRing);
+
+            // Prime Meridian & Orthogonal Latitude Wireframe Rings
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 });
+            const meridian1 = new THREE.Mesh(new THREE.TorusGeometry(R, 0.008, 12, 84), ringMat);
+            blochGroup.add(meridian1);
+
+            const meridian2 = new THREE.Mesh(new THREE.TorusGeometry(R, 0.008, 12, 84), ringMat);
+            meridian2.rotation.y = Math.PI / 2;
+            blochGroup.add(meridian2);
+
+            // Orthogonal Coordinate Axes:
+            // Note: Three.js Y-axis = Quantum Z-axis (|0⟩ North, |1⟩ South)
+            //       Three.js X-axis = Quantum X-axis (|+⟩, |-⟩)
+            //       Three.js Z-axis = Quantum Y-axis (|+i⟩, |-i⟩)
+            function buildAxisLine(p1, p2, hexColor) {
+                const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                const mat = new THREE.LineBasicMaterial({ color: hexColor, transparent: true, opacity: 0.7 });
+                return new THREE.Line(geo, mat);
+            }
+            blochGroup.add(buildAxisLine(new THREE.Vector3(0, -R * 1.18, 0), new THREE.Vector3(0, R * 1.18, 0), 0x00f0ff)); // Z-axis
+            blochGroup.add(buildAxisLine(new THREE.Vector3(-R * 1.18, 0, 0), new THREE.Vector3(R * 1.18, 0, 0), 0xfbbf24)); // X-axis
+            blochGroup.add(buildAxisLine(new THREE.Vector3(0, 0, -R * 1.18), new THREE.Vector3(0, 0, R * 1.18), 0xc084fc)); // Y-axis
+
+            // Pole & Axis Markers + 3D Labels
+            const pole0 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+            pole0.position.set(0, R, 0);
+            blochGroup.add(pole0);
+
+            const lbl0 = createAxisLabelSprite('|0⟩ (+Z)', 'Ground State', '#00f0ff', '#a5f3fc');
+            lbl0.position.set(0, R + 0.42, 0);
+            blochGroup.add(lbl0);
+
+            const pole1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+            pole1.position.set(0, -R, 0);
+            blochGroup.add(pole1);
+
+            const lbl1 = createAxisLabelSprite('|1⟩ (-Z)', 'Excited State', '#f43f5e', '#fecdd3');
+            lbl1.position.set(0, -R - 0.42, 0);
+            blochGroup.add(lbl1);
+
+            const lblPlusX = createAxisLabelSprite('|+⟩ (+X)', '(|0⟩+|1⟩)/√2', '#fbbf24', '#fef3c7');
+            lblPlusX.position.set(R + 0.68, 0, 0);
+            blochGroup.add(lblPlusX);
+
+            const lblMinusX = createAxisLabelSprite('|-⟩ (-X)', '(|0⟩-|1⟩)/√2', '#fbbf24', '#fef3c7');
+            lblMinusX.position.set(-R - 0.68, 0, 0);
+            blochGroup.add(lblMinusX);
+
+            const lblPlusY = createAxisLabelSprite('|+i⟩ (+Y)', '(|0⟩+i|1⟩)/√2', '#c084fc', '#f3e8ff');
+            lblPlusY.position.set(0, 0, R + 0.68);
+            blochGroup.add(lblPlusY);
+
+            const lblMinusY = createAxisLabelSprite('|-i⟩ (-Y)', '(|0⟩-i|1⟩)/√2', '#c084fc', '#f3e8ff');
+            lblMinusY.position.set(0, 0, -R - 0.68);
+            blochGroup.add(lblMinusY);
+
+            // =========================================================================
+            // LUMINOUS QUANTUM STATE VECTOR |ψ⟩ ARROW & PROJECTION GUIDES
+            // =========================================================================
+            stateArrowShaft = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.036, 0.036, R - 0.24, 16),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            blochGroup.add(stateArrowShaft);
+
+            stateArrowHead = new THREE.Mesh(
+                new THREE.ConeGeometry(0.095, 0.26, 20),
+                new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+            );
+            blochGroup.add(stateArrowHead);
+
+            // Probability Halo Orb at State Tip
+            tipCoreMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.085, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            blochGroup.add(tipCoreMesh);
+
+            tipHaloMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.19, 24, 24),
+                new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.35 })
+            );
+            blochGroup.add(tipHaloMesh);
+
+            // Dashed Projection Lines (to Z-axis and Equatorial XY Plane)
+            const dashMat = new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.08, gapSize: 0.06, transparent: true, opacity: 0.7 });
+            projZLine = new THREE.Line(new THREE.BufferGeometry(), dashMat);
+            projXYLine = new THREE.Line(new THREE.BufferGeometry(), dashMat);
+            projRadiusLine = new THREE.Line(new THREE.BufferGeometry(), dashMat);
+            blochGroup.add(projZLine, projXYLine, projRadiusLine);
+
+            // Wavefunction Collapse Ripple Ring
+            collapseRippleMesh = new THREE.Mesh(
+                new THREE.RingGeometry(0.12, 0.22, 48),
+                new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
+            );
+            collapseRippleMesh.rotation.x = Math.PI / 2;
+            blochGroup.add(collapseRippleMesh);
+
+            // =========================================================================
+            // CLASSICAL BIT CAPSULE (Shown alongside in "Compare Bit vs Qubit" mode)
+            // =========================================================================
+            classicalGroup = new THREE.Group();
+            classicalGroup.position.set(-2.35, 0, 0);
+            classicalGroup.visible = false;
+            scene.add(classicalGroup);
+
+            const tube = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.45, 0.45, R * 2, 24, 1, true),
+                new THREE.MeshPhongMaterial({ color: 0x64748b, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+            );
+            classicalGroup.add(tube);
+
+            classicalCapsuleMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.36, 24, 24),
+                new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6 })
+            );
+            classicalCapsuleMesh.position.set(0, R * 0.78, 0);
+            classicalGroup.add(classicalCapsuleMesh);
+
+            const clTitle = createAxisLabelSprite('CLASSICAL BIT', 'Strictly 0 OR 1', '#f59e0b', '#fef3c7');
+            clTitle.position.set(0, R + 0.42, 0);
+            classicalGroup.add(clTitle);
+
+            // =========================================================================
+            // 3D METALLIC ACADEMIC PLAQUE AT BOTTOM FRONT
+            // =========================================================================
+            const plaque = new THREE.Mesh(
+                new THREE.PlaneGeometry(4.4, 0.62),
+                new THREE.MeshBasicMaterial({ map: createCreatorPlaqueTexture(), transparent: true })
+            );
+            plaque.position.set(0, -2.08, 2.25);
+            plaque.rotation.x = -0.35;
+            scene.add(plaque);
+
+            // Initialize Smooth State Vector
+            const initXYZ = anglesToBlochXYZ(qState.thetaDeg, qState.phiDeg);
+            qState.animVector = new THREE.Vector3(initXYZ.bx, initXYZ.bz, initXYZ.by).normalize();
+            qState.targetVector = qState.animVector.clone();
+            updateStateArrowGeometry();
+        }
+
+        function updateStateArrowGeometry() {
+            if (!qState.animVector || !stateArrowShaft) return;
+            const R = 1.65;
+            const dir = qState.animVector.clone().normalize();
+            const tipPos = dir.clone().multiplyScalar(R);
+
+            // Orient Shaft from origin to (R - 0.24)
+            const shaftLen = R - 0.22;
+            stateArrowShaft.position.copy(dir).multiplyScalar(shaftLen * 0.5);
+            stateArrowShaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+
+            // Orient Cone Arrowhead at tip
+            stateArrowHead.position.copy(dir).multiplyScalar(R - 0.12);
+            stateArrowHead.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+
+            // Tip Core & Halo
+            tipCoreMesh.position.copy(tipPos);
+            tipHaloMesh.position.copy(tipPos);
+
+            // Update Projection Lines:
+            // 1. Tip -> Z-axis (0, tipPos.y, 0)
+            projZLine.geometry.setFromPoints([tipPos, new THREE.Vector3(0, tipPos.y, 0)]);
+            projZLine.computeLineDistances();
+
+            // 2. Tip -> Equatorial XZ plane (tipPos.x, 0, tipPos.z)
+            const eqFoot = new THREE.Vector3(tipPos.x, 0, tipPos.z);
+            projXYLine.geometry.setFromPoints([tipPos, eqFoot]);
+            projXYLine.computeLineDistances();
+
+            // 3. Origin -> Equatorial foot
+            projRadiusLine.geometry.setFromPoints([new THREE.Vector3(0, 0, 0), eqFoot]);
+            projRadiusLine.computeLineDistances();
+        }
+
+        /**
+         * ============================================================================
+         * LIVE TELEMETRY, DIRAC KET, MATRIX FORM & BORN RULE PROBABILITY UPDATES
+         * ============================================================================
+         */
+        function formatSigned(val, decimals = 4) {
+            const v = Math.abs(val) < 1e-6 ? 0 : val;
+            return (v >= 0 ? '+' : '-') + Math.abs(v).toFixed(decimals);
+        }
+
+        function updateQuantumTelemetry() {
+            const th = qState.thetaDeg * DEG2RAD;
+            const ph = qState.phiDeg * DEG2RAD;
+
+            const alpha = Math.cos(th / 2);
+            const sinHalf = Math.sin(th / 2);
+            const betaRe = sinHalf * Math.cos(ph);
+            const betaIm = sinHalf * Math.sin(ph);
+
+            const p0 = alpha * alpha;
+            const p1 = sinHalf * sinHalf;
+
+            // Update Angle Labels
+            document.getElementById('thetaValLabel').textContent = `${qState.thetaDeg.toFixed(0)}° (${(qState.thetaDeg / 180).toFixed(2)}π)`;
+            document.getElementById('phiValLabel').textContent = `${qState.phiDeg.toFixed(0)}° (${(qState.phiDeg / 180).toFixed(2)}π)`;
+
+            // Update Dirac Ket Display
+            const aStr = (Math.abs(alpha) < 1e-5 ? 0 : alpha).toFixed(3);
+            const bReStr = (Math.abs(betaRe) < 1e-5 ? 0 : betaRe).toFixed(3);
+            const bImSign = betaIm >= -1e-5 ? '+' : '-';
+            const bImAbs = (Math.abs(betaIm) < 1e-5 ? 0 : Math.abs(betaIm)).toFixed(3);
+
+            document.getElementById('diracKetDisplay').textContent =
+                `|ψ⟩ = ${aStr}|0⟩ + (${bReStr} ${bImSign} ${bImAbs}i)|1⟩`;
+
+            // Update 2x1 Column Vector
+            document.getElementById('vecAlpha').textContent = `α = ${(Math.abs(alpha) < 1e-5 ? 0 : alpha).toFixed(4)}`;
+            document.getElementById('vecBeta').textContent = `β = ${(Math.abs(betaRe) < 1e-5 ? 0 : betaRe).toFixed(4)} ${bImSign} ${(Math.abs(betaIm) < 1e-5 ? 0 : Math.abs(betaIm)).toFixed(4)}i`;
+
+            // Update 2x2 Density Matrix ρ = |ψ⟩⟨ψ| = [[|α|², αβ*], [α*β, |β|²]]
+            const offRe = alpha * betaRe;
+            const offIm = -alpha * betaIm; // α is real non-negative, so αβ* = α(Re - i Im)
+            const offImSign = offIm >= -1e-5 ? '+' : '-';
+            const conjImSign = (-offIm) >= -1e-5 ? '+' : '-';
+
+            document.getElementById('rhoRow0').textContent =
+                `[ ${p0.toFixed(3)} , ${offRe.toFixed(3)}${offImSign}${Math.abs(offIm).toFixed(2)}i ]`;
+            document.getElementById('rhoRow1').textContent =
+                `[ ${offRe.toFixed(3)}${conjImSign}${Math.abs(offIm).toFixed(2)}i , ${p1.toFixed(3)} ]`;
+
+            // Update Born Rule Probability Bars
+            const pct0 = (p0 * 100).toFixed(1);
+            const pct1 = (p1 * 100).toFixed(1);
+            document.getElementById('prob0Text').textContent = `${pct0}%`;
+            document.getElementById('prob1Text').textContent = `${pct1}%`;
+            document.getElementById('prob0Bar').style.width = `${pct0}%`;
+            document.getElementById('prob1Bar').style.width = `${pct1}%`;
+
+            // Update HUD State Badge
+            const badge = document.getElementById('hudStateBadge');
+            if (qState.thetaDeg < 1.0) {
+                badge.textContent = 'STATE: |0⟩ BASIS POLE';
+                badge.className = 'pointer-events-none px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 font-mono-tech text-xs font-bold shadow';
+            } else if (qState.thetaDeg > 179.0) {
+                badge.textContent = 'STATE: |1⟩ BASIS POLE';
+                badge.className = 'pointer-events-none px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/60 text-rose-200 font-mono-tech text-xs font-bold shadow';
+            } else if (Math.abs(qState.thetaDeg - 90) < 1.5) {
+                badge.textContent = `STATE: EQUAL SUPERPOSITION (φ=${Math.round(qState.phiDeg)}°)`;
+                badge.className = 'pointer-events-none px-3 py-1 rounded-lg bg-violet-500/20 border border-violet-400/60 text-violet-200 font-mono-tech text-xs font-bold shadow';
+            } else {
+                badge.textContent = `STATE: COHERENT SUPERPOSITION (θ=${Math.round(qState.thetaDeg)}°)`;
+                badge.className = 'pointer-events-none px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 font-mono-tech text-xs font-bold shadow';
+            }
+        }
+
+        function updateHistogramUI() {
+            const total = qState.shots0 + qState.shots1;
+            document.getElementById('totalShotsCount').textContent = total;
+            const p0 = total > 0 ? ((qState.shots0 / total) * 100).toFixed(1) : '0';
+            const p1 = total > 0 ? ((qState.shots1 / total) * 100).toFixed(1) : '0';
+            document.getElementById('histCount0').textContent = `${qState.shots0} (${p0}%)`;
+            document.getElementById('histCount1').textContent = `${qState.shots1} (${p1}%)`;
+        }
+
+        function triggerWavefunctionCollapse(singleShot = true) {
+            const th = qState.thetaDeg * DEG2RAD;
+            const p0 = Math.pow(Math.cos(th / 2), 2);
+
+            if (singleShot) {
+                // Save current superposition so user can restore it anytime
+                if (qState.thetaDeg > 1 && qState.thetaDeg < 179) {
+                    qState.preCollapseTheta = qState.thetaDeg;
+                    qState.preCollapsePhi = qState.phiDeg;
+                }
+                const outcome = Math.random() < p0 ? 0 : 1;
+                if (outcome === 0) qState.shots0++;
+                else qState.shots1++;
+
+                // Snap state vector to collapsed pole |0⟩ or |1⟩
+                setQuantumAngles(outcome === 0 ? 0 : 180, qState.phiDeg, false);
+
+                // Trigger visual ripple burst in 3D scene
+                collapseRippleScale = 0.25;
+                if (collapseRippleMesh) {
+                    collapseRippleMesh.material.color.setHex(outcome === 0 ? 0x00f0ff : 0xf43f5e);
+                    collapseRippleMesh.material.opacity = 0.95;
+                }
+
+                document.getElementById('collapseStatusBox').innerHTML =
+                    `<strong class="${outcome === 0 ? 'text-cyan-300' : 'text-rose-300'}">Wavefunction Collapsed to |${outcome}⟩!</strong> Quantum superposition projected irreversibly onto the Z-axis eigenstate. Click <em>Reset Superposition</em> to restore.`;
+            } else {
+                // Run 100 Monte Carlo projective measurements from current state without losing state
+                let hits0 = 0;
+                for (let i = 0; i < 100; i++) {
+                    if (Math.random() < p0) hits0++;
+                }
+                qState.shots0 += hits0;
+                qState.shots1 += (100 - hits0);
+
+                collapseRippleScale = 0.25;
+                if (collapseRippleMesh) {
+                    collapseRippleMesh.material.color.setHex(0xc084fc);
+                    collapseRippleMesh.material.opacity = 0.9;
+                }
+
+                document.getElementById('collapseStatusBox').innerHTML =
+                    `<strong class="text-violet-300">100-Shot Ensemble Complete:</strong> Measured <strong>|0⟩: ${hits0}</strong> and <strong>|1⟩: ${100 - hits0}</strong>, converging toward Born's Rule (P(0)=${(p0 * 100).toFixed(1)}%).`;
+            }
+
+            updateHistogramUI();
+        }
+
+        /**
+         * ============================================================================
+         * BOTTOM CURRICULUM MODULE CONTENT RENDERER
+         * ============================================================================
+         */
+        function renderCurriculumModule() {
+            const box = document.getElementById('moduleTheoryContainer');
+            if (!box) return;
+
+            if (qState.activeTab === 'bitvsqubit') {
+                const n = qState.numQubitsDemo;
+                const statesCount = Math.pow(2, n).toLocaleString();
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-cyan-300 mb-1">1. Classical Bit vs. Quantum Bit (ℂ² Hilbert Space)</h4>
+                            <p>
+                                A classical bit is restricted to two discrete voltage states: <strong>0</strong> or <strong>1</strong>. A Qubit is a two-level quantum mechanical system described by a unit vector in a 2D complex Hilbert space: <strong>|ψ⟩ = α|0⟩ + β|1⟩</strong> where <strong>|α|² + |β|² = 1</strong>.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-amber-500/30 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-amber-300">2. Exponential Hilbert Space Scaling (2<sup>N</sup>)</h4>
+                                    <span class="font-mono-tech font-bold text-emerald-300">N = ${n} Qubits → ${statesCount} States</span>
+                                </div>
+                                <p class="mt-1">
+                                    While <em>N</em> classical bits hold only <strong>1</strong> of 2<sup>N</sup> combinations at a time, <em>N</em> entangled qubits exist in a simultaneous superposition of all <strong>2<sup>N</sup></strong> basis states!
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="font-mono-tech text-[11px] text-slate-400">N=1</span>
+                                <input id="nQubitSlider" type="range" min="1" max="20" step="1" value="${n}" class="flex-grow">
+                                <span class="font-mono-tech text-[11px] text-slate-400">N=20</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('nQubitSlider').addEventListener('input', (e) => {
+                    qState.numQubitsDemo = parseInt(e.target.value, 10);
+                    renderCurriculumModule();
+                });
+            } else if (qState.activeTab === 'bloch') {
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-amber-300 mb-1">1. Why Half-Angle (θ/2) Appears in |ψ⟩</h4>
+                            <p>
+                                Orthogonal states <strong>|0⟩</strong> and <strong>|1⟩</strong> have zero inner product (⟨0|1⟩ = 0), yet they sit <strong>180° apart</strong> at opposite poles of the Bloch sphere. Using <strong>cos(θ/2)</strong> and <strong>sin(θ/2)</strong> maps θ = 180° cleanly onto |1⟩.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-cyan-300 mb-1">2. Global Phase vs. Relative Phase (φ)</h4>
+                            <p>
+                                Multiplying |ψ⟩ by a global phase <em>e<sup>iγ</sup></em> leaves all measurement probabilities unchanged. However, the <strong>relative azimuthal phase φ</strong> between |0⟩ and |1⟩ governs quantum interference (e.g., distinguishing |+⟩ from |-⟩).
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (qState.activeTab === 'gates') {
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-violet-300 mb-1">1. Unitary Evolutions (U†U = I) &amp; Reversibility</h4>
+                            <p>
+                                By the Schrödinger equation, closed quantum operations must be <strong>unitary</strong> (norm-preserving and strictly reversible). Geometrically, every single-qubit gate corresponds to a rigid <strong>3D rotation</strong> on the Bloch sphere.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-amber-300 mb-1">2. Hadamard (H) &amp; Pauli (X, Y, Z) Gates</h4>
+                            <p>
+                                The <strong>Pauli-X</strong> gate acts as a quantum NOT (180° rotation around X), while the <strong>Hadamard gate H = (X + Z)/√2</strong> transforms deterministic basis states |0⟩ and |1⟩ into equal superposition states |+⟩ and |-⟩.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-300 mb-1">1. Physical Qubit Hardware Realizations</h4>
+                            <p>
+                                Engineers build qubits using <strong>Superconducting Transmon Circuits</strong> (Josephson junctions at ~15 mK), <strong>Trapped Ions</strong> (laser-addressed atomic hyperfine levels), <strong>Silicon Spin Qubits</strong>, and <strong>Photonic Polarization</strong>.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-rose-300 mb-1">2. Decoherence: T₁ Energy Relaxation &amp; T₂ Dephasing</h4>
+                            <p>
+                                Coupling to environmental noise causes excited states |1⟩ to decay to |0⟩ over time <strong>T₁</strong>, while phase fluctuations scramble the azimuthal angle φ over time <strong>T₂</strong>—requiring cryogenic shielding and Quantum Error Correction.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function initEventListeners() {
+            // Sliders
+            document.getElementById('thetaSlider').addEventListener('input', (e) => {
+                setQuantumAngles(parseFloat(e.target.value), qState.phiDeg, true);
+            });
+            document.getElementById('phiSlider').addEventListener('input', (e) => {
+                setQuantumAngles(qState.thetaDeg, parseFloat(e.target.value), true);
+            });
+
+            // Unitary Quantum Gates
+            document.querySelectorAll('.gate-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyUnitaryGate(btn.dataset.gate);
+                });
+            });
+
+            // Canonical Basis States
+            const BASIS_MAP = {
+                '0':  [0, 0],
+                '1':  [180, 0],
+                '+':  [90, 0],
+                '-':  [90, 180],
+                '+i': [90, 90],
+                '-i': [90, 270]
+            };
+            document.querySelectorAll('.basis-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pair = BASIS_MAP[btn.dataset.basis];
+                    if (pair) setQuantumAngles(pair[0], pair[1], true);
+                });
+            });
+
+            // Measurement & Reset
+            document.getElementById('btnMeasureSingle').addEventListener('click', () => triggerWavefunctionCollapse(true));
+            document.getElementById('btnMeasure100').addEventListener('click', () => triggerWavefunctionCollapse(false));
+            document.getElementById('btnResetSuperposition').addEventListener('click', () => {
+                setQuantumAngles(qState.preCollapseTheta, qState.preCollapsePhi, true);
+                document.getElementById('collapseStatusBox').innerHTML =
+                    '<strong>Superposition Restored:</strong> Coherent quantum state re-prepared on the Bloch Sphere.';
+            });
+            document.getElementById('btnClearHistogram').addEventListener('click', () => {
+                qState.shots0 = 0;
+                qState.shots1 = 0;
+                updateHistogramUI();
+            });
+
+            // Larmor Precession Toggle
+            document.getElementById('btnPrecession').addEventListener('click', (e) => {
+                qState.precession = !qState.precession;
+                e.target.textContent = qState.precession ? '↻ Larmor Precession: ON' : '↻ Larmor Precession: OFF';
+                e.target.className = qState.precession
+                    ? 'px-3 py-1 rounded-lg bg-violet-500/30 border border-violet-400 text-violet-100 font-mono-tech text-[11px] font-bold transition shadow'
+                    : 'px-3 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-violet-500/50 text-violet-200 font-mono-tech text-[11px] font-bold transition shadow';
+            });
+
+            // Camera Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.cam;
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        const act = b === btn;
+                        b.className = act
+                            ? 'cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition'
+                            : 'cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+                    });
+                    const preset = CAMERA_PRESETS[key];
+                    if (preset) {
+                        qState.compareMode = preset.compare;
+                        if (classicalGroup) classicalGroup.visible = preset.compare;
+                        if (blochGroup) blochGroup.position.x = preset.compare ? 1.35 : 0.0;
+                        camTween = {
+                            pos: new THREE.Vector3(...preset.pos),
+                            target: new THREE.Vector3(...preset.target)
+                        };
+                    }
+                });
+            });
+
+            // Curriculum Module Tabs
+            document.querySelectorAll('.module-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    qState.activeTab = btn.dataset.tab;
+                    document.querySelectorAll('.module-tab').forEach(b => {
+                        const act = b === btn;
+                        b.className = act
+                            ? 'module-tab active text-left p-2.5 rounded-xl border transition-all bg-cyan-500/20 border-cyan-400'
+                            : 'module-tab text-left p-2.5 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-slate-600';
+                    });
+                    renderCurriculumModule();
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 60FPS ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastTime = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+            lastTime = now;
+
+            // Optional Larmor Precession around Z-axis
+            if (qState.precession) {
+                setQuantumAngles(qState.thetaDeg, qState.phiDeg + dt * 65, true);
+            }
+
+            // Smooth Slerp-like interpolation of 3D Bloch State Vector
+            if (qState.animVector && qState.targetVector) {
+                qState.animVector.lerp(qState.targetVector, 0.14).normalize();
+                updateStateArrowGeometry();
+            }
+
+            // Pulsing Quantum Probability Halo at Vector Tip
+            if (tipHaloMesh) {
+                const pulse = 1.0 + 0.22 * Math.sin(now * 0.005);
+                tipHaloMesh.scale.set(pulse, pulse, pulse);
+            }
+
+            // Wavefunction Collapse Ripple Expansion
+            if (collapseRippleMesh && collapseRippleMesh.material.opacity > 0.01) {
+                collapseRippleScale += dt * 4.2;
+                collapseRippleMesh.scale.set(collapseRippleScale, collapseRippleScale, 1);
+                collapseRippleMesh.material.opacity = Math.max(0, collapseRippleMesh.material.opacity - dt * 1.1);
+            }
+
+            // Classical Bit Capsule discrete toggle animation in Compare Mode
+            if (qState.compareMode && classicalCapsuleMesh) {
+                const snapState = Math.floor(now * 0.0008) % 2 === 0 ? 1.28 : -1.28;
+                classicalCapsuleMesh.position.y += (snapState - classicalCapsuleMesh.position.y) * 0.18;
+            }
+
+            // Camera Preset Smooth Tween
+            if (camTween && camera && controls) {
+                camera.position.lerp(camTween.pos, 0.09);
+                controls.target.lerp(camTween.target, 0.09);
+                if (camera.position.distanceTo(camTween.pos) < 0.04) {
+                    camTween = null;
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (container && renderer && camera) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        window.onload = function () {
+            initThreeScene();
+            initEventListeners();
+            renderCurriculumModule();
+            setQuantumAngles(90, 0, true); // Start in canonical |+⟩ superposition
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

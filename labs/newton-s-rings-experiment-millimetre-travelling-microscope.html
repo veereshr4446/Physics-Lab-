@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton's Rings Experiment &amp; Millimetre Travelling Microscope | Dr. Keshavamurthy K, DSCE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #060a13;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(8, 13, 25, 0.98) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.9);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 7px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #060a13;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#060a13] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#0a101f]/95 backdrop-blur-md border-b border-amber-500/25 sticky top-0 z-30 shadow-xl">
+        <div class="bg-gradient-to-r from-slate-950 via-amber-950/70 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-yellow-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0 border border-white/20">
+                    <!-- Concentric Interference Rings Icon -->
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                        <circle cx="12" cy="12" r="5.5" />
+                        <circle cx="12" cy="12" r="9.2" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                            Wave Optics &amp; Interferometry Lab • R = (D²ₙ₊ₚ − D²ₙ) / 4pλ
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Newton's Rings Experiment — Radius of Curvature &amp; Millimetre Travelling Microscope
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top Control Deck: Plano-Convex Lens Curvature Selector, Monochromatic Light Source & Travelling Microscope Micrometer -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+            <!-- Panel 1: Plano-Convex Lens Radius of Curvature (R) & Light Source -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-amber-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        1. Select Plano-Convex Lens Curvature (R)
+                    </h2>
+                    <span id="lensStatusBadge" class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">
+                        R = 1000 mm (100 cm)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-5 gap-1.5">
+                    <button data-r="500" class="lens-r-btn py-2 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center">
+                        <div>R = 500</div>
+                        <div class="text-[9.5px] text-slate-400">50 cm</div>
+                    </button>
+                    <button data-r="750" class="lens-r-btn py-2 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center">
+                        <div>R = 750</div>
+                        <div class="text-[9.5px] text-slate-400">75 cm</div>
+                    </button>
+                    <button data-r="1000" class="lens-r-btn active py-2 px-1 rounded-xl bg-amber-500/25 border-2 border-amber-400 text-white font-extrabold text-[11px] transition text-center shadow-md shadow-amber-500/15">
+                        <div>R = 1000</div>
+                        <div class="text-[9.5px] text-amber-300">100 cm</div>
+                    </button>
+                    <button data-r="1500" class="lens-r-btn py-2 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center">
+                        <div>R = 1500</div>
+                        <div class="text-[9.5px] text-slate-400">150 cm</div>
+                    </button>
+                    <button data-r="unknown" class="lens-r-btn py-2 px-1 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 border border-fuchsia-500/50 text-fuchsia-200 font-extrabold text-[11px] transition text-center">
+                        <div>Unknown</div>
+                        <div class="text-[9.5px] text-fuchsia-300">R = ? mm</div>
+                    </button>
+                </div>
+
+                <!-- Monochromatic Source Selector -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 text-[11px]">
+                    <span class="text-slate-400 font-semibold">Monochromatic Source (λ):</span>
+                    <div class="flex items-center gap-1.5 font-mono-tech">
+                        <button data-lambda="589.3" class="lambda-btn active px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold">
+                            Na 589.3 nm
+                        </button>
+                        <button data-lambda="546.1" class="lambda-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold">
+                            Hg 546.1 nm
+                        </button>
+                        <button data-lambda="632.8" class="lambda-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold">
+                            He-Ne 632.8 nm
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Travelling Microscope Carriage & Micrometer Screw Drive (Calibrated in mm) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-sky-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                        2. Travelling Microscope Carriage (mm)
+                    </h2>
+                    <span class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 font-bold">
+                        LC = 0.01 mm
+                    </span>
+                </div>
+
+                <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-300 font-semibold">Horizontal Position (x):</span>
+                        <span id="carriagePosReadout" class="font-mono-tech font-extrabold text-amber-300 text-sm">15.00 mm</span>
+                    </div>
+                    <input id="carriageSlider" type="range" min="5.00" max="25.00" step="0.01" value="15.00" class="w-full">
+                    <div class="grid grid-cols-4 gap-1.5 font-mono-tech text-[11px]">
+                        <button id="btnStepMinus10" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700">-0.10 mm</button>
+                        <button id="btnStepMinus01" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold border border-slate-700">-0.01 mm</button>
+                        <button id="btnStepPlus01" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold border border-slate-700">+0.01 mm</button>
+                        <button id="btnStepPlus10" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700">+0.10 mm</button>
+                    </div>
+                </div>
+
+                <!-- Quick Ring Alignment Helper for Students -->
+                <div class="flex items-center justify-between gap-1.5 text-[11px]">
+                    <span class="text-slate-400 font-semibold shrink-0">Align Ring n:</span>
+                    <select id="ringSelectDropdown" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono-tech text-xs text-white font-bold">
+                        <option value="1">Ring n = 1</option>
+                        <option value="2">Ring n = 2</option>
+                        <option value="3" selected>Ring n = 3</option>
+                        <option value="4">Ring n = 4</option>
+                        <option value="5">Ring n = 5</option>
+                        <option value="6">Ring n = 6</option>
+                        <option value="7">Ring n = 7</option>
+                        <option value="8">Ring n = 8</option>
+                    </select>
+                    <button id="btnSnapLeft" class="px-2 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-extrabold transition">
+                        Snap Left (Lₙ)
+                    </button>
+                    <button id="btnSnapRight" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-extrabold transition">
+                        Snap Right (Rₙ)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 3: Live Millimetre Vernier Scale Readout & Recording Actions -->
+            <div class="lg:col-span-3 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2 border-t-2 border-t-emerald-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        3. Vernier Reading (mm)
+                    </h2>
+                    <button id="btnAutoMeasureAll" class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow">
+                        ⚡ Auto-Measure 1–8
+                    </button>
+                </div>
+
+                <div class="bg-[#050811] border border-slate-800 rounded-xl p-2 font-mono-tech text-[11px] space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Main Scale (MSR):</span>
+                        <span id="msrText" class="text-white font-bold">15.00 mm</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Vernier Coinc. (VSC):</span>
+                        <span id="vscText" class="text-sky-300 font-bold">0 div (0.00 mm)</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-800 pt-1">
+                        <span class="text-amber-300 font-bold">Total (MSR + VSC×0.01):</span>
+                        <span id="totalReadingText" class="text-amber-300 font-extrabold text-xs">15.00 mm</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnRecordLeft" class="py-1.5 px-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] transition">
+                        Record Left (Lₙ)
+                    </button>
+                    <button id="btnRecordRight" class="py-1.5 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
+                        Record Right (Rₙ)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Stage: 3D Travelling Microscope & Air-Film Wedge (Left) + Dual Synchronized 2D Eyepiece & mm Vernier Scale (Right) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- Left 6 Columns: Three.js 3D Travelling Microscope & Plano-Convex Lens Wedge Apparatus -->
+            <div class="lg:col-span-6 lab-panel rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white">
+                            3D Travelling Microscope &amp; Air-Film Wedge Apparatus
+                        </h2>
+                    </div>
+
+                    <!-- Camera Angle Presets -->
+                    <div class="flex flex-wrap items-center gap-1 text-[10.5px]">
+                        <button data-cam="overview" class="cam-btn px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition">
+                            Apparatus
+                        </button>
+                        <button data-cam="wedge" class="cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Lens Wedge
+                        </button>
+                        <button data-cam="toprings" class="cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Top Rings
+                        </button>
+                        <button data-cam="scale3d" class="cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            mm Rail
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-[460px] sm:h-[515px] bg-[#050811]">
+                    <div id="threeNewtonContainer" class="w-full h-full"></div>
+
+                    <!-- Top-Left Live Air-Film Interference HUD -->
+                    <div class="pointer-events-none absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 font-mono-tech text-[11px] space-y-0.5 shadow-lg max-w-[265px]">
+                        <div class="text-amber-300 font-bold" id="hudLensLabel">Plano-Convex Lens: R = 1000 mm</div>
+                        <div class="text-slate-300">Radial Offset r = |x − x₀|: <span id="hudRadialR" class="text-cyan-300 font-bold">0.00 mm</span></div>
+                        <div class="text-slate-300">Air Film Thickness t = r²/2R: <span id="hudFilmThick" class="text-emerald-300 font-bold">0.000 μm</span></div>
+                        <div class="text-slate-400 text-[10px]">Path Diff: 2μt + λ/2 (π phase shift)</div>
+                    </div>
+
+                    <!-- Prominent Creator Attribution Plaque inside 3D Viewport -->
+                    <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-md border border-amber-400/60 rounded-lg px-3.5 py-1 text-center shadow-lg">
+                        <span class="text-[11px] sm:text-xs font-extrabold text-amber-300 tracking-wide">
+                            Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 6 Columns: Synchronized Travelling Microscope Eyepiece View + Magnified Millimetre Vernier Scale -->
+            <div class="lg:col-span-6 flex flex-col gap-4">
+
+                <!-- View A: Travelling Microscope Eyepiece Field of View with Cross-Wire -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Travelling Microscope Eyepiece View &amp; Cross-Wire (+)
+                        </h3>
+                        <span id="eyepieceRingStatus" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold">
+                            Center Dark Spot (n = 0, t = 0)
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[225px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="eyepieceCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- View B: Magnified Travelling Microscope Millimetre Vernier Scale (0.5 mm Main Scale + 50-Div Vernier, LC = 0.01 mm) -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                            Magnified Travelling Microscope Scale (Calibrated in mm • LC = 0.01 mm)
+                        </h3>
+                        <span id="scaleLiveBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">
+                            x = 15.00 mm
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[215px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="vernierScaleCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Section: Observation Table & D_n^2 vs. Ring Number (n) Linear Plot + Curriculum Modules -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Observation Table & Radius of Curvature Calculation (7 Cols) -->
+            <div class="lg:col-span-7 lab-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                            Travelling Microscope Observation Table (All Readings in mm)
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Center of ring pattern is at x₀ = 15.00 mm • Step p = 3 rings for R = (D²ₙ₊₃ − D²ₙ) / (4 × 3 × λ)
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btnClearTable" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-[11px] font-bold transition">
+                            Clear Table
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse font-mono-tech text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-[10px] uppercase text-slate-400">
+                                <th class="py-2 px-1.5">Ring n</th>
+                                <th class="py-2 px-1.5 text-cyan-300">Left Lₙ (mm)</th>
+                                <th class="py-2 px-1.5 text-emerald-300">Right Rₙ (mm)</th>
+                                <th class="py-2 px-1.5 text-white">Diam Dₙ (mm)</th>
+                                <th class="py-2 px-1.5 text-amber-300">Dₙ² (mm²)</th>
+                                <th class="py-2 px-1.5 text-fuchsia-300">D²ₙ₊₃ − D²ₙ (mm²)</th>
+                                <th class="py-2 px-1.5 text-sky-300">Calc R (mm)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="newtonTableBody" class="divide-y divide-slate-800/80 text-[11px]">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Final Calculated Radius of Curvature Result Banner -->
+                <div class="bg-gradient-to-r from-amber-950/45 via-slate-900 to-sky-950/45 border border-amber-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono-tech text-xs">
+                    <div>
+                        <span class="text-slate-400">Mean Experimental Radius of Curvature (R):</span>
+                        <div id="meanRResultText" class="text-amber-300 font-extrabold text-sm mt-0.5">
+                            Record ring diameters (or click "Auto-Measure 1–8") to compute R
+                        </div>
+                    </div>
+                    <div id="errorRBadge" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-emerald-300 font-bold text-[11px]">
+                        Formula: R = (D²ₙ₊ₚ − D²ₙ) / 4pλ
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: D_n^2 vs. Ring Number (n) Graph & Curriculum Modules -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- Linear Plot of D_n^2 (mm^2) vs Ring Number (n) -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Graph: Dₙ² (mm²) vs. Dark Ring Number (n)
+                        </h3>
+                        <span id="slopeRBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">
+                            Slope = 4Rλ
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[185px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="dnSquarePlotCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Engineering Curriculum & Viva-Voce Modules -->
+                <div class="lab-panel rounded-2xl p-3.5 flex flex-col gap-2.5">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button data-tab="0" class="theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition">
+                            01 • Air-Film Wedge &amp; Phase Shift
+                        </button>
+                        <button data-tab="1" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            02 • mm Travelling Microscope LC
+                        </button>
+                        <button data-tab="2" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            03 • Derivation of R Formula
+                        </button>
+                        <button data-tab="3" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            04 • Engineering Viva-Voce Q&amp;A
+                        </button>
+                    </div>
+                    <div id="theoryContentBox" class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-[11.5px] text-slate-200 space-y-1.5 leading-relaxed min-h-[155px]">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * NEWTON'S RINGS EXPERIMENT — RADIUS OF CURVATURE & MILLIMETRE TRAVELLING MICROSCOPE
+         * Interactive 3D & 2D Engineering Physics Laboratory
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        const THEORY_MODULES = [
+            {
+                title: '01 • Wedge-Shaped Air Film & Stokes Phase Reversal',
+                html: `
+                    <p><strong class="text-amber-300">Formation of Interference Fringes:</strong> When a plano-convex lens of large radius of curvature <span class="font-mono-tech">R</span> rests on an optically flat glass plate, a thin air film of radially increasing thickness <span class="font-mono-tech">t = r² / (2R)</span> is enclosed between them.</p>
+                    <p>Monochromatic light reflected from the top surface of the denser glass plate undergoes an abrupt <strong class="text-cyan-300">π phase shift (λ/2 path difference)</strong>, whereas reflection from the bottom of the lens occurs without phase change. Thus, at the point of contact (<span class="font-mono-tech">t = 0</span>), destructive interference produces a <strong>central dark spot</strong>.</p>
+                `
+            },
+            {
+                title: '02 • Travelling Microscope Vernier Scale in Millimetres (mm)',
+                html: `
+                    <p><strong class="text-sky-300">Least Count Calculation:</strong> On standard engineering travelling microscopes calibrated in millimetres:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-amber-300 font-bold">
+                        1 MSD = 0.5 mm &nbsp;|&nbsp; 50 VSD = 49 MSD &nbsp;⟹&nbsp; LC = 0.5 mm / 50 = 0.01 mm
+                    </p>
+                    <p><strong class="text-emerald-300">Reading Formula:</strong> <span class="font-mono-tech">Total Reading (mm) = MSR + (VSC × 0.01 mm)</span>, where <span class="font-mono-tech">MSR</span> is the Main Scale reading just preceding the zero mark of the Vernier scale, and <span class="font-mono-tech">VSC</span> is the coinciding Vernier division.</p>
+                `
+            },
+            {
+                title: '03 • Derivation of Radius of Curvature R = (D²ₙ₊ₚ − D²ₙ) / 4pλ',
+                html: `
+                    <p>For the <span class="font-mono-tech">n</span>-th dark ring, <span class="font-mono-tech">2μt = nλ</span> (with <span class="font-mono-tech">μ = 1</span> for air). Substituting <span class="font-mono-tech">t = rₙ² / (2R)</span> and diameter <span class="font-mono-tech">Dₙ = 2rₙ</span> gives:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-cyan-300 font-bold">
+                        Dₙ² = 4 n R λ &nbsp;&nbsp;and&nbsp;&nbsp; Dₙ₊ₚ² = 4 (n + p) R λ
+                    </p>
+                    <p>Subtracting eliminates any slight dust/imperfection offset at the center: <span class="font-mono-tech text-amber-300 font-bold">R = (Dₙ₊ₚ² − Dₙ²) / (4 p λ)</span>.</p>
+                `
+            },
+            {
+                title: '04 • Engineering Applications & Viva-Voce Questions',
+                html: `
+                    <p><strong class="text-amber-300">Q1: Why are Newton's rings circular while air-wedge fringes are straight lines?</strong><br>
+                    <span class="text-slate-300">A: Because loci of constant air-film thickness t = r²/(2R) around the point of contact are concentric circles of radius r.</span></p>
+                    <p><strong class="text-cyan-300">Q2: How does the ring diameter change if a lens of larger R is used?</strong><br>
+                    <span class="text-slate-300">A: Since Dₙ = √(4nRλ), a flatter lens (larger R) increases air-film wedge breadth, making the concentric rings wider and farther apart.</span></p>
+                `
+            }
+        ];
+
+        // Unknown Lens Pool (True R in mm, revealed upon experimental calculation)
+        const UNKNOWN_R_POOL = [650, 850, 1150, 1250];
+
+        // Lab Simulation State
+        const labState = {
+            selectedPreset: '1000',     // '500' | '750' | '1000' | '1500' | 'unknown'
+            trueRadiusMm: 1000,         // Actual R in millimetres
+            unknownTrueRadiusMm: 850,   // Secret R for the Unknown Lens mode
+            wavelengthNm: 589.3,        // Sodium D-line default (nm)
+            centerPosMm: 15.00,         // Optical center x0 on travelling microscope scale (mm)
+            carriagePosMm: 15.00,       // Current horizontal carriage position x (mm)
+            measurements: {},           // Map: ring n (1..8) -> { leftMm: number|null, rightMm: number|null }
+            meanCalculatedRMm: null,
+            slope4RLambda: null
+        };
+
+        /**
+         * Get active wavelength in millimetres (1 nm = 1e-6 mm)
+         */
+        function getLambdaMm() {
+            return labState.wavelengthNm * 1e-6;
+        }
+
+        /**
+         * Get light source color palette for 2D & 3D rendering
+         */
+        function getLightPalette() {
+            if (Math.abs(labState.wavelengthNm - 546.1) < 1) {
+                return { css: '#10b981', rgb: [16, 185, 129], hex: 0x10b981, label: 'Mercury Green (546.1 nm)' };
+            }
+            if (Math.abs(labState.wavelengthNm - 632.8) < 1) {
+                return { css: '#ef4444', rgb: [239, 68, 68], hex: 0xef4444, label: 'He-Ne Red (632.8 nm)' };
+            }
+            return { css: '#f59e0b', rgb: [245, 158, 11], hex: 0xf59e0b, label: 'Sodium Yellow (589.3 nm)' };
+        }
+
+        /**
+         * Compute exact physical radius r_n (in mm) of the n-th dark ring:
+         * r_n = sqrt(n * R * lambda)
+         */
+        function getDarkRingRadiusMm(n) {
+            return Math.sqrt(n * labState.trueRadiusMm * getLambdaMm());
+        }
+
+        /**
+         * Compute Main Scale Reading (MSR in 0.5 mm increments) and Vernier Scale Coincidence (VSC 0..49, LC = 0.01 mm)
+         */
+        function decomposeMillimetreVernier(posMm) {
+            // Round to nearest 0.01 mm to prevent floating-point drift
+            const totalHundredths = Math.round(posMm * 100);
+            const cleanTotalMm = totalHundredths / 100;
+            const msrHalfSteps = Math.floor(totalHundredths / 50); // Each MSD = 50 hundredths (0.50 mm)
+            const msrMm = msrHalfSteps * 0.5;
+            const vscDivisions = totalHundredths - msrHalfSteps * 50; // 0 to 49 divisions
+            return {
+                totalMm: cleanTotalMm,
+                msrMm,
+                vscDivisions,
+                vernierAddMm: vscDivisions * 0.01
+            };
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D TRAVELLING MICROSCOPE & PLANO-CONVEX LENS WEDGE APPARATUS
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let carriageGroup, lensMesh, beamLightMat, incidentBeamMesh, reflectedRaysGroup;
+        let rayWaveDots = [];
+
+        function initThreeNewtonApparatus() {
+            const container = document.getElementById('threeNewtonContainer');
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 490;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050811);
+            scene.fog = new THREE.FogExp2(0x050811, 0.018);
+
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 150);
+            camera.position.set(5.4, 5.2, 8.8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.target.set(0, 2.1, 0);
+            controls.minDistance = 2.0;
+            controls.maxDistance = 22.0;
+
+            // Studio Optical Lab Lighting
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.78));
+            const keyLight = new THREE.DirectionalLight(0xf8fafc, 0.95);
+            keyLight.position.set(6, 12, 8);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.PointLight(0x38bdf8, 0.55, 22);
+            rimLight.position.set(-6, 6, -5);
+            scene.add(rimLight);
+
+            // Lab Optical Table
+            const table = new THREE.Mesh(
+                new THREE.BoxGeometry(14.5, 0.35, 8.5),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.35, roughness: 0.65 })
+            );
+            table.position.y = -0.175;
+            table.receiveShadow = true;
+            scene.add(table);
+
+            const grid = new THREE.GridHelper(30, 30, 0x1e293b, 0x0b1120);
+            grid.position.y = -0.36;
+            scene.add(grid);
+
+            build3DAcademicPlaque();
+            buildTravellingMicroscopeBaseAndRail();
+            buildOpticalSampleAndLensWedge();
+            buildTravellingMicroscopeCarriageAndOptics();
+
+            window.addEventListener('resize', () => {
+                if (!container || !renderer || !camera) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+        }
+
+        function build3DAcademicPlaque() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, 1024, 128);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 116);
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 34px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 76);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const plaque = new THREE.Mesh(
+                new THREE.BoxGeometry(6.8, 0.48, 0.12),
+                new THREE.MeshBasicMaterial({ map: tex })
+            );
+            plaque.position.set(0, 0.25, 4.05);
+            scene.add(plaque);
+        }
+
+        /**
+         * Build Heavy Cast-Iron Travelling Microscope Base & Graduated Millimetre Rail
+         */
+        function buildTravellingMicroscopeBaseAndRail() {
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.72, roughness: 0.3 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.82, roughness: 0.24 });
+
+            // Cast-iron bed
+            const bed = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.42, 3.2), baseMat);
+            bed.position.set(0, 0.21, -0.6);
+            bed.castShadow = true;
+            scene.add(bed);
+
+            // Precision Guideway Rail
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.24, 0.85), brassMat);
+            rail.position.set(0, 0.54, -1.35);
+            scene.add(rail);
+
+            // Millimetre Scale Texture along Front of Guide Rail (0 mm to 30 mm)
+            const scaleCanvas = document.createElement('canvas');
+            scaleCanvas.width = 1024;
+            scaleCanvas.height = 128;
+            const ctx = scaleCanvas.getContext('2d');
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(0, 0, 1024, 128);
+            ctx.strokeStyle = '#0f172a';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 24px monospace';
+            ctx.textAlign = 'center';
+
+            for (let mm = 0; mm <= 30; mm++) {
+                const px = 40 + (mm / 30) * 944;
+                ctx.lineWidth = mm % 5 === 0 ? 4 : 2;
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, mm % 5 === 0 ? 58 : 36);
+                ctx.stroke();
+                if (mm % 5 === 0) {
+                    ctx.fillText(`${mm}mm`, px, 96);
+                }
+            }
+            const railTex = new THREE.CanvasTexture(scaleCanvas);
+            const scaleStrip = new THREE.Mesh(
+                new THREE.PlaneGeometry(7.6, 0.22),
+                new THREE.MeshBasicMaterial({ map: railTex })
+            );
+            scaleStrip.position.set(0, 0.54, -0.92);
+            scene.add(scaleStrip);
+
+            // Micrometer Screw Drum on Right End of Guide Rail
+            const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 28), brassMat);
+            drum.rotation.z = Math.PI / 2;
+            drum.position.set(4.35, 0.54, -1.35);
+            scene.add(drum);
+        }
+
+        /**
+         * Build Optically Flat Glass Plate & Plano-Convex Lens forming Air-Film Wedge
+         */
+        function buildOpticalSampleAndLensWedge() {
+            const sampleGroup = new THREE.Group();
+            sampleGroup.position.set(0, 0.42, 0.25);
+
+            // Dark Non-Reflecting Stage Pad
+            const stagePad = new THREE.Mesh(
+                new THREE.BoxGeometry(3.4, 0.14, 2.6),
+                new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.85 })
+            );
+            stagePad.position.y = 0.07;
+            sampleGroup.add(stagePad);
+
+            // Optically Flat Glass Plate (Bottom)
+            const flatPlate = new THREE.Mesh(
+                new THREE.BoxGeometry(2.8, 0.18, 2.1),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xbae6fd,
+                    transparent: true,
+                    opacity: 0.42,
+                    roughness: 0.08,
+                    metalness: 0.05
+                })
+            );
+            flatPlate.position.y = 0.23;
+            sampleGroup.add(flatPlate);
+
+            // Plano-Convex Lens (Curved face down touching flatPlate at y = 0.32)
+            lensMesh = new THREE.Mesh(
+                buildPlanoConvexGeometry(1000),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xe0f2fe,
+                    transparent: true,
+                    opacity: 0.55,
+                    roughness: 0.06,
+                    metalness: 0.05,
+                    side: THREE.DoubleSide
+                })
+            );
+            lensMesh.position.y = 0.32;
+            sampleGroup.add(lensMesh);
+
+            // Concentric Interference Ring Glow Disc on the Air Film Plane (y = 0.325)
+            const ringTex = create3DNewtonRingTexture();
+            const ringDisc = new THREE.Mesh(
+                new THREE.CircleGeometry(1.05, 64),
+                new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, opacity: 0.88 })
+            );
+            ringDisc.rotation.x = -Math.PI / 2;
+            ringDisc.position.y = 0.325;
+            sampleGroup.add(ringDisc);
+
+            scene.add(sampleGroup);
+        }
+
+        /**
+         * Construct LatheGeometry for a Plano-Convex Lens whose curvature visually adapts to R (mm)
+         */
+        function buildPlanoConvexGeometry(radiusMm) {
+            // Exaggerated visual sagitta so students clearly see steeper vs flatter lens curvature
+            const visualSagitta = THREE.MathUtils.clamp(380 / radiusMm, 0.16, 0.62);
+            const lensRadius = 1.15;
+            const flatThickness = 0.16;
+            const points = [];
+            const segments = 24;
+
+            // Bottom convex curve from r = 0 (y = 0, point of contact) to r = lensRadius (y = visualSagitta)
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const r = t * lensRadius;
+                const y = visualSagitta * (t * t);
+                points.push(new THREE.Vector2(r, y));
+            }
+            // Outer vertical rim & flat top surface
+            points.push(new THREE.Vector2(lensRadius, visualSagitta + flatThickness));
+            points.push(new THREE.Vector2(0, visualSagitta + flatThickness));
+
+            return new THREE.LatheGeometry(points, 48);
+        }
+
+        function update3DLensCurvature() {
+            if (!lensMesh) return;
+            lensMesh.geometry.dispose();
+            lensMesh.geometry = buildPlanoConvexGeometry(labState.trueRadiusMm);
+        }
+
+        function create3DNewtonRingTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 512, 512);
+            const cx = 256, cy = 256;
+            for (let r = 240; r >= 0; r -= 2) {
+                const phase = (r / 240) * (r / 240) * 18 * Math.PI;
+                const intensity = Math.sin(phase / 2) ** 2;
+                ctx.fillStyle = `rgba(251, 191, 36, ${intensity * 0.85})`;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            return new THREE.CanvasTexture(c);
+        }
+
+        /**
+         * Build Travelling Microscope Sliding Carriage, Vertical Pillar, 45° Beam Splitter,
+         * Monochromatic Sodium Lamp, and Coherent Ray Beams
+         */
+        function buildTravellingMicroscopeCarriageAndOptics() {
+            carriageGroup = new THREE.Group();
+            carriageGroup.position.set(0, 0.66, -1.35);
+
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.82, roughness: 0.22 });
+            const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.28 });
+
+            // Sliding Vernier Carriage Saddle on the Rail
+            const saddle = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.36, 1.05), brassMat);
+            saddle.position.y = 0.18;
+            carriageGroup.add(saddle);
+
+            // Vertical Pillar Column
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.85, 24), darkMetalMat);
+            pillar.position.set(0, 2.1, 0);
+            carriageGroup.add(pillar);
+
+            // Horizontal Cantilever Arm reaching over the Plano-Convex Lens (z = +1.60 relative to rail -> z = +0.25 world)
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 1.85), brassMat);
+            arm.position.set(0, 3.45, 0.82);
+            carriageGroup.add(arm);
+
+            // Vertical Microscope Optical Tube & Eyepiece
+            const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 2.15, 28), darkMetalMat);
+            tube.position.set(0, 3.65, 1.60);
+            carriageGroup.add(tube);
+
+            const eyepiece = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.24, 0.38, 28), brassMat);
+            eyepiece.position.set(0, 4.82, 1.60);
+            carriageGroup.add(eyepiece);
+
+            const objective = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.42, 24), brassMat);
+            objective.position.set(0, 2.42, 1.60);
+            carriageGroup.add(objective);
+
+            // 45° Semi-Transparent Beam-Splitter Glass Plate below Objective (y = 1.65)
+            const beamSplitter = new THREE.Mesh(
+                new THREE.BoxGeometry(0.65, 0.04, 0.78),
+                new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52, roughness: 0.08 })
+            );
+            beamSplitter.rotation.z = Math.PI / 4;
+            beamSplitter.position.set(0, 1.68, 1.60);
+            carriageGroup.add(beamSplitter);
+
+            // Monochromatic Sodium Vapor Lamp Housing on Left (-X)
+            const lampHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.85, 24), darkMetalMat);
+            lampHousing.rotation.z = Math.PI / 2;
+            lampHousing.position.set(-2.35, 1.68, 1.60);
+            carriageGroup.add(lampHousing);
+
+            beamLightMat = new THREE.MeshBasicMaterial({
+                color: 0xf59e0b,
+                transparent: true,
+                opacity: 0.34
+            });
+
+            // Horizontal Collimated Beam from Lamp to 45° Beam-Splitter
+            const horizBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 2.0, 20), beamLightMat);
+            horizBeam.rotation.z = Math.PI / 2;
+            horizBeam.position.set(-1.05, 1.68, 1.60);
+            carriageGroup.add(horizBeam);
+
+            // Vertical Reflected Beam down onto Plano-Convex Lens & back up into Microscope
+            incidentBeamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.35, 20), beamLightMat);
+            incidentBeamMesh.position.set(0, 1.45, 1.60);
+            carriageGroup.add(incidentBeamMesh);
+
+            // Animated Photon Wave Dots along Horizontal -> Vertical Ray Path
+            for (let i = 0; i < 8; i++) {
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.055, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+                );
+                carriageGroup.add(dot);
+                rayWaveDots.push({ mesh: dot, phase: i / 8 });
+            }
+
+            scene.add(carriageGroup);
+        }
+
+        function animate3DApparatus(timeSec) {
+            const palette = getLightPalette();
+            if (beamLightMat) {
+                beamLightMat.color.setHex(palette.hex);
+            }
+
+            // Translate Travelling Microscope Carriage smoothly along rail according to carriagePosMm (5..25 mm -> -2.2..+2.2 world X)
+            if (carriageGroup) {
+                const targetX = ((labState.carriagePosMm - labState.centerPosMm) / 10.0) * 2.2;
+                carriageGroup.position.x += (targetX - carriageGroup.position.x) * 0.18;
+            }
+
+            // Animate coherent light wavefront dots travelling from Lamp -> 45° Splitter -> Air Film -> Objective
+            rayWaveDots.forEach(item => {
+                const u = (timeSec * 0.65 + item.phase) % 1.0;
+                item.mesh.material.color.setHex(palette.hex);
+                if (u < 0.4) {
+                    // Lamp (-2.0) to Beam Splitter (0.0) at y = 1.68
+                    const f = u / 0.4;
+                    item.mesh.position.set(-2.0 + f * 2.0, 1.68, 1.60);
+                } else if (u < 0.65) {
+                    // Beam Splitter (y = 1.68) down to Air Film (y = 0.12)
+                    const f = (u - 0.4) / 0.25;
+                    item.mesh.position.set(0.04, 1.68 - f * 1.56, 1.60);
+                } else {
+                    // Reflected Interfering Ray ascending from Air Film (y = 0.12) into Objective (y = 2.42)
+                    const f = (u - 0.65) / 0.35;
+                    item.mesh.position.set(-0.04, 0.12 + f * 2.30, 1.60);
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CANVAS A: TRAVELLING MICROSCOPE EYEPIECE VIEW & CROSS-WIRE
+         * ============================================================================
+         */
+        function renderEyepieceCanvas() {
+            const canvas = document.getElementById('eyepieceCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(300, Math.floor(rect.width));
+            const H = Math.max(200, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#03060d';
+            ctx.fillRect(0, 0, W, H);
+
+            const cx = W / 2;
+            const cy = H / 2;
+            const apertureRadius = Math.min(W, H) * 0.44;
+            const palette = getLightPalette();
+            const [rCol, gCol, bCol] = palette.rgb;
+
+            // Scale factor: pixels per millimetre in the microscope field of view
+            const pxPerMm = apertureRadius / 5.5;
+
+            // As the microscope carriage moves to x = carriagePosMm, the ring center (x0 = 15.00 mm)
+            // shifts horizontally inside the eyepiece by -(x - x0) * pxPerMm!
+            const deltaXMm = labState.carriagePosMm - labState.centerPosMm;
+            const ringCenterX = cx - deltaXMm * pxPerMm;
+            const ringCenterY = cy;
+
+            // Clip to Circular Eyepiece Aperture
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, apertureRadius, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Dark background inside aperture
+            ctx.fillStyle = '#05070e';
+            ctx.fillRect(cx - apertureRadius, cy - apertureRadius, apertureRadius * 2, apertureRadius * 2);
+
+            // Render Continuous Air-Film Interference Intensity I(r) = I0 * sin^2(pi * r^2 / (R * lambda))
+            // Drawn as high-resolution concentric radial bands for razor-sharp fringes
+            const maxVisibleMm = 11.5;
+            const stepMm = 0.025;
+            const RL = labState.trueRadiusMm * getLambdaMm();
+
+            for (let rMm = maxVisibleMm; rMm >= 0; rMm -= stepMm) {
+                const phase = (Math.PI * rMm * rMm) / RL;
+                const intensity = Math.pow(Math.sin(phase), 2); // 0 at dark rings (r_n^2 = n*R*lambda), 1 at bright rings
+                const radiusPx = rMm * pxPerMm;
+                ctx.fillStyle = `rgb(${Math.round(rCol * intensity)}, ${Math.round(gCol * intensity)}, ${Math.round(bCol * intensity)})`;
+                ctx.beginPath();
+                ctx.arc(ringCenterX, ringCenterY, radiusPx, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Label Dark Ring Orders (n = 1..8) along the horizontal diameter for clear student orientation
+            ctx.font = 'bold 9.5px monospace';
+            ctx.textAlign = 'center';
+            for (let n = 1; n <= 8; n++) {
+                const rnMm = getDarkRingRadiusMm(n);
+                const leftRingPx = ringCenterX - rnMm * pxPerMm;
+                const rightRingPx = ringCenterX + rnMm * pxPerMm;
+                if (leftRingPx > cx - apertureRadius + 10 && leftRingPx < cx + apertureRadius - 10) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+                    ctx.fillText(`L${n}`, leftRingPx, ringCenterY - 8);
+                }
+                if (rightRingPx > cx - apertureRadius + 10 && rightRingPx < cx + apertureRadius - 10) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+                    ctx.fillText(`R${n}`, rightRingPx, ringCenterY - 8);
+                }
+            }
+
+            // Fixed Eyepiece Cross-Wire (+) at exact center (cx, cy)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - apertureRadius, cy);
+            ctx.lineTo(cx + apertureRadius, cy);
+            ctx.moveTo(cx, cy - apertureRadius);
+            ctx.lineTo(cx, cy + apertureRadius);
+            ctx.stroke();
+
+            // Center Target Circle on Cross-Wire
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+
+            // Brass Eyepiece Bezel Ring
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, apertureRadius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Corner Readouts inside Eyepiece Panel
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('LEFT SIDE (Lₙ)', 12, 18);
+            ctx.textAlign = 'right';
+            ctx.fillText('RIGHT SIDE (Rₙ)', W - 12, 18);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(`Cross-Wire x = ${labState.carriagePosMm.toFixed(2)} mm`, 12, H - 10);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText(`Offset r = ${Math.abs(deltaXMm).toFixed(2)} mm`, W - 12, H - 10);
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CANVAS B: MAGNIFIED TRAVELLING MICROSCOPE MILLIMETRE VERNIER SCALE
+         * Main Scale in mm (0.5 mm subdivisions) + 50-Division Vernier Scale (LC = 0.01 mm)
+         * ============================================================================
+         */
+        function renderVernierScaleCanvas() {
+            const canvas = document.getElementById('vernierScaleCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(300, Math.floor(rect.width));
+            const H = Math.max(195, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, W, H);
+
+            const reading = decomposeMillimetreVernier(labState.carriagePosMm);
+
+            // Magnified scale viewport centered around current position (visible window ~ 26 mm)
+            // Each 0.5 mm MSD = 11 px so all 50 Vernier divisions (24.5 mm) fit clearly and legibly!
+            const pxPerMm = (W - 44) / 26.5;
+            const zeroVernierX = 36 + (reading.totalMm - reading.msrMm) * pxPerMm + 18;
+            const scaleStartMm = Math.floor(reading.msrMm - 1.5);
+
+            // Top Plate: Main Scale (Calibrated in Millimetres, 1 MSD = 0.5 mm)
+            const mainTopY = 22;
+            const mainHeight = 66;
+            const mainGrad = ctx.createLinearGradient(0, mainTopY, 0, mainTopY + mainHeight);
+            mainGrad.addColorStop(0, '#1e293b');
+            mainGrad.addColorStop(1, '#334155');
+            ctx.fillStyle = mainGrad;
+            ctx.fillRect(10, mainTopY, W - 20, mainHeight);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(10, mainTopY, W - 20, mainHeight);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('MAIN SCALE (mm) • 1 MSD = 0.5 mm', 16, mainTopY + 14);
+
+            // Draw Main Scale Ticks every 0.5 mm
+            const baselineY = mainTopY + mainHeight;
+            for (let halfStep = scaleStartMm * 2; halfStep <= (scaleStartMm + 28) * 2; halfStep++) {
+                const mmVal = halfStep * 0.5;
+                if (mmVal < 0 || mmVal > 35) continue;
+                const tickX = zeroVernierX + (mmVal - reading.totalMm) * pxPerMm;
+                if (tickX < 14 || tickX > W - 14) continue;
+
+                const isWholeMm = halfStep % 2 === 0;
+                const isFiveMm = halfStep % 10 === 0;
+                const tickLen = isFiveMm ? 28 : (isWholeMm ? 20 : 13);
+
+                // Highlight the MSR tick immediately to the left of Vernier 0
+                const isMsrTick = Math.abs(mmVal - reading.msrMm) < 0.001;
+                ctx.strokeStyle = isMsrTick ? '#fbbf24' : '#f8fafc';
+                ctx.lineWidth = isMsrTick ? 2.4 : (isWholeMm ? 1.5 : 1.0);
+
+                ctx.beginPath();
+                ctx.moveTo(tickX, baselineY);
+                ctx.lineTo(tickX, baselineY - tickLen);
+                ctx.stroke();
+
+                if (isWholeMm && (isFiveMm || pxPerMm > 18)) {
+                    ctx.fillStyle = isMsrTick ? '#fde047' : '#e2e8f0';
+                    ctx.font = isFiveMm ? 'bold 10.5px monospace' : '9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${mmVal.toFixed(0)}`, tickX, baselineY - tickLen - 4);
+                }
+            }
+
+            // Bottom Plate: Sliding 50-Division Vernier Scale (49 MSD = 24.5 mm -> 1 VSD = 0.49 mm, LC = 0.01 mm)
+            const vernierTopY = baselineY + 2;
+            const vernierHeight = 68;
+            const vernierGrad = ctx.createLinearGradient(0, vernierTopY, 0, vernierTopY + vernierHeight);
+            vernierGrad.addColorStop(0, '#451a03');
+            vernierGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = vernierGrad;
+            ctx.fillRect(10, vernierTopY, W - 20, vernierHeight);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(10, vernierTopY, W - 20, vernierHeight);
+
+            // 1 VSD = 0.49 mm so 50 VSD = 24.50 mm = 49 MSD
+            const vsdSpacingMm = 0.49;
+            for (let v = 0; v <= 50; v++) {
+                const vx = zeroVernierX + v * vsdSpacingMm * pxPerMm;
+                if (vx < 14 || vx > W - 14) continue;
+
+                const isMajor = v % 10 === 0;
+                const isFive = v % 5 === 0;
+                const isCoinciding = v === reading.vscDivisions;
+                const vTickLen = isMajor ? 25 : (isFive ? 18 : 12);
+
+                ctx.strokeStyle = isCoinciding ? '#38bdf8' : (v === 0 ? '#fde047' : '#fef3c7');
+                ctx.lineWidth = isCoinciding ? 2.6 : (isMajor ? 1.6 : 1.0);
+
+                ctx.beginPath();
+                ctx.moveTo(vx, vernierTopY);
+                ctx.lineTo(vx, vernierTopY + vTickLen);
+                ctx.stroke();
+
+                if (isMajor) {
+                    ctx.fillStyle = isCoinciding ? '#38bdf8' : '#fde68a';
+                    ctx.font = 'bold 9.5px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${v}`, vx, vernierTopY + vTickLen + 11);
+                }
+
+                // Draw vertical glowing alignment line across both scales at the coinciding Vernier division!
+                if (isCoinciding) {
+                    ctx.save();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.setLineDash([3, 2]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(vx, mainTopY + 18);
+                    ctx.lineTo(vx, vernierTopY + vernierHeight - 4);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Vernier Zero Pointer Triangle
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(zeroVernierX, vernierTopY + vernierHeight - 16);
+            ctx.lineTo(zeroVernierX - 5, vernierTopY + vernierHeight - 5);
+            ctx.lineTo(zeroVernierX + 5, vernierTopY + vernierHeight - 5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bottom Formula Strip inside Canvas
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(10, H - 30, W - 20, 24);
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 10.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                `MSR = ${reading.msrMm.toFixed(2)} mm  +  (VSC ${reading.vscDivisions} × 0.01 mm)  =  ${reading.totalMm.toFixed(2)} mm`,
+                W / 2,
+                H - 14
+            );
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CHART: D_n^2 (mm^2) vs. DARK RING NUMBER (n)
+         * ============================================================================
+         */
+        function renderDnSquarePlotCanvas() {
+            const canvas = document.getElementById('dnSquarePlotCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(280, Math.floor(rect.width));
+            const H = Math.max(165, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, W, H);
+
+            const padL = 44, padR = 16, padT = 16, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            // Collect completed diameter points (n, D_n^2)
+            const points = [];
+            for (let n = 1; n <= 8; n++) {
+                const m = labState.measurements[n];
+                if (m && m.leftMm !== null && m.rightMm !== null) {
+                    const dn = Math.abs(m.rightMm - m.leftMm);
+                    points.push({ n, dn2: dn * dn });
+                }
+            }
+
+            const maxN = 9;
+            const maxDn2 = Math.max(30, ...points.map(p => p.dn2 * 1.15));
+
+            const toX = n => padL + (n / maxN) * plotW;
+            const toY = y => padT + plotH - (y / maxDn2) * plotH;
+
+            // Grid
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.font = '9.5px monospace';
+            ctx.fillStyle = '#94a3b8';
+
+            for (let n = 0; n <= 8; n++) {
+                const gx = toX(n);
+                ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(`${n}`, gx, padT + plotH + 12);
+            }
+            const yStep = Math.ceil(maxDn2 / 4 / 5) * 5;
+            for (let y = 0; y <= maxDn2; y += yStep) {
+                const gy = toY(y);
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(`${y.toFixed(0)}`, padL - 6, gy + 3);
+            }
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Dark Ring Number (n)', padL + plotW / 2, H - 5);
+            ctx.save();
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Dₙ² (mm²)', 0, 0);
+            ctx.restore();
+
+            if (points.length >= 2) {
+                // Linear regression through origin / least squares D_n^2 = Slope * n
+                let sumXY = 0, sumXX = 0;
+                points.forEach(p => {
+                    sumXY += p.n * p.dn2;
+                    sumXX += p.n * p.n;
+                });
+                const slope = sumXY / sumXX; // Slope = 4 * R * lambda (in mm^2)
+                labState.slope4RLambda = slope;
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.moveTo(toX(0), toY(0));
+                ctx.lineTo(toX(8.5), toY(slope * 8.5));
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 9.5px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Slope = 4Rλ = ${slope.toFixed(3)} mm²`, padL + 8, padT + 13);
+            } else {
+                labState.slope4RLambda = null;
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Record Lₙ & Rₙ for ≥ 2 rings to plot Dₙ² vs. n', padL + plotW / 2, padT + plotH / 2);
+            }
+
+            points.forEach(p => {
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(toX(p.n), toY(p.dn2), 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+            });
+        }
+
+        /**
+         * ============================================================================
+         * OBSERVATION TABLE & RADIUS OF CURVATURE (R) COMPUTATION
+         * ============================================================================
+         */
+        function refreshObservationTableAndResults() {
+            const tbody = document.getElementById('newtonTableBody');
+            tbody.innerHTML = '';
+
+            const dn2Map = {};
+            for (let n = 1; n <= 8; n++) {
+                const m = labState.measurements[n];
+                if (m && m.leftMm !== null && m.rightMm !== null) {
+                    const dn = Math.abs(m.rightMm - m.leftMm);
+                    dn2Map[n] = dn * dn;
+                }
+            }
+
+            const pStep = 3;
+            const lambdaMm = getLambdaMm();
+            const rEstimates = [];
+
+            for (let n = 1; n <= 8; n++) {
+                const m = labState.measurements[n] || { leftMm: null, rightMm: null };
+                const hasLeft = m.leftMm !== null;
+                const hasRight = m.rightMm !== null;
+                const dn = (hasLeft && hasRight) ? Math.abs(m.rightMm - m.leftMm) : null;
+                const dn2 = dn !== null ? dn * dn : null;
+
+                let diffDn2 = null;
+                let calcR = null;
+                if (dn2 !== null && dn2Map[n + pStep] !== undefined) {
+                    diffDn2 = dn2Map[n + pStep] - dn2;
+                    calcR = diffDn2 / (4 * pStep * lambdaMm);
+                    if (calcR > 0) rEstimates.push(calcR);
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/45';
+                tr.innerHTML = `
+                    <td class="py-1.5 px-1.5 font-bold text-white">${n}</td>
+                    <td class="py-1.5 px-1.5 text-cyan-300">${hasLeft ? m.leftMm.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-emerald-300">${hasRight ? m.rightMm.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-white font-bold">${dn !== null ? dn.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-amber-300">${dn2 !== null ? dn2.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-fuchsia-300">${diffDn2 !== null ? diffDn2.toFixed(2) : (n > 5 ? 'Base n+3' : '—')}</td>
+                    <td class="py-1.5 px-1.5 text-sky-300 font-bold">${calcR !== null ? calcR.toFixed(1) : '—'}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            const meanRText = document.getElementById('meanRResultText');
+            const errorBadge = document.getElementById('errorRBadge');
+
+            if (rEstimates.length > 0) {
+                const meanR = rEstimates.reduce((a, b) => a + b, 0) / rEstimates.length;
+                labState.meanCalculatedRMm = meanR;
+                const pctErr = Math.abs(((meanR - labState.trueRadiusMm) / labState.trueRadiusMm) * 100).toFixed(2);
+                meanRText.textContent = `R_exp = ${meanR.toFixed(1)} mm (${(meanR / 10).toFixed(2)} cm)`;
+                errorBadge.textContent = labState.selectedPreset === 'unknown'
+                    ? `Unknown Lens Identified! True R = ${labState.trueRadiusMm} mm (Err: ${pctErr}%)`
+                    : `Nominal R = ${labState.trueRadiusMm} mm • Error = ${pctErr}%`;
+            } else {
+                labState.meanCalculatedRMm = null;
+                meanRText.textContent = 'Record ring diameters (or click "Auto-Measure 1–8") to compute R';
+                errorBadge.textContent = 'Formula: R = (D²ₙ₊ₚ − D²ₙ) / 4pλ';
+            }
+        }
+
+        /**
+         * Master UI Refresh
+         */
+        function refreshUI() {
+            const reading = decomposeMillimetreVernier(labState.carriagePosMm);
+            const deltaXMm = Math.abs(reading.totalMm - labState.centerPosMm);
+            const filmThickUm = ((deltaXMm * deltaXMm) / (2 * labState.trueRadiusMm)) * 1000.0;
+
+            // Update Lens Buttons
+            document.querySelectorAll('.lens-r-btn').forEach(btn => {
+                const isSel = btn.dataset.r === labState.selectedPreset;
+                if (btn.dataset.r === 'unknown') {
+                    btn.className = isSel
+                        ? 'lens-r-btn active py-2 px-1 rounded-xl bg-fuchsia-600/35 border-2 border-fuchsia-400 text-white font-extrabold text-[11px] transition text-center shadow-md shadow-fuchsia-500/20'
+                        : 'lens-r-btn py-2 px-1 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 border border-fuchsia-500/50 text-fuchsia-200 font-extrabold text-[11px] transition text-center';
+                } else {
+                    btn.className = isSel
+                        ? 'lens-r-btn active py-2 px-1 rounded-xl bg-amber-500/25 border-2 border-amber-400 text-white font-extrabold text-[11px] transition text-center shadow-md shadow-amber-500/15'
+                        : 'lens-r-btn py-2 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center';
+                }
+            });
+
+            document.getElementById('lensStatusBadge').textContent = labState.selectedPreset === 'unknown'
+                ? 'Unknown Lens (R = ? mm)'
+                : `R = ${labState.trueRadiusMm} mm (${(labState.trueRadiusMm / 10).toFixed(0)} cm)`;
+
+            document.getElementById('hudLensLabel').textContent = labState.selectedPreset === 'unknown'
+                ? 'Plano-Convex Lens: Unknown R (? mm)'
+                : `Plano-Convex Lens: R = ${labState.trueRadiusMm} mm`;
+
+            document.getElementById('hudRadialR').textContent = `${deltaXMm.toFixed(2)} mm`;
+            document.getElementById('hudFilmThick').textContent = `${filmThickUm.toFixed(3)} μm`;
+
+            // Travelling Microscope Millimetre Readouts
+            document.getElementById('carriagePosReadout').textContent = `${reading.totalMm.toFixed(2)} mm`;
+            document.getElementById('scaleLiveBadge').textContent = `x = ${reading.totalMm.toFixed(2)} mm`;
+            document.getElementById('msrText').textContent = `${reading.msrMm.toFixed(2)} mm`;
+            document.getElementById('vscText').textContent = `${reading.vscDivisions} div (+${reading.vernierAddMm.toFixed(2)} mm)`;
+            document.getElementById('totalReadingText').textContent = `${reading.totalMm.toFixed(2)} mm`;
+
+            // Eyepiece Cross-Wire Fringe Order Indicator
+            const orderFrac = (deltaXMm * deltaXMm) / (labState.trueRadiusMm * getLambdaMm());
+            const nearestInt = Math.round(orderFrac);
+            if (deltaXMm < 0.05) {
+                document.getElementById('eyepieceRingStatus').textContent = 'Center Dark Spot (n = 0, t = 0)';
+            } else if (Math.abs(orderFrac - nearestInt) < 0.08 && nearestInt >= 1) {
+                const side = reading.totalMm < labState.centerPosMm ? 'Left' : 'Right';
+                document.getElementById('eyepieceRingStatus').textContent = `Aligned on Dark Ring n = ${nearestInt} (${side})`;
+            } else {
+                document.getElementById('eyepieceRingStatus').textContent = `Fringe Order m = ${orderFrac.toFixed(2)}`;
+            }
+
+            refreshObservationTableAndResults();
+            renderEyepieceCanvas();
+            renderVernierScaleCanvas();
+            renderDnSquarePlotCanvas();
+        }
+
+        function setCarriageMm(val) {
+            const clamped = Math.max(5.00, Math.min(25.00, Math.round(val * 100) / 100));
+            labState.carriagePosMm = clamped;
+            document.getElementById('carriageSlider').value = clamped.toFixed(2);
+            refreshUI();
+        }
+
+        function setCameraPreset(preset) {
+            if (!camera || !controls) return;
+            if (preset === 'overview') {
+                camera.position.set(5.4, 5.2, 8.8);
+                controls.target.set(0, 2.1, 0);
+            } else if (preset === 'wedge') {
+                camera.position.set(2.3, 1.45, 3.1);
+                controls.target.set(0, 0.85, 0.25);
+            } else if (preset === 'toprings') {
+                camera.position.set(0, 6.2, 0.35);
+                controls.target.set(0, 0.75, 0.25);
+            } else if (preset === 'scale3d') {
+                camera.position.set(0, 1.65, 3.8);
+                controls.target.set(0, 0.65, -1.1);
+            }
+            controls.update();
+        }
+
+        function selectTheoryTab(idx) {
+            const mod = THEORY_MODULES[idx] || THEORY_MODULES[0];
+            document.getElementById('theoryContentBox').innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs">${mod.title}</h4>
+                ${mod.html}
+            `;
+            document.querySelectorAll('.theory-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition'
+                    : 'theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition';
+            });
+        }
+
+        function bindEvents() {
+            // Plano-Convex Lens R Presets
+            document.querySelectorAll('.lens-r-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.dataset.r;
+                    labState.selectedPreset = val;
+                    if (val === 'unknown') {
+                        // Pick a secret R from pool
+                        const pick = UNKNOWN_R_POOL[Math.floor(Math.random() * UNKNOWN_R_POOL.length)];
+                        labState.unknownTrueRadiusMm = pick;
+                        labState.trueRadiusMm = pick;
+                    } else {
+                        labState.trueRadiusMm = parseFloat(val);
+                    }
+                    labState.measurements = {};
+                    update3DLensCurvature();
+                    refreshUI();
+                });
+            });
+
+            // Monochromatic Wavelength Presets
+            document.querySelectorAll('.lambda-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    labState.wavelengthNm = parseFloat(btn.dataset.lambda);
+                    document.querySelectorAll('.lambda-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'lambda-btn active px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold'
+                            : 'lambda-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold';
+                    });
+                    labState.measurements = {};
+                    refreshUI();
+                });
+            });
+
+            // Travelling Microscope Carriage Slider & Fine Step Buttons
+            document.getElementById('carriageSlider').addEventListener('input', (e) => {
+                setCarriageMm(parseFloat(e.target.value));
+            });
+            document.getElementById('btnStepMinus10').addEventListener('click', () => setCarriageMm(labState.carriagePosMm - 0.10));
+            document.getElementById('btnStepMinus01').addEventListener('click', () => setCarriageMm(labState.carriagePosMm - 0.01));
+            document.getElementById('btnStepPlus01').addEventListener('click', () => setCarriageMm(labState.carriagePosMm + 0.01));
+            document.getElementById('btnStepPlus10').addEventListener('click', () => setCarriageMm(labState.carriagePosMm + 0.10));
+
+            // Snap Cross-Wire to Left/Right Edge of Ring n
+            document.getElementById('btnSnapLeft').addEventListener('click', () => {
+                const n = parseInt(document.getElementById('ringSelectDropdown').value, 10);
+                const rn = getDarkRingRadiusMm(n);
+                setCarriageMm(labState.centerPosMm - rn);
+            });
+            document.getElementById('btnSnapRight').addEventListener('click', () => {
+                const n = parseInt(document.getElementById('ringSelectDropdown').value, 10);
+                const rn = getDarkRingRadiusMm(n);
+                setCarriageMm(labState.centerPosMm + rn);
+            });
+
+            // Record Left (L_n) and Right (R_n) Readings
+            document.getElementById('btnRecordLeft').addEventListener('click', () => {
+                const n = parseInt(document.getElementById('ringSelectDropdown').value, 10);
+                if (!labState.measurements[n]) labState.measurements[n] = { leftMm: null, rightMm: null };
+                labState.measurements[n].leftMm = decomposeMillimetreVernier(labState.carriagePosMm).totalMm;
+                refreshUI();
+            });
+            document.getElementById('btnRecordRight').addEventListener('click', () => {
+                const n = parseInt(document.getElementById('ringSelectDropdown').value, 10);
+                if (!labState.measurements[n]) labState.measurements[n] = { leftMm: null, rightMm: null };
+                labState.measurements[n].rightMm = decomposeMillimetreVernier(labState.carriagePosMm).totalMm;
+                refreshUI();
+            });
+
+            // Auto-Measure All Rings 1 to 8 in Millimetres
+            document.getElementById('btnAutoMeasureAll').addEventListener('click', () => {
+                for (let n = 1; n <= 8; n++) {
+                    const rn = getDarkRingRadiusMm(n);
+                    const leftVal = Math.round((labState.centerPosMm - rn) * 100) / 100;
+                    const rightVal = Math.round((labState.centerPosMm + rn) * 100) / 100;
+                    labState.measurements[n] = { leftMm: leftVal, rightMm: rightVal };
+                }
+                const r8 = getDarkRingRadiusMm(8);
+                setCarriageMm(labState.centerPosMm + r8);
+            });
+
+            // Clear Observation Table
+            document.getElementById('btnClearTable').addEventListener('click', () => {
+                labState.measurements = {};
+                refreshUI();
+            });
+
+            // Camera Angle Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'cam-btn px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition'
+                            : 'cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition';
+                    });
+                    setCameraPreset(btn.dataset.cam);
+                });
+            });
+
+            // Curriculum Tabs
+            document.querySelectorAll('.theory-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectTheoryTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        function mainLoop(timestampMs) {
+            requestAnimationFrame(mainLoop);
+            const timeSec = (timestampMs || 0) * 0.001;
+            animate3DApparatus(timeSec);
+            if (controls) controls.update();
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.onload = function () {
+            initThreeNewtonApparatus();
+            bindEvents();
+            selectTheoryTab(0);
+            refreshUI();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>

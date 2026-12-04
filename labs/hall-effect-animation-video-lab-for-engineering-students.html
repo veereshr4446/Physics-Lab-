@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hall Effect Animation Video Lab for Engineering Students</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range].amber-slider::-webkit-slider-thumb {
+            background: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+        }
+        input[type=range].emerald-slider::-webkit-slider-thumb {
+            background: #34d399;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-400 via-emerald-400 to-amber-400 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <span class="font-mono font-bold text-slate-950 text-base">V_H</span>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Hall Effect Animation Video Lab</h1>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">DSCE Quantum Physics & Applications</span>
+                    </div>
+                    <p class="text-xs text-amber-300 font-medium mt-0.5">Created by Dr. Keshavamurthy K, DSCE, Bengaluru</p>
+                </div>
+            </div>
+
+            <!-- 4-Scene Animated Video Story Switcher -->
+            <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                <button onclick="setScene(0)" id="scene-tab-0" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap transition">
+                    1. Lorentz Force
+                </button>
+                <button onclick="setScene(1)" id="scene-tab-1" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    2. Steady Balance
+                </button>
+                <button onclick="setScene(2)" id="scene-tab-2" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    3. N vs. P Type
+                </button>
+                <button onclick="setScene(3)" id="scene-tab-3" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    4. Sensors & R_H
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Animated Video Storyboard & Video Recorder Bar -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 mb-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <button id="videoPlayBtn" onclick="togglePlay()" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-sky-500/25">
+                        ❚❚ Pause Video
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="sceneBadge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                Scene 1 / 4 • Lorentz Deflection
+                            </span>
+                            <h2 id="sceneTitle" class="text-sm sm:text-base font-bold text-white">
+                                Magnetic Lorentz Force Deflecting Moving Charge Carriers
+                            </h2>
+                        </div>
+                        <p id="sceneCaption" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                            When charge carriers drift through a semiconductor strip under a perpendicular magnetic field $\vec{B}$, the Lorentz force $\vec{F}_m = q(\vec{v}_d \times \vec{B})$ pushes them transversely toward one side wall.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Auto-Story, Video Recording & Quick Presets -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="autoTourBtn" onclick="toggleAutoStory()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition">
+                        ▶ Auto-Story: ON
+                    </button>
+                    <button id="recordVideoBtn" onclick="toggleVideoRecording()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition">
+                        ⏺ Record Video
+                    </button>
+                    <a id="downloadVideoLink" class="hidden px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-mono transition">
+                        ⬇ Save .webm
+                    </a>
+                    <button onclick="applyPreset('n_type')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-mono transition">
+                        N-Type (e⁻)
+                    </button>
+                    <button onclick="applyPreset('p_type')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-mono transition">
+                        P-Type (h⁺)
+                    </button>
+                </div>
+            </div>
+            <div id="videoStatusNote" class="hidden mt-2 text-xs font-mono text-rose-300"></div>
+
+            <!-- Scene Progress Bar -->
+            <div class="mt-3.5 w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                <div id="sceneProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 transition-all duration-75" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Main 12-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 8 Cols: Animated Hall Bar + Live Hall Voltage Plot -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+
+                <!-- Hall Strip Animation Canvas -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Animated Hall Bar & Charge Separation</h3>
+                            <p class="text-xs text-slate-400">Magnetic field $\vec{B}$ directed out of page ($\odot$); transverse Hall electric field $\vec{E}_H$ opposes further deflection</p>
+                        </div>
+                        <div class="font-mono text-xs bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-emerald-300" id="hallVoltageReadout">
+                            V_H = -12.50 mV
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-80 sm:h-96 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="hallCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Live Hall Voltage Buildup & Parameter Readouts -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Hall Voltage Buildup $V_H(t)$ & Engineering Metrics</h3>
+                            <p class="text-xs text-slate-400">Transient charge buildup reaching steady-state equilibrium $qE_H = qv_d B$</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-mono bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                            <span>R_H = <strong id="hallCoeffVal" class="text-amber-300">-6.25×10⁻⁴</strong> m³/C</span>
+                            <span class="text-slate-700">|</span>
+                            <span>v_d = <strong id="driftVelVal" class="text-sky-300">1.56</strong> mm/s</span>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="voltagePlotCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right 4 Cols: Interactive Engineering Controls & Formulas -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <h3 class="text-sm sm:text-base font-bold text-white">Semiconductor & Field Controls</h3>
+
+                    <!-- Carrier Type Selector -->
+                    <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                        <button onclick="setCarrierType('n')" id="btnCarrierN" class="py-2 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition">
+                            N-Type (Electrons e⁻)
+                        </button>
+                        <button onclick="setCarrierType('p')" id="btnCarrierP" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition">
+                            P-Type (Holes h⁺)
+                        </button>
+                    </div>
+
+                    <!-- Current I -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Bias Current ($I$)</span>
+                            <span id="labelCurrent" class="font-mono text-sky-400 font-bold">10.0 mA</span>
+                        </div>
+                        <input type="range" id="sliderCurrent" min="1" max="25" step="0.5" value="10" class="w-full">
+                    </div>
+
+                    <!-- Magnetic Field B -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Magnetic Field ($B$)</span>
+                            <span id="labelMagField" class="font-mono text-emerald-400 font-bold">0.50 T</span>
+                        </div>
+                        <input type="range" id="sliderMagField" min="0.1" max="1.5" step="0.05" value="0.5" class="w-full emerald-slider">
+                    </div>
+
+                    <!-- Carrier Density n -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Carrier Density ($n$)</span>
+                            <span id="labelDensity" class="font-mono text-amber-400 font-bold">1.0 × 10²² m⁻³</span>
+                        </div>
+                        <input type="range" id="sliderDensity" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full amber-slider">
+                    </div>
+                </div>
+
+                <!-- Engineering Equations Card -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs sm:text-sm">
+                    <h3 class="text-sm sm:text-base font-bold text-white">Hall Effect Equations</h3>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-2 text-center">
+                        <div>$$V_H = \frac{I B}{n q t}, \qquad R_H = \frac{1}{n q}$$</div>
+                        <div>$$\vec{F}_{\text{net}} = q\left(\vec{E}_H + \vec{v}_d \times \vec{B}\right) = 0 \implies E_H = v_d B$$</div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        <strong class="text-slate-200">Engineering Applications:</strong> Measuring the sign of $V_H$ identifies N-type ($R_H < 0$) vs. P-type ($R_H > 0$) semiconductors, while its magnitude yields carrier density $n$ and enables contactless magnetic/current sensors.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * HALL EFFECT ANIMATION VIDEO LAB FOR ENGINEERING STUDENTS
+         * Animates charge carrier drift, Lorentz deflection, surface charge accumulation,
+         * steady-state Hall electric field balance, live V_H(t) graph, and .webm recording.
+         */
+
+        const hallState = {
+            scene: 0,
+            carrierType: 'n', // 'n' (electrons, q < 0) or 'p' (holes, q > 0)
+            currentMa: 10.0,  // mA
+            magFieldT: 0.50,  // Tesla (out of page)
+            densityScale: 1.0,// multiplies 1e22 m^-3
+            thicknessMm: 0.5, // mm
+            isPlaying: true,
+            autoStory: true,
+            sceneTimer: 0,
+            sceneDuration: 8.0,
+            animTime: 0,
+            buildup: 0.0,     // 0..1 transient buildup toward steady-state V_H
+            voltageHistory: [],
+            carriers: [],
+            lastTimestamp: null,
+            mediaRecorder: null,
+            recordedChunks: [],
+            isRecording: false
+        };
+
+        const SCENES = [
+            {
+                badge: 'Scene 1 / 4 • Lorentz Deflection',
+                title: 'Magnetic Lorentz Force Deflecting Moving Charge Carriers',
+                caption: 'Charge carriers moving with drift velocity v_d experience magnetic force F_m = q(v_d × B), deflecting toward the upper or lower edge depending on carrier sign q.'
+            },
+            {
+                badge: 'Scene 2 / 4 • Steady Balance',
+                title: 'Surface Charge Accumulation & Steady-State Hall Equilibrium',
+                caption: 'Accumulated surface charges create a transverse Hall electric field E_H until electrostatic force qE_H balances magnetic deflection (E_H = v_d B) and establishes steady Hall voltage V_H.'
+            },
+            {
+                badge: 'Scene 3 / 4 • N vs. P Type',
+                title: 'Determining N-Type vs. P-Type Semiconductor Polarity',
+                caption: 'Electrons (N-type, q = −e) and holes (P-type, q = +e) deflect to opposite sides for the same current and B-field, reversing the sign of Hall voltage V_H and Hall coefficient R_H.'
+            },
+            {
+                badge: 'Scene 4 / 4 • Sensors & R_H',
+                title: 'Carrier Concentration Extraction & Hall Sensor Applications',
+                caption: 'Because V_H = IB/(nqt) is inversely proportional to carrier density n, Hall measurements characterize semiconductor doping and power contactless current/magnetic sensors.'
+            }
+        ];
+
+        function initCarriers() {
+            const count = 34;
+            hallState.carriers = Array.from({ length: count }, () => ({
+                nx: Math.random(),
+                ny: 0.18 + Math.random() * 0.64,
+                vy: 0
+            }));
+        }
+
+        function computeHallMetrics() {
+            const eCharge = 1.602e-19;
+            const sign = hallState.carrierType === 'n' ? -1 : 1;
+            const qSigned = sign * eCharge;
+            const n = hallState.densityScale * 1e22; // carriers / m^3
+            const I = hallState.currentMa * 1e-3;   // Amperes
+            const B = hallState.magFieldT;          // Tesla
+            const t = hallState.thicknessMm * 1e-3; // meters
+            const widthM = 4e-3;                    // 4 mm bar width
+
+            // R_H = 1 / (n * q)
+            const rH = 1 / (n * qSigned);
+            // V_H = (I * B) / (n * q * t) = R_H * I * B / t
+            const steadyVhVolts = (I * B) / (n * qSigned * t);
+            const steadyVhMv = steadyVhVolts * 1e3;
+
+            // Drift speed v_d = I / (n * e * A)
+            const area = widthM * t;
+            const vdMmPerSec = (I / (n * eCharge * area)) * 1e3;
+
+            const currentVhMv = steadyVhMv * hallState.buildup;
+
+            const signPrefix = currentVhMv >= 0 ? '+' : '';
+            document.getElementById('hallVoltageReadout').textContent =
+                `V_H = ${signPrefix}${currentVhMv.toFixed(2)} mV`;
+
+            const rhExp = rH.toExponential(2);
+            document.getElementById('hallCoeffVal').textContent = rhExp;
+            document.getElementById('driftVelVal').textContent = vdMmPerSec.toFixed(2);
+
+            return { rH, steadyVhMv, currentVhMv, vdMmPerSec, sign };
+        }
+
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function renderHallCanvas(metrics) {
+            const canvas = document.getElementById('hallCanvas');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const barX = width * 0.16;
+            const barW = width * 0.68;
+            const barY = height * 0.24;
+            const barH = height * 0.50;
+
+            // 1. Semiconductor Bar Body
+            ctx.save();
+            ctx.fillStyle = hallState.carrierType === 'n'
+                ? 'rgba(14, 165, 233, 0.11)'
+                : 'rgba(245, 158, 11, 0.11)';
+            ctx.strokeStyle = hallState.carrierType === 'n' ? '#38bdf8' : '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.fillRect(barX, barY, barW, barH);
+            ctx.strokeRect(barX, barY, barW, barH);
+
+            // Current leads (Left +I, Right return)
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(barX - 42, barY + barH * 0.5);
+            ctx.lineTo(barX, barY + barH * 0.5);
+            ctx.moveTo(barX + barW, barY + barH * 0.5);
+            ctx.lineTo(barX + barW + 42, barY + barH * 0.5);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`I = ${hallState.currentMa.toFixed(1)} mA →`, barX + barW * 0.5, barY - 12);
+            ctx.restore();
+
+            // 2. Out-of-page Magnetic Field B (dots in circles)
+            ctx.save();
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.75)';
+            ctx.lineWidth = 1.2;
+            const cols = 5, rows = 3;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const bx = barX + ((c + 0.5) / cols) * barW;
+                    const by = barY + ((r + 0.5) / rows) * barH;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.fillStyle = '#34d399';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`B = ${hallState.magFieldT.toFixed(2)} T (⊙ out)`, barX + 8, barY + 18);
+            ctx.restore();
+
+            // 3. Accumulated Surface Charges & Hall Polarity (+ / -)
+            const numCharges = Math.max(2, Math.round(hallState.buildup * 9));
+            // For electrons (q < 0) moving right with B out of page: v x B points DOWN (-y),
+            // so negative force F_m = q(v x B) points UP (-y). Electrons accumulate on TOP edge!
+            // For holes (q > 0) moving right with B out of page: F_m points DOWN (+y). Holes accumulate on BOTTOM edge!
+            const topIsNegative = hallState.carrierType === 'n';
+            ctx.save();
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            for (let i = 0; i < numCharges; i++) {
+                const cx = barX + ((i + 0.5) / numCharges) * barW;
+                ctx.fillStyle = topIsNegative ? '#38bdf8' : '#fb7185';
+                ctx.fillText(topIsNegative ? '−' : '+', cx, barY + 10);
+
+                ctx.fillStyle = topIsNegative ? '#fb7185' : '#38bdf8';
+                ctx.fillText(topIsNegative ? '+' : '−', cx, barY + barH - 3);
+            }
+
+            // Hall voltage probe labels on top & bottom edges
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(topIsNegative ? 'Top (−)' : 'Top (+)', barX - 8, barY + 10);
+            ctx.fillText(topIsNegative ? 'Bot (+)' : 'Bot (−)', barX - 8, barY + barH);
+            ctx.restore();
+
+            // 4. Moving Charge Carriers
+            hallState.carriers.forEach(p => {
+                const px = barX + p.nx * barW;
+                const py = barY + p.ny * barH;
+                ctx.save();
+                const col = hallState.carrierType === 'n' ? '#38bdf8' : '#fbbf24';
+                ctx.fillStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 7;
+                ctx.beginPath();
+                ctx.arc(px, py, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function renderVoltagePlotCanvas() {
+            const canvas = document.getElementById('voltagePlotCanvas');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const pad = { left: 48, right: 18, top: 14, bottom: 20 };
+            const plotW = width - pad.left - pad.right;
+            const plotH = height - pad.top - pad.bottom;
+            const midY = pad.top + plotH * 0.5;
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, midY);
+            ctx.lineTo(width - pad.right, midY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('+V_H', pad.left - 6, pad.top + 8);
+            ctx.fillText('0', pad.left - 6, midY + 3);
+            ctx.fillText('-V_H', pad.left - 6, height - pad.bottom);
+
+            const hist = hallState.voltageHistory;
+            if (hist.length > 1) {
+                const maxAbs = Math.max(25, ...hist.map(v => Math.abs(v)));
+                ctx.save();
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let i = 0; i < hist.length; i++) {
+                    const px = pad.left + (i / (hist.length - 1)) * plotW;
+                    const py = midY - (hist[i] / maxAbs) * (plotH * 0.44);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function applySceneUI(idx) {
+            const sIdx = ((idx % SCENES.length) + SCENES.length) % SCENES.length;
+            hallState.scene = sIdx;
+            const sc = SCENES[sIdx];
+            document.getElementById('sceneBadge').textContent = sc.badge;
+            document.getElementById('sceneTitle').textContent = sc.title;
+            document.getElementById('sceneCaption').textContent = sc.caption;
+
+            document.querySelectorAll('.scene-tab').forEach((tab, i) => {
+                if (i === sIdx) {
+                    tab.className = 'scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap transition';
+                } else {
+                    tab.className = 'scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition';
+                }
+            });
+        }
+
+        function setScene(idx) {
+            hallState.sceneTimer = 0;
+            document.getElementById('sceneProgressBar').style.width = '0%';
+            applySceneUI(idx);
+        }
+
+        function setCarrierType(type) {
+            hallState.carrierType = type;
+            hallState.buildup = 0.15; // Re-build voltage in new direction
+            const btnN = document.getElementById('btnCarrierN');
+            const btnP = document.getElementById('btnCarrierP');
+            if (type === 'n') {
+                btnN.className = 'py-2 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition';
+                btnP.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
+            } else {
+                btnP.className = 'py-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition';
+                btnN.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
+            }
+            const metrics = computeHallMetrics();
+            renderHallCanvas(metrics);
+            renderVoltagePlotCanvas();
+        }
+
+        function applyPreset(preset) {
+            if (preset === 'n_type') {
+                setCarrierType('n');
+            } else if (preset === 'p_type') {
+                setCarrierType('p');
+            }
+        }
+
+        function togglePlay() {
+            hallState.isPlaying = !hallState.isPlaying;
+            document.getElementById('videoPlayBtn').textContent = hallState.isPlaying ? '❚❚ Pause Video' : '▶ Play Video';
+            if (hallState.isPlaying) {
+                hallState.lastTimestamp = performance.now();
+                requestAnimationFrame(loop);
+            }
+        }
+
+        function toggleAutoStory() {
+            hallState.autoStory = !hallState.autoStory;
+            const btn = document.getElementById('autoTourBtn');
+            btn.textContent = hallState.autoStory ? '▶ Auto-Story: ON' : '❚❚ Auto-Story: OFF';
+            btn.className = hallState.autoStory
+                ? 'px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono transition';
+            if (!hallState.autoStory) {
+                hallState.sceneTimer = 0;
+                document.getElementById('sceneProgressBar').style.width = '0%';
+            }
+        }
+
+        function setVideoStatus(msg) {
+            const el = document.getElementById('videoStatusNote');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.classList.remove('hidden');
+                el.textContent = msg;
+            }
+        }
+
+        function toggleVideoRecording() {
+            const btn = document.getElementById('recordVideoBtn');
+            const dlLink = document.getElementById('downloadVideoLink');
+            const canvas = document.getElementById('hallCanvas');
+
+            if (!hallState.isRecording) {
+                try {
+                    if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        setVideoStatus('Video recording is not supported in this browser/sandbox.');
+                        return;
+                    }
+                    const stream = canvas.captureStream(30);
+                    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                        ? 'video/webm;codecs=vp9'
+                        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+                    hallState.recordedChunks = [];
+                    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) hallState.recordedChunks.push(e.data);
+                    };
+
+                    recorder.onstop = () => {
+                        const blob = new Blob(hallState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        dlLink.href = url;
+                        dlLink.download = 'hall_effect_animation.webm';
+                        dlLink.classList.remove('hidden');
+                        setVideoStatus('Recording complete. Click "Save .webm" to download your Hall Effect video.');
+                    };
+
+                    recorder.start();
+                    hallState.mediaRecorder = recorder;
+                    hallState.isRecording = true;
+                    dlLink.classList.add('hidden');
+                    btn.textContent = '⏹ Stop Recording';
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-xs font-mono font-semibold animate-pulse transition';
+                    setVideoStatus('Recording Hall Effect animation... Click "Stop Recording" when finished.');
+                } catch (err) {
+                    setVideoStatus(`Could not start recording: ${err.message}`);
+                }
+            } else {
+                try {
+                    if (hallState.mediaRecorder && hallState.mediaRecorder.state !== 'inactive') {
+                        hallState.mediaRecorder.stop();
+                    }
+                } catch (err) {
+                    setVideoStatus(`Error stopping recording: ${err.message}`);
+                }
+                hallState.isRecording = false;
+                btn.textContent = '⏺ Record Video';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition';
+            }
+        }
+
+        function stepSimulation(dt) {
+            hallState.animTime += dt;
+            hallState.buildup = Math.min(1.0, hallState.buildup + dt * 0.45);
+
+            if (hallState.autoStory) {
+                hallState.sceneTimer += dt;
+                const pct = Math.min(100, (hallState.sceneTimer / hallState.sceneDuration) * 100);
+                document.getElementById('sceneProgressBar').style.width = `${pct}%`;
+                if (hallState.sceneTimer >= hallState.sceneDuration) {
+                    setScene(hallState.scene + 1);
+                }
+            }
+
+            const driftSpeed = (0.14 + hallState.currentMa * 0.012) * dt;
+            // Deflection direction: electrons (n) deflect upward (-ny), holes (p) deflect downward (+ny),
+            // tapering as Hall electric field E_H balances Lorentz force (1 - buildup)
+            const deflectSign = hallState.carrierType === 'n' ? -1 : 1;
+            const deflectAccel = deflectSign * hallState.magFieldT * (1.0 - 0.75 * hallState.buildup) * 0.45;
+
+            hallState.carriers.forEach(p => {
+                p.nx += driftSpeed;
+                if (p.nx > 1.0) {
+                    p.nx -= 1.0;
+                    p.ny = 0.22 + Math.random() * 0.56;
+                    p.vy = 0;
+                }
+                p.vy += deflectAccel * dt;
+                p.ny += p.vy * dt;
+                if (p.ny < 0.14) { p.ny = 0.14; p.vy = 0; }
+                if (p.ny > 0.86) { p.ny = 0.86; p.vy = 0; }
+            });
+
+            const metrics = computeHallMetrics();
+            hallState.voltageHistory.push(metrics.currentVhMv);
+            if (hallState.voltageHistory.length > 140) {
+                hallState.voltageHistory.shift();
+            }
+
+            renderHallCanvas(metrics);
+            renderVoltagePlotCanvas();
+        }
+
+        function loop(now) {
+            if (!hallState.isPlaying) return;
+            if (hallState.lastTimestamp !== null) {
+                const dt = Math.min((now - hallState.lastTimestamp) / 1000, 0.05);
+                stepSimulation(dt);
+            }
+            hallState.lastTimestamp = now;
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCarriers();
+
+            document.getElementById('sliderCurrent').addEventListener('input', (e) => {
+                hallState.currentMa = parseFloat(e.target.value);
+                document.getElementById('labelCurrent').textContent = `${hallState.currentMa.toFixed(1)} mA`;
+                computeHallMetrics();
+            });
+
+            document.getElementById('sliderMagField').addEventListener('input', (e) => {
+                hallState.magFieldT = parseFloat(e.target.value);
+                document.getElementById('labelMagField').textContent = `${hallState.magFieldT.toFixed(2)} T`;
+                computeHallMetrics();
+            });
+
+            document.getElementById('sliderDensity').addEventListener('input', (e) => {
+                hallState.densityScale = parseFloat(e.target.value);
+                document.getElementById('labelDensity').textContent = `${hallState.densityScale.toFixed(1)} × 10²² m⁻³`;
+                computeHallMetrics();
+            });
+
+            applySceneUI(0);
+            stepSimulation(0.016);
+
+            window.addEventListener('resize', () => {
+                const m = computeHallMetrics();
+                renderHallCanvas(m);
+                renderVoltagePlotCanvas();
+            });
+
+            hallState.lastTimestamp = performance.now();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

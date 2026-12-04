@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNOT Gate Animation Video Lab — Quantum Computing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-violet-500/30 selection:text-violet-200">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-400 via-indigo-500 to-sky-400 flex items-center justify-center shadow-lg shadow-violet-500/20">
+                    <span class="font-mono font-bold text-slate-950 text-base">⊕</span>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">CNOT Gate Animation Video Lab</h1>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">DSCE Quantum Physics & Applications</span>
+                    </div>
+                    <p class="text-xs text-amber-300 font-medium mt-0.5">Created by Dr. Keshavamurthy K, DSCE, Bengaluru</p>
+                </div>
+            </div>
+
+            <!-- 4-Scene Video Story Switcher -->
+            <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                <button onclick="setCnotScene(0)" id="cnot-tab-0" class="cnot-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-violet-500/20 text-violet-300 border border-violet-500/40 whitespace-nowrap transition">
+                    1. Truth Table
+                </button>
+                <button onclick="setCnotScene(1)" id="cnot-tab-1" class="cnot-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    2. Control = 1 Flip
+                </button>
+                <button onclick="setCnotScene(2)" id="cnot-tab-2" class="cnot-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    3. Entanglement
+                </button>
+                <button onclick="setCnotScene(3)" id="cnot-tab-3" class="cnot-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    4. Matrix & Logic
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Animated Video Storyboard & Recording Bar -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 mb-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <button id="cnotPlayBtn" onclick="toggleCnotPlay()" class="shrink-0 px-3.5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-violet-500/25">
+                        ❚❚ Pause Video
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="cnotSceneBadge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                                Scene 1 / 4 • CNOT Truth Table
+                            </span>
+                            <h2 id="cnotSceneTitle" class="text-sm sm:text-base font-bold text-white">
+                                How the CNOT Gate Acts on Two-Qubit Basis States |c, t⟩
+                            </h2>
+                        </div>
+                        <p id="cnotSceneCaption" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                            The CNOT gate leaves the control qubit c unchanged and applies a Pauli-X bit flip to the target qubit t if and only if c = 1: |c, t⟩ → |c, t ⊕ c⟩.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Auto-Story, Video Recording & Input State Presets -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="cnotAutoBtn" onclick="toggleCnotAuto()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition">
+                        ▶ Auto-Story: ON
+                    </button>
+                    <button id="cnotRecordBtn" onclick="toggleCnotRecording()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition">
+                        ⏺ Record Video
+                    </button>
+                    <a id="cnotDownloadLink" class="hidden px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-mono transition">
+                        ⬇ Save .webm
+                    </a>
+                    <button onclick="setCnotPreset('10')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-mono transition">
+                        |10⟩ → |11⟩
+                    </button>
+                    <button onclick="setCnotPreset('bell')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-700 text-xs font-mono transition">
+                        |+0⟩ → |Φ⁺⟩
+                    </button>
+                </div>
+            </div>
+            <div id="cnotVideoStatus" class="hidden mt-2 text-xs font-mono text-rose-300"></div>
+
+            <!-- Scene Progress Bar -->
+            <div class="mt-3.5 w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                <div id="cnotProgressBar" class="h-full bg-gradient-to-r from-violet-400 via-sky-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 8 Cols: Animated CNOT Circuit Stage + 4-Basis Probabilities -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+
+                <!-- Animated CNOT Stage -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Animated CNOT Gate Execution Stage</h3>
+                            <p class="text-xs text-slate-400">Top wire: Control qubit $c$ (•) • Bottom wire: Target qubit $t$ (⊕ Pauli-X when $c=1$)</p>
+                        </div>
+                        <button onclick="replayCnotPulse()" class="px-3 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 border border-violet-500/40 text-xs font-mono font-semibold transition active:scale-95">
+                            ↻ Replay Pass
+                        </button>
+                    </div>
+
+                    <div class="relative w-full h-80 sm:h-96 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="cnotStageCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- 4-Basis Probability Bars -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <h3 class="text-sm font-bold text-white mb-3">Output State Distribution Across $|ct\rangle \in \{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}$</h3>
+                    <div id="cnotProbGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right 4 Cols: Input State Selector, Truth Table & CNOT Matrix -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <h3 class="text-sm sm:text-base font-bold text-white">Input State $|c, t\rangle$ Selector</h3>
+                    <p class="text-xs text-slate-400">Choose a computational basis input or a superposition control state $|+0\rangle$ to generate Bell entanglement.</p>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setCnotPreset('00')" id="in-btn-00" class="py-2 px-3 rounded-xl text-xs font-mono font-semibold bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">
+                            Input |00⟩
+                        </button>
+                        <button onclick="setCnotPreset('01')" id="in-btn-01" class="py-2 px-3 rounded-xl text-xs font-mono font-semibold bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">
+                            Input |01⟩
+                        </button>
+                        <button onclick="setCnotPreset('10')" id="in-btn-10" class="py-2 px-3 rounded-xl text-xs font-mono font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/40 transition">
+                            Input |10⟩
+                        </button>
+                        <button onclick="setCnotPreset('11')" id="in-btn-11" class="py-2 px-3 rounded-xl text-xs font-mono font-semibold bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">
+                            Input |11⟩
+                        </button>
+                    </div>
+
+                    <button onclick="setCnotPreset('bell')" id="in-btn-bell" class="w-full py-2.5 px-3 rounded-xl text-xs font-mono font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 transition">
+                        Superposition |+0⟩ = (|00⟩ + |10⟩)/√2 → |Φ⁺⟩
+                    </button>
+                </div>
+
+                <!-- Truth Table & Unitary Matrix Card -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs sm:text-sm">
+                    <h3 class="text-sm sm:text-base font-bold text-white">CNOT Truth Table & Matrix</h3>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs space-y-1.5">
+                        <div class="flex justify-between text-slate-400"><span>|00⟩ → |00⟩</span><span>(c=0: no flip)</span></div>
+                        <div class="flex justify-between text-slate-400"><span>|01⟩ → |01⟩</span><span>(c=0: no flip)</span></div>
+                        <div class="flex justify-between text-amber-300 font-semibold"><span>|10⟩ → |11⟩</span><span>(c=1: target flipped)</span></div>
+                        <div class="flex justify-between text-amber-300 font-semibold"><span>|11⟩ → |10⟩</span><span>(c=1: target flipped)</span></div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-center overflow-x-auto">
+                        $$\text{CNOT} = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}$$
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * CNOT GATE ANIMATION VIDEO LAB FOR QUANTUM COMPUTING
+         * Animates two-qubit state progression |c, t> through a Controlled-NOT gate,
+         * highlights conditional Pauli-X flips when control c = 1, demonstrates Bell
+         * entanglement from |+0>, and supports .webm video recording.
+         */
+
+        const BASIS_KEYS = ['00', '01', '10', '11'];
+
+        const cnotState = {
+            preset: '10', // '00' | '01' | '10' | '11' | 'bell'
+            scene: 0,
+            isPlaying: true,
+            autoStory: true,
+            sceneTimer: 0,
+            sceneDuration: 8.0,
+            passProgress: 0.0, // 0..1 wave/token moving left-to-right across the CNOT gate
+            lastTimestamp: null,
+            mediaRecorder: null,
+            recordedChunks: [],
+            isRecording: false
+        };
+
+        const CNOT_SCENES = [
+            {
+                badge: 'Scene 1 / 4 • CNOT Truth Table',
+                title: 'How the CNOT Gate Acts on Two-Qubit Basis States |c, t⟩',
+                caption: 'When control qubit c = 0, the target qubit t passes through untouched (|00⟩ → |00⟩, |01⟩ → |01⟩). When c = 1, the target qubit flips (|10⟩ → |11⟩, |11⟩ → |10⟩).'
+            },
+            {
+                badge: 'Scene 2 / 4 • Control = 1 Flip',
+                title: 'Conditional Pauli-X Bit Flip Triggered by Control |1⟩',
+                caption: 'The solid control dot (•) on the top wire activates the target ⊕ operation on the bottom wire whenever the control qubit is in state |1⟩.'
+            },
+            {
+                badge: 'Scene 3 / 4 • Entanglement',
+                title: 'Creating Bell Entanglement: |+0⟩ → (|00⟩ + |11⟩)/√2',
+                caption: 'When the control qubit starts in superposition |+⟩ = (|0⟩ + |1⟩)/√2 and target is |0⟩, CNOT correlates the two qubits into the entangled Bell state |Φ⁺⟩.'
+            },
+            {
+                badge: 'Scene 4 / 4 • Matrix & Logic',
+                title: '4×4 Unitary Permutation Matrix & Reversible XOR Logic',
+                caption: 'As a unitary quantum gate, CNOT is its own inverse (CNOT² = I) and swaps the |10⟩ and |11⟩ amplitudes reversibly without losing quantum phase information.'
+            }
+        ];
+
+        function getInputAmplitudes() {
+            // Amplitudes [a00, a01, a10, a11] where index corresponds to c*2 + t
+            if (cnotState.preset === '00') return [1, 0, 0, 0];
+            if (cnotState.preset === '01') return [0, 1, 0, 0];
+            if (cnotState.preset === '10') return [0, 0, 1, 0];
+            if (cnotState.preset === '11') return [0, 0, 0, 1];
+            // |+0> = (|00> + |10>) / sqrt(2)
+            const s = 1 / Math.SQRT2;
+            return [s, 0, s, 0];
+        }
+
+        function getOutputAmplitudes() {
+            // CNOT swaps |10> (idx 2) and |11> (idx 3)
+            const inp = getInputAmplitudes();
+            return [inp[0], inp[1], inp[3], inp[2]];
+        }
+
+        function renderProbCards() {
+            const grid = document.getElementById('cnotProbGrid');
+            if (!grid) return;
+            const outAmps = getOutputAmplitudes();
+            grid.innerHTML = '';
+
+            BASIS_KEYS.forEach((key, idx) => {
+                const prob = outAmps[idx] * outAmps[idx];
+                const pct = Math.round(prob * 100);
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border ${pct > 0 ? 'bg-slate-950 border-violet-500/40' : 'bg-slate-950/60 border-slate-800'}`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="font-bold ${pct > 0 ? 'text-violet-300' : 'text-slate-500'}">|${key}⟩</span>
+                        <span class="${pct > 0 ? 'text-emerald-300 font-semibold' : 'text-slate-500'}">${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-violet-400 to-emerald-400 transition-all duration-150" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function renderCnotCanvas() {
+            const canvas = document.getElementById('cnotStageCanvas');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const leftPad = Math.max(64, width * 0.14);
+            const rightPad = Math.max(64, width * 0.14);
+            const wireStartX = leftPad;
+            const wireEndX = width - rightPad;
+            const gateX = width * 0.52;
+            const ctrlY = height * 0.34;
+            const targY = height * 0.66;
+
+            // 1. Qubit Wires
+            ctx.save();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(wireStartX, ctrlY);
+            ctx.lineTo(wireEndX, ctrlY);
+            ctx.moveTo(wireStartX, targY);
+            ctx.lineTo(wireEndX, targY);
+            ctx.stroke();
+
+            // Wire labels
+            ctx.font = '600 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('c (ctrl)', wireStartX - 10, ctrlY + 4);
+            ctx.fillStyle = '#c084fc';
+            ctx.fillText('t (targ)', wireStartX - 10, targY + 4);
+            ctx.restore();
+
+            // 2. CNOT Gate Symbol (Control dot on top wire + vertical line + ⊕ circle on bottom wire)
+            ctx.save();
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(gateX, ctrlY);
+            ctx.lineTo(gateX, targY);
+            ctx.stroke();
+
+            // Control dot
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(gateX, ctrlY, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Target ⊕ circle
+            const rTarget = 18;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(gateX, targY, rTarget, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Plus inside target circle
+            ctx.beginPath();
+            ctx.moveTo(gateX - rTarget + 4, targY);
+            ctx.lineTo(gateX + rTarget - 4, targY);
+            ctx.moveTo(gateX, targY - rTarget + 4);
+            ctx.lineTo(gateX, targY + rTarget - 4);
+            ctx.stroke();
+            ctx.restore();
+
+            // 3. Animated Qubit Token Moving Through the CNOT Gate
+            const tokenX = wireStartX + cnotState.passProgress * (wireEndX - wireStartX);
+            const pastGate = tokenX >= gateX;
+
+            const isBell = cnotState.preset === 'bell';
+            const inBits = cnotState.preset === 'bell' ? ['0/1', '0'] : cnotState.preset.split('');
+            const outBits = cnotState.preset === 'bell' ? ['0/1', '0/1'] : [
+                cnotState.preset[0],
+                cnotState.preset[0] === '1' ? (cnotState.preset[1] === '1' ? '0' : '1') : cnotState.preset[1]
+            ];
+
+            const activeCtrlLabel = pastGate ? outBits[0] : inBits[0];
+            const activeTargLabel = pastGate ? outBits[1] : inBits[1];
+
+            // Control token
+            ctx.save();
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(tokenX, ctrlY, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(activeCtrlLabel, tokenX, ctrlY + 4);
+            ctx.restore();
+
+            // Target token (or two correlated branches when entangled in |Φ+>)
+            if (isBell && pastGate) {
+                const spread = Math.min(26, ((tokenX - gateX) / Math.max(1, wireEndX - gateX)) * 42);
+                const drawTargOrb = (oy, lbl) => {
+                    ctx.save();
+                    ctx.fillStyle = '#7e22ce';
+                    ctx.strokeStyle = '#e9d5ff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(tokenX, targY + oy, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(lbl, tokenX, targY + oy + 3.5);
+                    ctx.restore();
+                };
+                drawTargOrb(-spread, '0');
+                drawTargOrb(spread, '1');
+            } else {
+                const flipped = pastGate && inBits[0] === '1';
+                ctx.save();
+                ctx.fillStyle = flipped ? '#db2777' : '#6d28d9';
+                ctx.strokeStyle = flipped ? '#fbcfe8' : '#ddd6fe';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(tokenX, targY, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(activeTargLabel, tokenX, targY + 4);
+                ctx.restore();
+            }
+
+            // Status Banner at Bottom
+            let statusMsg = '';
+            if (cnotState.preset === 'bell') {
+                statusMsg = pastGate
+                    ? 'Entangled Bell State |Φ⁺⟩ = (|00⟩ + |11⟩)/√2 generated!'
+                    : 'Input |+0⟩ entering CNOT: control is in superposition (|0⟩ + |1⟩)/√2...';
+            } else if (inBits[0] === '1') {
+                statusMsg = pastGate
+                    ? `Control c = 1 flipped target: |${inBits.join('')}${''}⟩ → |${outBits.join('')}⟩`
+                    : `Control c = 1 approaching CNOT: target |${inBits[1]}⟩ will flip to |${outBits[1]}⟩`;
+            } else {
+                statusMsg = `Control c = 0: target remains unchanged (|${inBits.join('')}⟩ → |${outBits.join('')}⟩)`;
+            }
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fillRect(12, height - 30, width - 24, 22);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '11.5px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(statusMsg, width / 2, height - 15);
+        }
+
+        function applyCnotSceneUI(idx) {
+            const sIdx = ((idx % CNOT_SCENES.length) + CNOT_SCENES.length) % CNOT_SCENES.length;
+            cnotState.scene = sIdx;
+            const sc = CNOT_SCENES[sIdx];
+            document.getElementById('cnotSceneBadge').textContent = sc.badge;
+            document.getElementById('cnotSceneTitle').textContent = sc.title;
+            document.getElementById('cnotSceneCaption').textContent = sc.caption;
+
+            document.querySelectorAll('.cnot-tab').forEach((tab, i) => {
+                if (i === sIdx) {
+                    tab.className = 'cnot-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-violet-500/20 text-violet-300 border border-violet-500/40 whitespace-nowrap transition';
+                } else {
+                    tab.className = 'cnot-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition';
+                }
+            });
+        }
+
+        function setCnotScene(idx) {
+            cnotState.sceneTimer = 0;
+            cnotState.passProgress = 0;
+            document.getElementById('cnotProgressBar').style.width = '0%';
+            applyCnotSceneUI(idx);
+            renderCnotCanvas();
+        }
+
+        function setCnotPreset(preset) {
+            cnotState.preset = preset;
+            cnotState.passProgress = 0;
+
+            ['00', '01', '10', '11'].forEach(k => {
+                const btn = document.getElementById(`in-btn-${k}`);
+                if (!btn) return;
+                btn.className = (preset === k)
+                    ? 'py-2 px-3 rounded-xl text-xs font-mono font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/40 transition'
+                    : 'py-2 px-3 rounded-xl text-xs font-mono font-semibold bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition';
+            });
+
+            const bellBtn = document.getElementById('in-btn-bell');
+            if (bellBtn) {
+                bellBtn.className = (preset === 'bell')
+                    ? 'w-full py-2.5 px-3 rounded-xl text-xs font-mono font-semibold bg-violet-500/25 text-violet-200 border border-violet-400/60 transition'
+                    : 'w-full py-2.5 px-3 rounded-xl text-xs font-mono font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 transition';
+            }
+
+            renderProbCards();
+            renderCnotCanvas();
+        }
+
+        function replayCnotPulse() {
+            cnotState.passProgress = 0;
+            if (!cnotState.isPlaying) {
+                toggleCnotPlay();
+            } else {
+                renderCnotCanvas();
+            }
+        }
+
+        function toggleCnotPlay() {
+            cnotState.isPlaying = !cnotState.isPlaying;
+            document.getElementById('cnotPlayBtn').textContent = cnotState.isPlaying ? '❚❚ Pause Video' : '▶ Play Video';
+            if (cnotState.isPlaying) {
+                cnotState.lastTimestamp = performance.now();
+                requestAnimationFrame(cnotLoop);
+            }
+        }
+
+        function toggleCnotAuto() {
+            cnotState.autoStory = !cnotState.autoStory;
+            const btn = document.getElementById('cnotAutoBtn');
+            btn.textContent = cnotState.autoStory ? '▶ Auto-Story: ON' : '❚❚ Auto-Story: OFF';
+            btn.className = cnotState.autoStory
+                ? 'px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono transition';
+            if (!cnotState.autoStory) {
+                cnotState.sceneTimer = 0;
+                document.getElementById('cnotProgressBar').style.width = '0%';
+            }
+        }
+
+        function setCnotVideoStatus(msg) {
+            const el = document.getElementById('cnotVideoStatus');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.classList.remove('hidden');
+                el.textContent = msg;
+            }
+        }
+
+        function toggleCnotRecording() {
+            const btn = document.getElementById('cnotRecordBtn');
+            const dlLink = document.getElementById('cnotDownloadLink');
+            const canvas = document.getElementById('cnotStageCanvas');
+
+            if (!cnotState.isRecording) {
+                try {
+                    if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        setCnotVideoStatus('Video recording is not supported in this browser/sandbox.');
+                        return;
+                    }
+                    const stream = canvas.captureStream(30);
+                    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                        ? 'video/webm;codecs=vp9'
+                        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+                    cnotState.recordedChunks = [];
+                    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) cnotState.recordedChunks.push(e.data);
+                    };
+
+                    recorder.onstop = () => {
+                        const blob = new Blob(cnotState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        dlLink.href = url;
+                        dlLink.download = 'cnot_gate_animation.webm';
+                        dlLink.classList.remove('hidden');
+                        setCnotVideoStatus('Recording complete. Click "Save .webm" to download your CNOT gate video.');
+                    };
+
+                    recorder.start();
+                    cnotState.mediaRecorder = recorder;
+                    cnotState.isRecording = true;
+                    dlLink.classList.add('hidden');
+                    btn.textContent = '⏹ Stop Recording';
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-xs font-mono font-semibold animate-pulse transition';
+                    setCnotVideoStatus('Recording CNOT animation... Click "Stop Recording" when finished.');
+                } catch (err) {
+                    setCnotVideoStatus(`Could not start recording: ${err.message}`);
+                }
+            } else {
+                try {
+                    if (cnotState.mediaRecorder && cnotState.mediaRecorder.state !== 'inactive') {
+                        cnotState.mediaRecorder.stop();
+                    }
+                } catch (err) {
+                    setCnotVideoStatus(`Error stopping recording: ${err.message}`);
+                }
+                cnotState.isRecording = false;
+                btn.textContent = '⏺ Record Video';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition';
+            }
+        }
+
+        function stepCnot(dt) {
+            cnotState.passProgress = (cnotState.passProgress + dt * 0.34) % 1.0;
+
+            if (cnotState.autoStory) {
+                cnotState.sceneTimer += dt;
+                const pct = Math.min(100, (cnotState.sceneTimer / cnotState.sceneDuration) * 100);
+                document.getElementById('cnotProgressBar').style.width = `${pct}%`;
+                if (cnotState.sceneTimer >= cnotState.sceneDuration) {
+                    setCnotScene(cnotState.scene + 1);
+                }
+            }
+
+            renderCnotCanvas();
+        }
+
+        function cnotLoop(now) {
+            if (!cnotState.isPlaying) return;
+            if (cnotState.lastTimestamp !== null) {
+                const dt = Math.min((now - cnotState.lastTimestamp) / 1000, 0.05);
+                stepCnot(dt);
+            }
+            cnotState.lastTimestamp = now;
+            requestAnimationFrame(cnotLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyCnotSceneUI(0);
+            renderProbCards();
+            renderCnotCanvas();
+
+            window.addEventListener('resize', renderCnotCanvas);
+            cnotState.lastTimestamp = performance.now();
+            requestAnimationFrame(cnotLoop);
+        });
+    </script>
+</body>
+</html>

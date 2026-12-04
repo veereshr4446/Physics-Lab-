@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einstein Quantum Transitions: Induced Absorption, Spontaneous & Stimulated Emission</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-500/20">
+                    <span class="font-mono font-bold text-white text-base">hν</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Atom–Photon Quantum Transitions</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Induced Absorption, Spontaneous Emission & Stimulated Emission</p>
+                </div>
+            </div>
+
+            <!-- View Mode Switcher -->
+            <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800" id="viewModeTabs">
+                <button data-mode="all" class="mode-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                    Side-by-Side Comparison
+                </button>
+                <button data-mode="single" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent">
+                    Detailed Single Process
+                </button>
+                <button data-mode="ensemble" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent">
+                    Ensemble & Laser Gain
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Interactive Control Bar -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-6 shadow-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            
+            <!-- Left: Trigger & Process Selection -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="triggerAllEvents()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-lg shadow-sky-500/20 active:scale-95">
+                    ⚡ Trigger Transition Now
+                </button>
+
+                <button id="autoLoopBtn" onclick="toggleAutoLoop()" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition">
+                    ↻ Auto-Repeat: ON
+                </button>
+
+                <button id="playPauseBtn" onclick="togglePlay()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+                    ❚❚ Pause
+                </button>
+            </div>
+
+            <!-- Center/Right: Resonance & Speed Sliders -->
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- Photon Energy Resonance Tuning -->
+                <div class="flex items-center gap-2.5 bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800">
+                    <span class="text-xs text-slate-400">Incident $h\nu$:</span>
+                    <input type="range" id="detuningSlider" min="0.70" max="1.30" step="0.01" value="1.00" class="w-24 sm:w-28">
+                    <span id="resonanceBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        1.00 ΔE (Resonant)
+                    </span>
+                </div>
+
+                <!-- Simulation Speed -->
+                <div class="flex items-center gap-2 bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800">
+                    <span class="text-xs text-slate-400">Speed:</span>
+                    <input type="range" id="speedSlider" min="0.3" max="2.5" step="0.1" value="1.0" class="w-20">
+                    <span id="speedLabel" class="text-xs font-mono text-sky-400 w-8">1.0x</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 1: SIDE-BY-SIDE COMPARISON (DEFAULT) -->
+        <div id="view-all" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Card 1: Induced (Stimulated) Absorption -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Process 1 • Einstein $B_{12}$</span>
+                        <h2 class="text-base font-bold text-white">Induced Absorption</h2>
+                    </div>
+                    <button onclick="triggerSingle('absorption')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-medium transition active:scale-95">
+                        ▶ Fire Photon
+                    </button>
+                </div>
+                <div class="relative w-full h-72 bg-slate-950 rounded-xl border border-slate-800/80 overflow-hidden mb-3">
+                    <canvas id="canvasAbsorption" class="w-full h-full block"></canvas>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1.5 flex-1">
+                    <div class="flex justify-between font-mono text-slate-300">
+                        <span>Reaction:</span>
+                        <span class="text-sky-300">$\text{Atom}(E_1) + h\nu \rightarrow \text{Atom}^*(E_2)$</span>
+                    </div>
+                    <div class="flex justify-between font-mono text-slate-300">
+                        <span>Transition Rate:</span>
+                        <span class="text-amber-300">$R_{12} = B_{12}\, u(\nu)\, N_1$</span>
+                    </div>
+                    <p class="text-slate-400 pt-1 leading-relaxed">
+                        An electron in ground state $E_1$ absorbs an incident photon of energy $h\nu = E_2 - E_1$ and jumps to excited state $E_2$. The photon is annihilated.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 2: Spontaneous Emission -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Process 2 • Einstein $A_{21}$</span>
+                        <h2 class="text-base font-bold text-white">Spontaneous Emission</h2>
+                    </div>
+                    <button onclick="triggerSingle('spontaneous')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-medium transition active:scale-95">
+                        ▶ Decay Now
+                    </button>
+                </div>
+                <div class="relative w-full h-72 bg-slate-950 rounded-xl border border-slate-800/80 overflow-hidden mb-3">
+                    <canvas id="canvasSpontaneous" class="w-full h-full block"></canvas>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1.5 flex-1">
+                    <div class="flex justify-between font-mono text-slate-300">
+                        <span>Reaction:</span>
+                        <span class="text-amber-300">$\text{Atom}^*(E_2) \rightarrow \text{Atom}(E_1) + h\nu$</span>
+                    </div>
+                    <div class="flex justify-between font-mono text-slate-300">
+                        <span>Transition Rate:</span>
+                        <span class="text-amber-300">$R_{21}^{\text{sp}} = A_{21}\, N_2$</span>
+                    </div>
+                    <p class="text-slate-400 pt-1 leading-relaxed">
+                        Without any external trigger, an excited electron randomly decays to $E_1$ after lifetime $\tau = 1/A_{21}$, emitting a photon in a <strong class="text-slate-200">random direction & random phase</strong> (incoherent).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 3: Stimulated Emission -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-rose-400">Process 3 • Einstein $B_{21}$</span>
+                        <h2 class="text-base font-bold text-white">Stimulated Emission</h2>
+                    </div>
+                    <button onclick="triggerSingle('stimulated')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-medium transition active:scale-95">
+                        ▶ Stimulate
+                    </button>
+                </div>
+                <div class="relative w-full h-72 bg-slate-950 rounded-xl border border-slate-800/80 overflow-hidden mb-3">
+                    <canvas id="canvasStimulated" class="w-full h-full block"></canvas>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1.5 flex-1">
+                    <div class="flex justify-between font-mono text-slate-300">
+                        <span>Reaction:</span>
+                        <span class="text-rose-300">$\text{Atom}^*(E_2) + h\nu \rightarrow \text{Atom}(E_1) + 2h\nu$</span>
+                    </div>
+                    <div class="flex justify-between font-mono text-slate-300">
+                        <span>Transition Rate:</span>
+                        <span class="text-amber-300">$R_{21}^{\text{st}} = B_{21}\, u(\nu)\, N_2$</span>
+                    </div>
+                    <p class="text-slate-400 pt-1 leading-relaxed">
+                        A passing resonant photon triggers the excited electron to drop to $E_1$, releasing a second photon with <strong class="text-rose-300">identical frequency, phase, polarization & direction</strong> (coherent amplification).
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- VIEW 2: DETAILED SINGLE PROCESS INSPECTOR -->
+        <div id="view-single" class="hidden">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="selectSingleFocus('absorption')" id="focus-btn-absorption" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition">
+                            1. Induced Absorption ($B_{12}$)
+                        </button>
+                        <button onclick="selectSingleFocus('spontaneous')" id="focus-btn-spontaneous" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                            2. Spontaneous Emission ($A_{21}$)
+                        </button>
+                        <button onclick="selectSingleFocus('stimulated')" id="focus-btn-stimulated" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                            3. Stimulated Emission ($B_{21}$)
+                        </button>
+                    </div>
+                    <button onclick="triggerSingle(appState.focusedProcess)" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition">
+                        ↻ Replay Process
+                    </button>
+                </div>
+
+                <div class="relative w-full h-96 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                    <canvas id="canvasSingleLarge" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: ENSEMBLE & LASER POPULATION INVERSION SIMULATOR -->
+        <div id="view-ensemble" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white">Multi-Atom Cavity: Absorption vs. Stimulated Amplification</h2>
+                            <p class="text-xs text-slate-400">Watch how Population Inversion ($N_2 > N_1$) turns optical attenuation into coherent laser gain</p>
+                        </div>
+                        <button onclick="injectCavityPhotons()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-semibold transition">
+                            ⚡ Inject Seed Beam
+                        </button>
+                    </div>
+                    <div class="relative w-full h-80 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="canvasEnsemble" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white mb-1">Optical Pumping & Population Control</h3>
+                        <p class="text-xs text-slate-400 mb-4">Adjust pump rate $W_p$ to excite atoms from $E_1$ to $E_2$.</p>
+
+                        <div class="space-y-4">
+                            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="text-slate-300 font-medium">External Pump Rate ($W_p$)</span>
+                                    <span id="pumpRateVal" class="font-mono text-sky-400 font-bold">65%</span>
+                                </div>
+                                <input type="range" id="pumpSlider" min="0" max="100" value="65" class="w-full">
+                                <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                                    <span>Thermal ($N_1 > N_2$)</span>
+                                    <span>Inversion ($N_2 > N_1$)</span>
+                                </div>
+                            </div>
+
+                            <!-- Live Population Bars -->
+                            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                                <div class="text-xs font-semibold text-slate-300">Atomic Level Populations (24 Atoms)</div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1">
+                                        <span class="text-rose-400">Excited State $N_2$ ($E_2$)</span>
+                                        <span id="popN2Text" class="text-rose-300">12 (50%)</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+                                        <div id="popN2Bar" class="h-full bg-rose-500 transition-all duration-150" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1">
+                                        <span class="text-sky-400">Ground State $N_1$ ($E_1$)</span>
+                                        <span id="popN1Text" class="text-sky-300">12 (50%)</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+                                        <div id="popN1Bar" class="h-full bg-sky-500 transition-all duration-150" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div id="regimeBanner" class="mt-2 text-center text-xs font-mono py-1.5 px-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    Transparency Threshold ($N_2 \approx N_1$)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-400 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 leading-relaxed">
+                        <strong class="text-slate-200">Net Gain Condition:</strong> Since $B_{12} = B_{21}$ (for non-degenerate levels), net stimulated emission exceeds absorption only when <span class="text-rose-300 font-mono">$N_2 > N_1$</span>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Comparison Table & Einstein Relations -->
+        <section class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl overflow-x-auto">
+                <h3 class="text-sm sm:text-base font-semibold text-white mb-3">Quick Comparison for Exams & Labs</h3>
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-slate-400 font-mono text-xs">
+                            <th class="py-2 pr-3">Property</th>
+                            <th class="py-2 px-3 text-sky-400">Induced Absorption</th>
+                            <th class="py-2 px-3 text-amber-400">Spontaneous Emission</th>
+                            <th class="py-2 pl-3 text-rose-400">Stimulated Emission</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/70 text-slate-300">
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-slate-400">Initial Electron State</td>
+                            <td class="py-2.5 px-3">Ground ($E_1$)</td>
+                            <td class="py-2.5 px-3">Excited ($E_2$)</td>
+                            <td class="py-2.5 pl-3">Excited ($E_2$)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-slate-400">Trigger Required?</td>
+                            <td class="py-2.5 px-3">Yes ($h\nu = \Delta E$)</td>
+                            <td class="py-2.5 px-3">No (Random decay)</td>
+                            <td class="py-2.5 pl-3">Yes ($h\nu = \Delta E$)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-slate-400">Photons Out</td>
+                            <td class="py-2.5 px-3 font-mono">0 (Absorbed)</td>
+                            <td class="py-2.5 px-3 font-mono">1 (Random $\vec{k}, \phi$)</td>
+                            <td class="py-2.5 pl-3 font-mono text-rose-300">2 (Identical $\vec{k}, \phi$)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-slate-400">Coherence</td>
+                            <td class="py-2.5 px-3">—</td>
+                            <td class="py-2.5 px-3 text-amber-300">Incoherent</td>
+                            <td class="py-2.5 pl-3 text-emerald-300">Coherent (Laser)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm sm:text-base font-semibold text-white mb-2">Einstein Rate Equations & Relations</h3>
+                    <p class="text-xs text-slate-400 mb-3">In thermal equilibrium at temperature $T$, upward and downward rates balance:</p>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-center mb-3">
+                        $$B_{12} u(\nu) N_1 = A_{21} N_2 + B_{21} u(\nu) N_2$$
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-center">
+                        $$B_{12} = B_{21}, \qquad \frac{A_{21}}{B_{21}} = \frac{8\pi h \nu^3}{c^3}$$
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3">
+                    Notice the $\nu^3$ scaling: spontaneous emission dominates at high frequencies (X-rays/UV), making X-ray lasers vastly harder to build than infrared/visible lasers.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * INTERACTIVE QUANTUM TRANSITIONS VISUALIZER
+         * Animates Induced Absorption, Spontaneous Emission, Stimulated Emission,
+         * and Multi-Atom Population Inversion / Laser Gain.
+         */
+
+        const appState = {
+            viewMode: 'all', // 'all' | 'single' | 'ensemble'
+            focusedProcess: 'stimulated',
+            isPlaying: true,
+            autoLoop: true,
+            speed: 1.0,
+            detuning: 1.0, // 1.00 = exact resonance hν = E2 - E1
+            lastTimestamp: null,
+            // Three individual process simulations
+            sims: {
+                absorption: null,
+                spontaneous: null,
+                stimulated: null
+            },
+            // Multi-atom ensemble cavity state
+            ensemble: {
+                atoms: [],
+                photons: [],
+                pumpRate: 0.65,
+                pumpTimer: 0
+            }
+        };
+
+        // --- 1. INDIVIDUAL PROCESS SIMULATION MODEL ---
+
+        function createProcessState(type) {
+            return {
+                type: type,
+                phaseTime: 0,
+                cycleDuration: 4.4, // seconds per cycle at 1.0x speed
+                electronLevel: type === 'absorption' ? 1 : 2, // 1 = E1, 2 = E2
+                electronYProgress: type === 'absorption' ? 0 : 1, // 0 = E1, 1 = E2
+                transitioned: false,
+                rejected: false,
+                randomAngle: (Math.random() * 1.4 - 0.7), // random direction for spontaneous emission
+                randomPhaseOffset: Math.random() * Math.PI * 2,
+                flashAlpha: 0,
+                statusText: ''
+            };
+        }
+
+        function resetAllSims() {
+            appState.sims.absorption = createProcessState('absorption');
+            appState.sims.spontaneous = createProcessState('spontaneous');
+            appState.sims.stimulated = createProcessState('stimulated');
+        }
+
+        function triggerSingle(type) {
+            appState.sims[type] = createProcessState(type);
+            if (!appState.isPlaying) {
+                appState.isPlaying = true;
+                document.getElementById('playPauseBtn').textContent = '❚❚ Pause';
+            }
+        }
+
+        function triggerAllEvents() {
+            resetAllSims();
+            if (appState.viewMode === 'ensemble') {
+                injectCavityPhotons();
+            }
+            if (!appState.isPlaying) {
+                appState.isPlaying = true;
+                document.getElementById('playPauseBtn').textContent = '❚❚ Pause';
+            }
+        }
+
+        function updateProcessSim(sim, dt) {
+            sim.phaseTime += dt;
+            if (sim.flashAlpha > 0) {
+                sim.flashAlpha = Math.max(0, sim.flashAlpha - dt * 2.2);
+            }
+
+            const isResonant = Math.abs(appState.detuning - 1.0) <= 0.04;
+            const tNorm = sim.phaseTime / sim.cycleDuration;
+
+            if (sim.type === 'absorption') {
+                // Photon travels from x = 0.08 to atom center x = 0.50 at tNorm = 0.42
+                if (tNorm < 0.42) {
+                    sim.electronLevel = 1;
+                    sim.electronYProgress = 0;
+                    sim.statusText = isResonant
+                        ? 'Incoming resonant photon (hν = E₂ − E₁)...'
+                        : `Off-resonance photon (hν = ${appState.detuning.toFixed(2)} ΔE)...`;
+                } else {
+                    if (!sim.transitioned && !sim.rejected) {
+                        if (isResonant) {
+                            sim.transitioned = true;
+                            sim.electronLevel = 2;
+                            sim.flashAlpha = 1.0;
+                        } else {
+                            sim.rejected = true;
+                        }
+                    }
+                    if (sim.transitioned) {
+                        sim.electronYProgress = Math.min(1, sim.electronYProgress + dt * 5.5);
+                        sim.statusText = 'Photon absorbed! Electron excited to E₂';
+                    } else {
+                        sim.statusText = 'Not absorbed (hν ≠ ΔE): photon passes through!';
+                    }
+                }
+            } 
+            else if (sim.type === 'spontaneous') {
+                // Excited atom waits until tNorm = 0.44, then spontaneously decays
+                if (tNorm < 0.44) {
+                    sim.electronLevel = 2;
+                    sim.electronYProgress = 1;
+                    sim.statusText = 'Excited state E₂ (unstable, lifetime τ = 1/A₂₁)...';
+                } else {
+                    if (!sim.transitioned) {
+                        sim.transitioned = true;
+                        sim.electronLevel = 1;
+                        sim.flashAlpha = 1.0;
+                    }
+                    sim.electronYProgress = Math.max(0, sim.electronYProgress - dt * 5.5);
+                    sim.statusText = 'Spontaneous decay! Random direction & phase';
+                }
+            } 
+            else if (sim.type === 'stimulated') {
+                // Trigger photon reaches atom at tNorm = 0.42
+                if (tNorm < 0.42) {
+                    sim.electronLevel = 2;
+                    sim.electronYProgress = 1;
+                    sim.statusText = isResonant
+                        ? 'Excited atom E₂ + incoming resonant photon...'
+                        : `Off-resonance photon (${appState.detuning.toFixed(2)} ΔE) approaching E₂...`;
+                } else {
+                    if (!sim.transitioned && !sim.rejected) {
+                        if (isResonant) {
+                            sim.transitioned = true;
+                            sim.electronLevel = 1;
+                            sim.flashAlpha = 1.0;
+                        } else {
+                            sim.rejected = true;
+                        }
+                    }
+                    if (sim.transitioned) {
+                        sim.electronYProgress = Math.max(0, sim.electronYProgress - dt * 5.5);
+                        sim.statusText = '2 coherent photons emitted in-phase!';
+                    } else {
+                        sim.statusText = 'No stimulation (hν ≠ ΔE): atom stays in E₂';
+                    }
+                }
+            }
+
+            // Auto-repeat cycle smoothly
+            if (sim.phaseTime >= sim.cycleDuration && appState.autoLoop) {
+                const next = createProcessState(sim.type);
+                Object.assign(sim, next);
+            }
+        }
+
+        // --- 2. CANVAS DRAWING HELPERS ---
+
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        /**
+         * Draws a realistic oscillating electromagnetic photon wave-packet with arrowhead
+         */
+        function drawPhotonPacket(ctx, x, y, angle, color, phaseOffset = 0, label = 'hν', scale = 1.0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.scale(scale, scale);
+
+            const len = 54;
+            const amp = 7.5;
+            const freq = 0.34;
+
+            // Glowing wave packet envelope
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.4;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10;
+
+            ctx.beginPath();
+            for (let dx = -len; dx <= 0; dx += 1.5) {
+                const env = Math.sin(((dx + len) / len) * Math.PI);
+                const wy = Math.sin(dx * freq + phaseOffset) * amp * env;
+                if (dx === -len) ctx.moveTo(dx, wy);
+                else ctx.lineTo(dx, wy);
+            }
+            ctx.stroke();
+
+            // Arrowhead at tip (0,0)
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(6, 0);
+            ctx.lineTo(-4, -4.5);
+            ctx.lineTo(-2, 0);
+            ctx.lineTo(-4, 4.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Label badge
+            if (label) {
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = color;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, -len * 0.45, -13);
+            }
+
+            ctx.restore();
+        }
+
+        function getPhotonColor(detuning) {
+            if (Math.abs(detuning - 1.0) <= 0.04) return '#38bdf8'; // Resonant cyan-blue
+            if (detuning < 1.0) return '#f97316'; // Red-shifted orange
+            return '#c084fc'; // Blue-shifted violet
+        }
+
+        /**
+         * Renders an individual process canvas (works for both 3-card view and large view)
+         */
+        function renderProcessCanvas(canvas, sim, isLarge = false) {
+            if (!canvas || !sim) return;
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const centerX = width * 0.5;
+            const level2Y = height * 0.28; // Excited state E2
+            const level1Y = height * 0.72; // Ground state E1
+            const levelHalfW = Math.min(width * 0.24, isLarge ? 140 : 85);
+
+            // Subtle radial glow behind atom during transition
+            if (sim.flashAlpha > 0.01) {
+                const flashColor = sim.type === 'absorption'
+                    ? `rgba(56, 189, 248, ${sim.flashAlpha * 0.28})`
+                    : sim.type === 'spontaneous'
+                        ? `rgba(251, 191, 36, ${sim.flashAlpha * 0.28})`
+                        : `rgba(244, 63, 94, ${sim.flashAlpha * 0.32})`;
+                const radGrad = ctx.createRadialGradient(centerX, (level1Y + level2Y) / 2, 5, centerX, (level1Y + level2Y) / 2, levelHalfW * 1.4);
+                radGrad.addColorStop(0, flashColor);
+                radGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = radGrad;
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            // 1. Draw Energy Level Lines E2 and E1
+            ctx.lineWidth = 2.5;
+
+            // E2 line
+            ctx.strokeStyle = sim.electronLevel === 2 ? '#fb7185' : '#475569';
+            ctx.beginPath();
+            ctx.moveTo(centerX - levelHalfW, level2Y);
+            ctx.lineTo(centerX + levelHalfW, level2Y);
+            ctx.stroke();
+
+            // E1 line
+            ctx.strokeStyle = sim.electronLevel === 1 ? '#38bdf8' : '#475569';
+            ctx.beginPath();
+            ctx.moveTo(centerX - levelHalfW, level1Y);
+            ctx.lineTo(centerX + levelHalfW, level1Y);
+            ctx.stroke();
+
+            // Level Labels
+            ctx.font = isLarge ? '600 13px "JetBrains Mono", monospace' : '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fda4af';
+            ctx.fillText('E₂', centerX - levelHalfW - 8, level2Y + 4);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText('E₁', centerX - levelHalfW - 8, level1Y + 4);
+
+            // Energy gap ΔE indicator on the right
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1;
+            const gapX = centerX + levelHalfW + 14;
+            ctx.beginPath();
+            ctx.moveTo(gapX, level2Y);
+            ctx.lineTo(gapX, level1Y);
+            ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('ΔE=hν', gapX + 5, (level1Y + level2Y) / 2 + 3);
+            ctx.restore();
+
+            // 2. Draw Electron Jump Trajectory Arrow when transitioning
+            const currentElectronY = level1Y - sim.electronYProgress * (level1Y - level2Y);
+            if (sim.transitioned) {
+                ctx.save();
+                const isUp = sim.type === 'absorption';
+                ctx.strokeStyle = isUp ? 'rgba(56, 189, 248, 0.55)' : 'rgba(251, 113, 133, 0.55)';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(centerX, isUp ? level1Y - 8 : level2Y + 8);
+                ctx.lineTo(centerX, isUp ? level2Y + 8 : level1Y - 8);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Draw Electron Sphere
+            ctx.save();
+            const eColor = sim.electronYProgress > 0.5 ? '#fb7185' : '#38bdf8';
+            ctx.fillStyle = eColor;
+            ctx.shadowColor = eColor;
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(centerX, currentElectronY, isLarge ? 9 : 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.shadowBlur = 0;
+            ctx.font = 'bold 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('e⁻', centerX, currentElectronY + 3);
+            ctx.restore();
+
+            // 4. Draw Photons Based on Process & Phase Time
+            const tNorm = sim.phaseTime / sim.cycleDuration;
+            const wavePhase = -sim.phaseTime * 14;
+            const photonColor = getPhotonColor(appState.detuning);
+            const midAtomY = (level1Y + level2Y) * 0.5;
+
+            if (sim.type === 'absorption') {
+                if (!sim.transitioned) {
+                    // Photon moves continuously across the screen if off-resonance, or stops at centerX if absorbed
+                    const px = (tNorm / 0.42) * centerX;
+                    if (px < width + 60) {
+                        drawPhotonPacket(ctx, px, midAtomY, 0, photonColor, wavePhase, 'hν', isLarge ? 1.15 : 0.95);
+                    }
+                }
+            } 
+            else if (sim.type === 'spontaneous') {
+                if (sim.transitioned) {
+                    const dtSince = Math.max(0, tNorm - 0.44);
+                    const dist = (dtSince / 0.56) * (width * 0.58);
+                    const px = centerX + Math.cos(sim.randomAngle) * dist;
+                    const py = midAtomY + Math.sin(sim.randomAngle) * dist;
+                    drawPhotonPacket(
+                        ctx, px, py, sim.randomAngle,
+                        '#fbbf24', wavePhase + sim.randomPhaseOffset,
+                        'hν (random)', isLarge ? 1.15 : 0.95
+                    );
+                }
+            } 
+            else if (sim.type === 'stimulated') {
+                if (!sim.transitioned) {
+                    const px = (tNorm / 0.42) * centerX;
+                    if (px < width + 60) {
+                        drawPhotonPacket(ctx, px, midAtomY, 0, photonColor, wavePhase, 'hν', isLarge ? 1.15 : 0.95);
+                    }
+                } else {
+                    // Two identical, coherent, in-phase photons travelling together!
+                    const dtSince = Math.max(0, tNorm - 0.42);
+                    const px = centerX + (dtSince / 0.58) * (width * 0.54);
+                    const offset = isLarge ? 18 : 14;
+
+                    // Coherence phase-lock dashed connector
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+                    ctx.setLineDash([2, 2]);
+                    ctx.beginPath();
+                    ctx.moveTo(px - 22, midAtomY - offset);
+                    ctx.lineTo(px - 22, midAtomY + offset);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawPhotonPacket(ctx, px, midAtomY - offset, 0, '#fb7185', wavePhase, 'hν₁', isLarge ? 1.15 : 0.95);
+                    drawPhotonPacket(ctx, px, midAtomY + offset, 0, '#fb7185', wavePhase, 'hν₂ (in-phase)', isLarge ? 1.15 : 0.95);
+                }
+            }
+
+            // 5. Status Caption at Bottom of Canvas
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(8, height - 28, width - 16, 22);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = isLarge ? '12px "Inter", sans-serif' : '11px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(sim.statusText, width / 2, height - 13);
+        }
+
+        // --- 3. ENSEMBLE & LASER POPULATION INVERSION SIMULATION ---
+
+        function initEnsemble() {
+            const cols = 6, rows = 4;
+            appState.ensemble.atoms = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    appState.ensemble.atoms.push({
+                        nx: (c + 0.5) / cols,
+                        ny: (r + 0.5) / rows,
+                        excited: Math.random() < appState.ensemble.pumpRate,
+                        cooldown: 0
+                    });
+                }
+            }
+            appState.ensemble.photons = [];
+            injectCavityPhotons();
+        }
+
+        function injectCavityPhotons() {
+            // Inject 3 coherent seed photons from the left mirror
+            for (let i = 0; i < 3; i++) {
+                appState.ensemble.photons.push({
+                    x: 0.04,
+                    y: 0.25 + i * 0.25,
+                    vx: 0.36,
+                    vy: 0,
+                    coherent: true,
+                    phase: 0
+                });
+            }
+        }
+
+        function updateEnsemble(dt) {
+            const ens = appState.ensemble;
+            const targetExcitedFraction = ens.pumpRate;
+
+            // Optical pumping & spontaneous decay balance
+            ens.atoms.forEach(atom => {
+                if (atom.cooldown > 0) atom.cooldown = Math.max(0, atom.cooldown - dt);
+
+                if (!atom.excited) {
+                    // Pump rate pushes atoms to E2
+                    if (Math.random() < targetExcitedFraction * dt * 1.4) {
+                        atom.excited = true;
+                    }
+                } else {
+                    // Spontaneous decay rate (1 - pumpRate)
+                    if (Math.random() < (1.05 - targetExcitedFraction) * dt * 0.65) {
+                        atom.excited = false;
+                        // Emit random spontaneous photon occasionally
+                        if (ens.photons.length < 36 && Math.random() < 0.35) {
+                            const angle = (Math.random() - 0.5) * Math.PI * 1.6;
+                            ens.photons.push({
+                                x: atom.nx,
+                                y: atom.ny,
+                                vx: Math.cos(angle) * 0.28,
+                                vy: Math.sin(angle) * 0.28,
+                                coherent: false,
+                                phase: Math.random() * 6.28
+                            });
+                        }
+                    }
+                }
+            });
+
+            // Move photons & check atom interactions
+            const newPhotons = [];
+            const isResonant = Math.abs(appState.detuning - 1.0) <= 0.06;
+
+            for (let i = 0; i < ens.photons.length; i++) {
+                const p = ens.photons[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.phase -= dt * 15;
+
+                // Keep inside cavity bounds
+                if (p.x < 0 || p.x > 1.02 || p.y < 0.04 || p.y > 0.96) continue;
+
+                let absorbed = false;
+                if (isResonant) {
+                    for (let a = 0; a < ens.atoms.length; a++) {
+                        const atom = ens.atoms[a];
+                        if (atom.cooldown > 0) continue;
+                        const dx = p.x - atom.nx;
+                        const dy = p.y - atom.ny;
+                        if (dx * dx + dy * dy < 0.0022) {
+                            if (atom.excited) {
+                                // Stimulated emission! Clone coherent photon
+                                atom.excited = false;
+                                atom.cooldown = 0.35;
+                                if (ens.photons.length + newPhotons.length < 48) {
+                                    newPhotons.push({
+                                        x: p.x,
+                                        y: Math.min(0.92, Math.max(0.08, p.y + (Math.random() > 0.5 ? 0.025 : -0.025))),
+                                        vx: p.vx,
+                                        vy: p.vy,
+                                        coherent: true,
+                                        phase: p.phase
+                                    });
+                                }
+                            } else {
+                                // Induced absorption! Photon is consumed
+                                atom.excited = true;
+                                atom.cooldown = 0.35;
+                                absorbed = true;
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                if (!absorbed) newPhotons.push(p);
+            }
+
+            ens.photons = newPhotons;
+
+            // Keep a steady trickle of probe photons entering from left
+            ens.pumpTimer += dt;
+            if (ens.pumpTimer > 1.1) {
+                ens.pumpTimer = 0;
+                ens.photons.push({
+                    x: 0.03,
+                    y: 0.2 + Math.random() * 0.6,
+                    vx: 0.36,
+                    vy: 0,
+                    coherent: true,
+                    phase: 0
+                });
+            }
+
+            // Update UI Population Readouts
+            const total = ens.atoms.length;
+            const n2 = ens.atoms.filter(a => a.excited).length;
+            const n1 = total - n2;
+            const pct2 = Math.round((n2 / total) * 100);
+            const pct1 = 100 - pct2;
+
+            document.getElementById('popN2Text').textContent = `${n2} (${pct2}%)`;
+            document.getElementById('popN1Text').textContent = `${n1} (${pct1}%)`;
+            document.getElementById('popN2Bar').style.width = `${pct2}%`;
+            document.getElementById('popN1Bar').style.width = `${pct1}%`;
+
+            const banner = document.getElementById('regimeBanner');
+            if (n2 > n1 + 1) {
+                banner.textContent = '🚀 Population Inversion (N₂ > N₁): Optical Amplification!';
+                banner.className = 'mt-2 text-center text-xs font-mono py-1.5 px-2 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            } else if (n1 > n2 + 1) {
+                banner.textContent = 'Absorption Dominates (N₁ > N₂): Beam Attenuated';
+                banner.className = 'mt-2 text-center text-xs font-mono py-1.5 px-2 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30';
+            } else {
+                banner.textContent = 'Transparency Threshold (N₂ ≈ N₁)';
+                banner.className = 'mt-2 text-center text-xs font-mono py-1.5 px-2 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            }
+        }
+
+        function renderEnsembleCanvas() {
+            const canvas = document.getElementById('canvasEnsemble');
+            const { ctx, width, height } = setupCanvas(canvas);
+            if (width === 0 || height === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Optical cavity mirrors on left and right
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+            ctx.fillRect(6, 16, 6, height - 32);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+            ctx.fillRect(width - 12, 16, 6, height - 32);
+
+            // Draw Atoms
+            appState.ensemble.atoms.forEach(atom => {
+                const ax = 24 + atom.nx * (width - 48);
+                const ay = 24 + atom.ny * (height - 48);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(ax, ay, 11, 0, Math.PI * 2);
+                if (atom.excited) {
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.shadowColor = 'rgba(244, 63, 94, 0.5)';
+                    ctx.shadowBlur = 10;
+                } else {
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+                    ctx.strokeStyle = '#38bdf8';
+                }
+                ctx.lineWidth = 1.8;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = atom.excited ? '#fda4af' : '#7dd3fc';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(atom.excited ? 'E₂' : 'E₁', ax, ay + 3);
+                ctx.restore();
+            });
+
+            // Draw Photons
+            appState.ensemble.photons.forEach(p => {
+                const px = 24 + p.x * (width - 48);
+                const py = 24 + p.y * (height - 48);
+                const angle = Math.atan2(p.vy, p.vx);
+                const color = p.coherent ? '#fb7185' : '#fbbf24';
+                drawPhotonPacket(ctx, px, py, angle, color, p.phase, '', 0.65);
+            });
+        }
+
+        // --- 4. UI CONTROLS & MAIN LOOP ---
+
+        function togglePlay() {
+            appState.isPlaying = !appState.isPlaying;
+            document.getElementById('playPauseBtn').textContent = appState.isPlaying ? '❚❚ Pause' : '▶ Play';
+            if (appState.isPlaying) {
+                appState.lastTimestamp = performance.now();
+                requestAnimationFrame(loop);
+            }
+        }
+
+        function toggleAutoLoop() {
+            appState.autoLoop = !appState.autoLoop;
+            const btn = document.getElementById('autoLoopBtn');
+            btn.textContent = appState.autoLoop ? '↻ Auto-Repeat: ON' : '↻ Auto-Repeat: OFF';
+            btn.className = appState.autoLoop
+                ? 'px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition'
+                : 'px-3 py-2 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 text-xs font-medium transition';
+        }
+
+        function selectSingleFocus(processName) {
+            appState.focusedProcess = processName;
+            ['absorption', 'spontaneous', 'stimulated'].forEach(name => {
+                const btn = document.getElementById(`focus-btn-${name}`);
+                if (!btn) return;
+                if (name === processName) {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition';
+                } else {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                }
+            });
+            triggerSingle(processName);
+        }
+
+        function renderAllViews() {
+            if (appState.viewMode === 'all') {
+                renderProcessCanvas(document.getElementById('canvasAbsorption'), appState.sims.absorption, false);
+                renderProcessCanvas(document.getElementById('canvasSpontaneous'), appState.sims.spontaneous, false);
+                renderProcessCanvas(document.getElementById('canvasStimulated'), appState.sims.stimulated, false);
+            } else if (appState.viewMode === 'single') {
+                renderProcessCanvas(document.getElementById('canvasSingleLarge'), appState.sims[appState.focusedProcess], true);
+            } else if (appState.viewMode === 'ensemble') {
+                renderEnsembleCanvas();
+            }
+        }
+
+        function loop(timestamp) {
+            if (!appState.isPlaying) return;
+            if (appState.lastTimestamp !== null) {
+                const dt = Math.min((timestamp - appState.lastTimestamp) / 1000, 0.05) * appState.speed;
+                updateProcessSim(appState.sims.absorption, dt);
+                updateProcessSim(appState.sims.spontaneous, dt);
+                updateProcessSim(appState.sims.stimulated, dt);
+                if (appState.viewMode === 'ensemble') {
+                    updateEnsemble(dt);
+                }
+            }
+            appState.lastTimestamp = timestamp;
+            renderAllViews();
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // View mode tabs
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-sky-500/20', 'text-sky-300', 'border-sky-500/40');
+                        b.classList.add('text-slate-400', 'border-transparent');
+                    });
+                    btn.classList.add('active', 'bg-sky-500/20', 'text-sky-300', 'border-sky-500/40');
+                    btn.classList.remove('text-slate-400', 'border-transparent');
+
+                    appState.viewMode = btn.dataset.mode;
+                    document.getElementById('view-all').classList.toggle('hidden', appState.viewMode !== 'all');
+                    document.getElementById('view-single').classList.toggle('hidden', appState.viewMode !== 'single');
+                    document.getElementById('view-ensemble').classList.toggle('hidden', appState.viewMode !== 'ensemble');
+                    renderAllViews();
+                });
+            });
+
+            // Resonance slider
+            const detuningSlider = document.getElementById('detuningSlider');
+            const resonanceBadge = document.getElementById('resonanceBadge');
+            detuningSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                appState.detuning = val;
+                const isRes = Math.abs(val - 1.0) <= 0.04;
+                resonanceBadge.textContent = isRes
+                    ? `${val.toFixed(2)} ΔE (Resonant)`
+                    : `${val.toFixed(2)} ΔE (Off-Resonance)`;
+                resonanceBadge.className = isRes
+                    ? 'text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : 'text-xs font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            });
+
+            // Speed slider
+            const speedSlider = document.getElementById('speedSlider');
+            const speedLabel = document.getElementById('speedLabel');
+            speedSlider.addEventListener('input', (e) => {
+                appState.speed = parseFloat(e.target.value);
+                speedLabel.textContent = `${appState.speed.toFixed(1)}x`;
+            });
+
+            // Pump slider for ensemble view
+            const pumpSlider = document.getElementById('pumpSlider');
+            const pumpRateVal = document.getElementById('pumpRateVal');
+            pumpSlider.addEventListener('input', (e) => {
+                const pct = parseInt(e.target.value, 10);
+                appState.ensemble.pumpRate = pct / 100;
+                pumpRateVal.textContent = `${pct}%`;
+            });
+
+            resetAllSims();
+            initEnsemble();
+            window.addEventListener('resize', renderAllViews);
+
+            appState.lastTimestamp = performance.now();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

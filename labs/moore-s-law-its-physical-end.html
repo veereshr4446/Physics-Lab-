@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moore's Law &amp; Its Physical End — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070b14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .glow-card {
+            box-shadow: 0 20px 50px -15px rgba(56, 189, 248, 0.22);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 7px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #070b14;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.16);
+            background: #7dd3fc;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#050811] via-[#070b14] to-[#0d1424]">
+
+    <!-- Top Academic Header Bar -->
+    <header class="glass-panel border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 via-amber-500 to-rose-500 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+                    <!-- Nanoscale Transistor / Wafer SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" d="M8 8h8v8H8zM12 3v5M12 16v5M3 12h5M16 12h5" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Quantum Physics &amp; Applications
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• Semiconductor Scaling, Dennard Breakdown &amp; Atomic Tunneling Limit</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Moore's Law &amp; Its Physical End — Quantum Physics &amp; Applications
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/50 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                    <p class="text-[11px] text-emerald-300 font-medium leading-tight">
+                        • Free Educational Resource
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- 4 Conceptual Tabs -->
+        <nav aria-label="Moore's Law Physics Modules" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button data-tab="scaling" class="concept-tab active text-left p-3 rounded-xl border transition-all bg-sky-500/20 border-sky-400 shadow-lg shadow-sky-500/10">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">01 • Exponential Scaling</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-sky-950/90 text-sky-200 border border-sky-500/30">N = N₀·2^(Δt/2)</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Transistor Density Doubling</div>
+                <div class="text-xs text-slate-300 mt-0.5">1971–2005 Dennard Scaling era</div>
+            </button>
+
+            <button data-tab="thermal" class="concept-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-amber-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">02 • Thermal Wall</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-950/90 text-amber-200 border border-amber-500/30">P ∝ C·V²·f</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Dark Silicon &amp; GHz Plateau</div>
+                <div class="text-xs text-slate-400 mt-0.5">Voltage floor &amp; multi-core pivot</div>
+            </button>
+
+            <button data-tab="tunneling" class="concept-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-rose-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">03 • Quantum Tunneling</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-rose-950/90 text-rose-200 border border-rose-500/30">T ∝ e^(-2κd)</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Sub-2nm Atomic Gate Limit</div>
+                <div class="text-xs text-slate-400 mt-0.5">Electrons leak through thin oxide</div>
+            </button>
+
+            <button data-tab="beyond" class="concept-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-emerald-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">04 • Beyond Moore</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-200 border border-emerald-500/30">3D + Qubits</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">3D Chiplets, Optics &amp; Quantum</div>
+                <div class="text-xs text-slate-400 mt-0.5">Harnessing |ψ⟩ = α|0⟩ + β|1⟩</div>
+            </button>
+        </nav>
+
+        <!-- Primary 12-Column Interactive Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 7 Columns: 3D Silicon Die & Nanoscale Transistor Viewport + Theory Box -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+
+                <!-- 3D Three.js Viewport -->
+                <section class="glass-panel rounded-2xl overflow-hidden glow-card flex flex-col">
+                    <div class="px-4 sm:px-5 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-900/55">
+                        <div>
+                            <h2 id="viewportHeading" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span id="statusPulseDot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                <span>3D Silicon Die &amp; Nanoscale MOSFET/GAAFET Cross-Section</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit • Scroll to zoom • Scrub timeline (1971–2026+) to inspect gate shrinkage &amp; tunneling</p>
+                        </div>
+
+                        <!-- Camera Preset Buttons -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button data-cam="overview" class="cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/25 text-sky-200 border border-sky-400 transition">
+                                Overview
+                            </button>
+                            <button data-cam="gate" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Transistor Gate
+                            </button>
+                            <button data-cam="tunneling" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Quantum Tunneling
+                            </button>
+                            <button data-cam="stack" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Multi-Core &amp; 3D Stack
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Three.js Canvas Stage -->
+                    <div id="threeViewport" class="relative w-full h-[395px] sm:h-[455px] bg-gradient-to-b from-[#050811] via-[#070b14] to-[#0d1424] cursor-grab active:cursor-grabbing">
+
+                        <!-- Top-Left 3D Component Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block shadow shadow-amber-400/70"></span>
+                                <span class="text-slate-200 font-medium">Gate Electrode &amp; Oxide Barrier (SiO₂ / HfO₂)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-sky-400 inline-block shadow shadow-sky-400/70"></span>
+                                <span class="text-slate-200 font-medium">Source / Drain Channel &amp; Silicon Die</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block shadow shadow-rose-500/70"></span>
+                                <span class="text-slate-200 font-medium">Quantum Tunneling Leakage (e⁻ Wave-Packets)</span>
+                            </div>
+                        </div>
+
+                        <!-- Top-Right Live Era & Node Pill -->
+                        <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none z-10">
+                            <div id="hudNodeBadge" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/60 text-sky-200 font-mono-tech text-xs font-bold shadow">
+                                1971 • 10,000 nm (Planar)
+                            </div>
+                            <div id="hudRegimeBadge" class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono-tech text-[11px] font-bold">
+                                REGIME: DENNARD SCALING
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Left Live Physics Caption -->
+                        <div class="absolute bottom-2.5 left-3 max-w-[60%] pointer-events-none z-10 hidden sm:block">
+                            <div id="scenePhysicsCaption" class="text-xs text-slate-200 bg-slate-950/85 px-3 py-1.5 rounded-lg border border-slate-800 leading-snug">
+                                <strong>1971 (Intel 4004):</strong> 2,300 planar PMOS transistors; thick ~100 nm SiO₂ gate oxide completely blocks quantum tunneling.
+                            </div>
+                        </div>
+
+                        <!-- Bottom-Right Prominent Creator Credentials Overlay -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/90 px-3 py-1 rounded-lg border border-amber-500/45 shadow-lg">
+                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic Conceptual Physics Explanation Panel -->
+                <section id="conceptTheoryCard" class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+                    <!-- Populated dynamically by renderTheoryPanel() -->
+                </section>
+
+            </div>
+
+            <!-- Right 5 Columns: Timeline Scrubber, Live Telemetry Cards & Log-Scale Analytical Chart -->
+            <aside class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- 1. Interactive Timeline & Technology Node Scrubber -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 border border-sky-500/30">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+                                Semiconductor Evolution Timeline (1971 – 2026+)
+                            </h3>
+                            <p id="milestoneSubtitle" class="text-xs font-semibold text-amber-300 mt-0.5">
+                                Intel 4004 • 10,000 nm Planar MOSFET
+                            </p>
+                        </div>
+
+                        <!-- Play / Pause & Speed Controls -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="btnPlayTimeline" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition flex items-center gap-1">
+                                <span id="playIcon">▶</span>
+                                <span id="playText">Play</span>
+                            </button>
+                            <button id="btnSpeedToggle" class="px-2.5 py-1.5 rounded-xl font-mono-tech text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+                                1.0x
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Slider -->
+                    <div class="space-y-1.5">
+                        <input id="timelineSlider" type="range" min="0" max="100" step="0.2" value="0" class="w-full">
+                        <div class="flex justify-between font-mono-tech text-[10px] text-slate-400">
+                            <span>1971 (10µm)</span>
+                            <span>1989 (1µm)</span>
+                            <span>2004 (90nm)</span>
+                            <span>2014 (14nm)</span>
+                            <span>2022 (3nm)</span>
+                            <span>2026+ (&lt;2nm)</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Milestone Preset Pills -->
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1">
+                        <button data-progress="0"   class="node-preset py-1.5 px-1 rounded-lg font-mono-tech text-[11px] font-bold bg-sky-500/25 border border-sky-400 text-sky-200 transition">1971</button>
+                        <button data-progress="22"  class="node-preset py-1.5 px-1 rounded-lg font-mono-tech text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">1989</button>
+                        <button data-progress="48"  class="node-preset py-1.5 px-1 rounded-lg font-mono-tech text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 transition">2004</button>
+                        <button data-progress="68"  class="node-preset py-1.5 px-1 rounded-lg font-mono-tech text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">2014</button>
+                        <button data-progress="86"  class="node-preset py-1.5 px-1 rounded-lg font-mono-tech text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 transition">2022</button>
+                        <button data-progress="100" class="node-preset py-1.5 px-1 rounded-lg font-mono-tech text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-400 transition">2026+</button>
+                    </div>
+                </section>
+
+                <!-- 2. Live Semiconductor & Quantum Telemetry Cards -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-2.5 border border-amber-500/25">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Live Physical Scaling &amp; Quantum Metrics
+                        </h3>
+                        <span id="architecturePill" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/30">
+                            Planar MOSFET
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 font-mono-tech">
+                        <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Year &amp; Process Node</span>
+                            <span id="metricYearNode" class="text-xs sm:text-sm font-extrabold text-sky-300">1971 • 10,000 nm</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Transistors / Chip</span>
+                            <span id="metricTransistors" class="text-xs sm:text-sm font-extrabold text-emerald-300">2,300</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Gate Oxide Thickness</span>
+                            <span id="metricOxideAtoms" class="text-xs sm:text-sm font-extrabold text-amber-300">100 nm (~370 Si atoms)</span>
+                        </div>
+                        <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Tunneling Prob. T(d)</span>
+                            <span id="metricTunnelProb" class="text-xs sm:text-sm font-extrabold text-emerald-400">~0.00% (Negligible)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Power Density &amp; Leakage Status:</span>
+                        <span id="metricPowerStatus" class="font-mono-tech font-bold text-emerald-300">12 W/cm² • Optimal Dennard</span>
+                    </div>
+                </section>
+
+                <!-- 3. Real-Time Log-Scale Analytical Chart (HTML5 Canvas) -->
+                <section class="glass-panel rounded-2xl p-4 flex flex-col gap-2.5 border border-rose-500/25">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-300">
+                                Log-Scale Scaling Curves (1971 – 2026+)
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Transistors, Clock GHz Plateau, Oxide Atoms &amp; Tunneling Leakage</p>
+                        </div>
+                        <span class="font-mono-tech text-[10px] text-slate-400">Live Cursor</span>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-medium">
+                        <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-1 bg-emerald-400 inline-block"></span>Transistors (Log)</span>
+                        <span class="flex items-center gap-1 text-sky-300"><span class="w-2.5 h-1 bg-sky-400 inline-block"></span>Clock GHz</span>
+                        <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-1 bg-amber-400 inline-block"></span>Oxide Atoms</span>
+                        <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-1 bg-rose-500 inline-block"></span>Leakage Spike</span>
+                    </div>
+
+                    <div class="w-full h-[215px] rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                        <canvas id="scalingChartCanvas" class="w-full h-full"></canvas>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * MOORE'S LAW & PHYSICAL LIMITS DATA MODEL (1971 – 2026+)
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+        const MILESTONES = [
+            {
+                p: 0,
+                year: 1971,
+                chip: 'Intel 4004',
+                nodeNm: 10000,
+                transistors: 2300,
+                clockGHz: 0.00074,
+                oxideNm: 100.0,
+                cores: 1,
+                arch: 'Planar PMOS MOSFET',
+                regime: 'DENNARD SCALING ERA',
+                powerWcm2: 12,
+                tunnelPct: 0.0001,
+                stackLayers: 1,
+                caption: '1971 (Intel 4004): 2,300 planar transistors at 10 µm; thick ~100 nm SiO₂ gate oxide completely blocks quantum tunneling.'
+            },
+            {
+                p: 22,
+                year: 1989,
+                chip: 'Intel 80486',
+                nodeNm: 1000,
+                transistors: 1180000,
+                clockGHz: 0.025,
+                oxideNm: 18.0,
+                cores: 1,
+                arch: 'Planar CMOS (1 µm)',
+                regime: 'DENNARD SCALING ERA',
+                powerWcm2: 24,
+                tunnelPct: 0.005,
+                stackLayers: 1,
+                caption: '1989 (Intel 486): 1.18 million transistors at 1,000 nm. Dennard Scaling holds: shrinking dimensions keeps power density nearly constant.'
+            },
+            {
+                p: 48,
+                year: 2004,
+                chip: 'Pentium 4 (Prescott)',
+                nodeNm: 90,
+                transistors: 125000000,
+                clockGHz: 3.4,
+                oxideNm: 1.2,
+                cores: 1,
+                arch: 'Strained-Si Planar (90 nm)',
+                regime: 'THERMAL WALL (DENNARD END)',
+                powerWcm2: 105,
+                tunnelPct: 4.8,
+                stackLayers: 1,
+                caption: '2004–2006 (90 nm Thermal Wall): Voltage hits ~1.1 V floor; power density exceeds 100 W/cm² ("hotplate limit"), halting the single-core GHz race!'
+            },
+            {
+                p: 68,
+                year: 2014,
+                chip: 'Broadwell / 3D FinFET',
+                nodeNm: 14,
+                transistors: 1900000000,
+                clockGHz: 3.8,
+                oxideNm: 0.85,
+                cores: 8,
+                arch: '3D Tri-Gate FinFET (High-κ)',
+                regime: 'MULTI-CORE & HIGH-κ ERA',
+                powerWcm2: 118,
+                tunnelPct: 16.5,
+                stackLayers: 1,
+                caption: '2014 (14 nm FinFET): 3D vertical silicon fins wrapped on 3 sides by High-κ HfO₂ dielectric suppress short-channel leakage across multi-core dies.'
+            },
+            {
+                p: 86,
+                year: 2022,
+                chip: '3nm GAAFET Nanosheet',
+                nodeNm: 3,
+                transistors: 57000000000,
+                clockGHz: 4.2,
+                oxideNm: 0.55,
+                cores: 16,
+                arch: 'Gate-All-Around (GAAFET)',
+                regime: 'QUANTUM TUNNELING REGIME',
+                powerWcm2: 138,
+                tunnelPct: 38.0,
+                stackLayers: 2,
+                caption: '2022 (3 nm GAAFET): Horizontal nanosheets surrounded 360° by the gate; equivalent oxide thickness is ~2–3 silicon atoms, causing severe quantum leakage.'
+            },
+            {
+                p: 100,
+                year: 2026,
+                chip: 'Sub-2nm Atomic & 3D/Quantum',
+                nodeNm: 1.4,
+                transistors: 150000000000,
+                clockGHz: 4.5,
+                oxideNm: 0.38,
+                cores: 32,
+                arch: 'Sub-2nm Atomic Limit + 3D/Qubits',
+                regime: 'ATOMIC END OF MOORE’S LAW',
+                powerWcm2: 155,
+                tunnelPct: 68.0,
+                stackLayers: 3,
+                caption: '2026+ (Sub-2nm Atomic Limit): Gate barrier approaches ~1–2 silicon atoms (~0.38 nm). Classical switches suffer massive quantum tunneling—motivating 3D chiplets & Quantum Computers!'
+            }
+        ];
+
+        const simState = {
+            progress: 0,       // 0 .. 100
+            activeTab: 'scaling',
+            isPlaying: false,
+            playSpeed: 1.0,
+            currentData: MILESTONES[0]
+        };
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function logLerp(a, b, t) {
+            const la = Math.log10(Math.max(1e-9, a));
+            const lb = Math.log10(Math.max(1e-9, b));
+            return Math.pow(10, la + (lb - la) * t);
+        }
+
+        function getInterpolatedState(p) {
+            const clamped = Math.max(0, Math.min(100, p));
+            for (let i = 0; i < MILESTONES.length - 1; i++) {
+                const m0 = MILESTONES[i];
+                const m1 = MILESTONES[i + 1];
+                if (clamped >= m0.p && clamped <= m1.p) {
+                    const t = (clamped - m0.p) / (m1.p - m0.p);
+                    const nearest = t < 0.5 ? m0 : m1;
+                    return {
+                        p: clamped,
+                        year: Math.round(lerp(m0.year, m1.year, t)),
+                        chip: nearest.chip,
+                        nodeNm: logLerp(m0.nodeNm, m1.nodeNm, t),
+                        transistors: Math.round(logLerp(m0.transistors, m1.transistors, t)),
+                        clockGHz: logLerp(m0.clockGHz, m1.clockGHz, t),
+                        oxideNm: logLerp(m0.oxideNm, m1.oxideNm, t),
+                        cores: Math.max(1, Math.round(lerp(m0.cores, m1.cores, t))),
+                        arch: nearest.arch,
+                        regime: nearest.regime,
+                        powerWcm2: Math.round(lerp(m0.powerWcm2, m1.powerWcm2, t)),
+                        tunnelPct: lerp(m0.tunnelPct, m1.tunnelPct, t),
+                        stackLayers: nearest.stackLayers,
+                        caption: nearest.caption
+                    };
+                }
+            }
+            return MILESTONES[MILESTONES.length - 1];
+        }
+
+        function formatTransistorCount(n) {
+            if (n >= 1e9) return (n / 1e9).toFixed(1) + ' Billion';
+            if (n >= 1e6) return (n / 1e6).toFixed(2) + ' Million';
+            return n.toLocaleString();
+        }
+
+        function formatNodeNm(nm) {
+            if (nm >= 1000) return `${Math.round(nm).toLocaleString()} nm (${(nm / 1000).toFixed(1)} µm)`;
+            if (nm >= 10) return `${Math.round(nm)} nm`;
+            return `${nm.toFixed(1)} nm`;
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D SILICON DIE, TRANSISTOR GATE & QUANTUM TUNNELING SCENE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let dieCellsGroup, dieCellMeshes = [];
+        let stackLayerGroup, stackLayerMeshes = [];
+        let gateElectrodeMesh, gateOxideMesh, siliconChannelMesh;
+        let atomSpheres = [];
+        let electronPackets = [];
+        let camTween = null;
+
+        const CAMERA_PRESETS = {
+            overview:  { pos: [0.2, 6.8, 10.6], target: [0.0, 0.7, 0.2] },
+            gate:      { pos: [2.7, 3.2, 4.8],  target: [2.5, 1.0, 0.1] },
+            tunneling: { pos: [2.5, 2.3, 3.6],  target: [2.5, 0.95, 0.1] },
+            stack:     { pos: [-2.8, 5.2, 6.8], target: [-2.6, 1.3, 0.1] }
+        };
+
+        function createLabelSprite(text, bgHex, borderHex, textHex, scaleX = 2.8, scaleY = 0.56) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 112;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgHex;
+            ctx.beginPath();
+            ctx.roundRect(8, 8, 496, 96, 20);
+            ctx.fill();
+
+            ctx.strokeStyle = borderHex;
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            ctx.fillStyle = textHex;
+            ctx.font = 'bold 31px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 256, 56);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(scaleX, scaleY, 1);
+            return sprite;
+        }
+
+        function createDiePlaqueTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 148;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(7, 11, 20, 0.95)';
+            ctx.fillRect(0, 0, 1024, 148);
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 136);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 26px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("MOORE'S LAW & THE ATOMIC QUANTUM TUNNELING LIMIT", 512, 50);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 33px Inter, sans-serif';
+            ctx.fillText('Dr. Keshavamurthy K • DSCE, Bengaluru', 512, 106);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 430;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x070b14, 0.022);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+            camera.position.set(...CAMERA_PRESETS.overview.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.target.set(...CAMERA_PRESETS.overview.target);
+            controls.minDistance = 2.6;
+            controls.maxDistance = 18.0;
+            controls.maxPolarAngle = Math.PI * 0.48;
+
+            // Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.74));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            keyLight.position.set(8, 14, 10);
+            scene.add(keyLight);
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+            rimLight.position.set(-8, 8, -6);
+            scene.add(rimLight);
+
+            // Base Package Substrate
+            const substrate = new THREE.Mesh(
+                new THREE.BoxGeometry(11.6, 0.28, 6.8),
+                new THREE.MeshPhongMaterial({ color: 0x0b1224, shininess: 70 })
+            );
+            substrate.position.set(0, -0.14, 0);
+            scene.add(substrate);
+
+            const grid = new THREE.GridHelper(30, 30, 0x1e293b, 0x090f1d);
+            grid.position.y = -0.30;
+            scene.add(grid);
+
+            // =========================================================================
+            // LEFT SUBSYSTEM: SILICON DIE TRANSISTOR DENSITY & THERMAL / 3D STACK
+            // =========================================================================
+            const dieBase = new THREE.Mesh(
+                new THREE.BoxGeometry(4.4, 0.26, 4.4),
+                new THREE.MeshPhongMaterial({ color: 0x111c36, shininess: 85 })
+            );
+            dieBase.position.set(-2.6, 0.13, 0);
+            scene.add(dieBase);
+
+            const dieLabel = createLabelSprite('SILICON DIE DENSITY & THERMAL MAP', 'rgba(12, 74, 110, 0.92)', '#38bdf8', '#e0f2fe', 3.4, 0.54);
+            dieLabel.position.set(-2.6, 2.75, -1.8);
+            scene.add(dieLabel);
+
+            // 10x10 Grid of Transistor Cells that shrink and pack densely as Moore's Law advances
+            dieCellsGroup = new THREE.Group();
+            dieCellsGroup.position.set(-2.6, 0.32, 0);
+            scene.add(dieCellsGroup);
+
+            dieCellMeshes = [];
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const cell = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.36, 0.14, 0.36),
+                        new THREE.MeshPhongMaterial({
+                            color: 0x38bdf8,
+                            emissive: 0x0284c7,
+                            emissiveIntensity: 0.3,
+                            shininess: 90
+                        })
+                    );
+                    const x = -1.8 + c * 0.4;
+                    const z = -1.8 + r * 0.4;
+                    cell.position.set(x, 0, z);
+                    dieCellsGroup.add(cell);
+                    dieCellMeshes.push({ mesh: cell, r, c, x, z });
+                }
+            }
+
+            // 3D Stacked Chiplet Tiers (Visible in Post-Moore / 3D Stack era)
+            stackLayerGroup = new THREE.Group();
+            stackLayerGroup.position.set(-2.6, 0.95, 0);
+            scene.add(stackLayerGroup);
+
+            stackLayerMeshes = [];
+            for (let tier = 0; tier < 2; tier++) {
+                const layer = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.6, 0.18, 3.6),
+                    new THREE.MeshPhongMaterial({
+                        color: tier === 0 ? 0x10b981 : 0x8b5cf6,
+                        emissive: tier === 0 ? 0x059669 : 0x6d28d9,
+                        emissiveIntensity: 0.4,
+                        transparent: true,
+                        opacity: 0.82
+                    })
+                );
+                layer.position.y = tier * 0.65;
+                layer.visible = false;
+                stackLayerGroup.add(layer);
+                stackLayerMeshes.push(layer);
+            }
+
+            // =========================================================================
+            // RIGHT SUBSYSTEM: NANOSCALE MOSFET / GAAFET GATE & QUANTUM TUNNELING
+            // =========================================================================
+            const mosfetBase = new THREE.Mesh(
+                new THREE.BoxGeometry(4.6, 0.34, 4.2),
+                new THREE.MeshPhongMaterial({ color: 0x0f172a, shininess: 70 })
+            );
+            mosfetBase.position.set(2.5, 0.17, 0);
+            scene.add(mosfetBase);
+
+            // Source & Drain Terminals (Cyan)
+            const sourceBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(1.15, 0.68, 2.8),
+                new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35 })
+            );
+            sourceBlock.position.set(0.95, 0.68, 0);
+            scene.add(sourceBlock);
+
+            const drainBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(1.15, 0.68, 2.8),
+                new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35 })
+            );
+            drainBlock.position.set(4.05, 0.68, 0);
+            scene.add(drainBlock);
+
+            // Silicon Channel beneath Gate
+            siliconChannelMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(1.95, 0.42, 2.6),
+                new THREE.MeshPhongMaterial({ color: 0x1e293b, emissive: 0x0f172a, shininess: 80 })
+            );
+            siliconChannelMesh.position.set(2.5, 0.55, 0);
+            scene.add(siliconChannelMesh);
+
+            // Gate Oxide Dielectric Barrier (Thickness dynamically shrinks to 1–2 atoms!)
+            gateOxideMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(1.85, 0.42, 2.5),
+                new THREE.MeshPhongMaterial({
+                    color: 0xfbbf24,
+                    emissive: 0xd97706,
+                    emissiveIntensity: 0.35,
+                    transparent: true,
+                    opacity: 0.85
+                })
+            );
+            gateOxideMesh.position.set(2.5, 0.98, 0);
+            scene.add(gateOxideMesh);
+
+            // Atomic Lattice Spheres inside Gate Oxide (Visualizing Silicon/Oxygen Atoms)
+            atomSpheres = [];
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const atom = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.085, 12, 12),
+                        new THREE.MeshPhongMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 0.4 })
+                    );
+                    atom.position.set(1.8 + col * 0.35, 0.84 + row * 0.14, 1.32);
+                    scene.add(atom);
+                    atomSpheres.push({ mesh: atom, row, col });
+                }
+            }
+
+            // Metal Gate Electrode on Top
+            gateElectrodeMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(1.75, 0.55, 2.4),
+                new THREE.MeshPhongMaterial({ color: 0x64748b, emissive: 0x334155, shininess: 100 })
+            );
+            gateElectrodeMesh.position.set(2.5, 1.48, 0);
+            scene.add(gateElectrodeMesh);
+
+            const gateTitle = createLabelSprite('TRANSISTOR GATE & ATOMIC BARRIER', 'rgba(120, 53, 15, 0.92)', '#fbbf24', '#fef3c7', 3.4, 0.54);
+            gateTitle.position.set(2.5, 2.75, -1.8);
+            scene.add(gateTitle);
+
+            // Quantum Tunneling Electron Wave-Packets (Source -> Gate/Drain)
+            electronPackets = [];
+            for (let i = 0; i < 18; i++) {
+                const pkt = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.095, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+                );
+                scene.add(pkt);
+                electronPackets.push({
+                    mesh: pkt,
+                    phase: i / 18,
+                    zOff: ((i % 5) - 2) * 0.42,
+                    mode: i % 2 === 0 ? 'channel' : 'gateLeak'
+                });
+            }
+
+            // =========================================================================
+            // 3D ACADEMIC PLAQUE ON FRONT SUBSTRATE EDGE
+            // =========================================================================
+            const plaque = new THREE.Mesh(
+                new THREE.PlaneGeometry(6.8, 0.98),
+                new THREE.MeshBasicMaterial({ map: createDiePlaqueTexture(), transparent: true })
+            );
+            plaque.position.set(0, 0.44, 3.15);
+            plaque.rotation.x = -0.42;
+            scene.add(plaque);
+        }
+
+        function sync3DSceneToMilestone() {
+            const d = simState.currentData;
+            if (!scene || dieCellMeshes.length === 0) return;
+
+            const normP = d.p / 100; // 0 .. 1
+
+            // 1. Update Silicon Die Transistor Density & Thermal Hotspot Coloring
+            // As normP -> 1, cells pack tighter & smaller while higher cores glow hot amber/crimson
+            const cellScale = lerp(1.0, 0.42, normP);
+            const activeFraction = Math.min(1.0, 0.25 + normP * 0.85);
+            const isThermal = normP >= 0.45 || simState.activeTab === 'thermal';
+
+            dieCellMeshes.forEach((item, idx) => {
+                const active = (idx / dieCellMeshes.length) <= activeFraction;
+                item.mesh.visible = active;
+                item.mesh.scale.set(cellScale, lerp(0.8, 1.5, normP), cellScale);
+
+                // Compute radial distance from die center for thermal hotspot visualization
+                const dist = Math.hypot(item.x, item.z);
+                if (isThermal && dist < 1.35) {
+                    item.mesh.material.color.setHex(normP > 0.75 ? 0xf43f5e : 0xf59e0b);
+                    item.mesh.material.emissive.setHex(normP > 0.75 ? 0xe11d48 : 0xd97706);
+                    item.mesh.material.emissiveIntensity = 0.85;
+                } else {
+                    item.mesh.material.color.setHex(0x38bdf8);
+                    item.mesh.material.emissive.setHex(0x0284c7);
+                    item.mesh.material.emissiveIntensity = 0.35;
+                }
+            });
+
+            // 2. Show 3D Chiplet Stacked Tiers in Post-Moore era or Tab 04
+            const showStack = d.stackLayers > 1 || simState.activeTab === 'beyond';
+            stackLayerMeshes.forEach((layer, idx) => {
+                layer.visible = showStack && (idx < (simState.activeTab === 'beyond' ? 2 : d.stackLayers - 1));
+            });
+
+            // 3. Shrink Gate Oxide Thickness down to Atomic Scale (~1–2 atoms!)
+            const oxideScaleY = lerp(1.35, 0.16, normP);
+            gateOxideMesh.scale.y = oxideScaleY;
+            gateOxideMesh.position.y = 0.76 + (0.42 * oxideScaleY) * 0.5;
+            gateElectrodeMesh.position.y = gateOxideMesh.position.y + (0.42 * oxideScaleY) * 0.5 + 0.28;
+
+            // Color gate oxide amber -> glowing rose as quantum tunneling ramps up
+            if (d.tunnelPct > 15 || simState.activeTab === 'tunneling') {
+                gateOxideMesh.material.color.setHex(0xfb7185);
+                gateOxideMesh.material.emissive.setHex(0xe11d48);
+                gateOxideMesh.material.emissiveIntensity = 0.75;
+            } else {
+                gateOxideMesh.material.color.setHex(0xfbbf24);
+                gateOxideMesh.material.emissive.setHex(0xd97706);
+                gateOxideMesh.material.emissiveIntensity = 0.35;
+            }
+
+            // Show only 1, 2, or 3 rows of atoms inside the oxide barrier depending on thickness!
+            const visibleAtomRows = d.oxideNm > 5 ? 3 : (d.oxideNm > 0.7 ? 2 : 1);
+            atomSpheres.forEach(a => {
+                a.mesh.visible = a.row < visibleAtomRows;
+                a.mesh.position.y = gateOxideMesh.position.y + (a.row - (visibleAtomRows - 1) * 0.5) * 0.09;
+            });
+        }
+
+        /**
+         * ============================================================================
+         * LOG-SCALE ANALYTICAL CHART (HTML5 CANVAS)
+         * ============================================================================
+         */
+        function drawScalingChart() {
+            const canvas = document.getElementById('scalingChartCanvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const w = rect.width || 380;
+            const h = rect.height || 210;
+
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Background
+            ctx.fillStyle = '#050914';
+            ctx.fillRect(0, 0, w, h);
+
+            const padL = 34, padR = 14, padT = 14, padB = 24;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            // Grid lines
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (plotH * i) / 4;
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+            }
+            for (let i = 0; i <= 5; i++) {
+                const x = padL + (plotW * i) / 5;
+                ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+            }
+
+            // Shaded Post-2005 Thermal & Quantum Tunneling Warning Zone
+            const x2004 = padL + plotW * 0.48;
+            const grad = ctx.createLinearGradient(x2004, 0, padL + plotW, 0);
+            grad.addColorStop(0, 'rgba(245, 158, 11, 0.08)');
+            grad.addColorStop(1, 'rgba(244, 63, 94, 0.18)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(x2004, padT, padL + plotW - x2004, plotH);
+
+            // Helper to plot normalized curves across 0..100
+            function plotCurve(color, evalFn, dashed = false) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.4;
+                if (dashed) ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                for (let step = 0; step <= 100; step += 2) {
+                    const st = getInterpolatedState(step);
+                    const normY = Math.max(0, Math.min(1, evalFn(st)));
+                    const x = padL + (step / 100) * plotW;
+                    const y = padT + plotH * (1 - normY);
+                    if (step === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 1. Transistors (Log10 from 2.3e3 to 1.5e11 -> 3.36 to 11.18)
+            plotCurve('#34d399', st => (Math.log10(st.transistors) - 3.36) / (11.18 - 3.36));
+
+            // 2. Clock GHz (Log10 from 0.00074 to 4.5 -> -3.13 to 0.65)
+            plotCurve('#38bdf8', st => (Math.log10(st.clockGHz) + 3.13) / (0.65 + 3.13));
+
+            // 3. Oxide Atoms (Log10 from 0.38nm to 100nm -> -0.42 to 2.0)
+            plotCurve('#fbbf24', st => (Math.log10(st.oxideNm) + 0.42) / (2.0 + 0.42));
+
+            // 4. Quantum Tunneling Leakage Spike (0% to 70%)
+            plotCurve('#f43f5e', st => Math.pow(st.tunnelPct / 70, 0.85));
+
+            // Live Vertical Cursor synced to Slider
+            const curX = padL + (simState.progress / 100) * plotW;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(curX, padT);
+            ctx.lineTo(curX, padT + plotH);
+            ctx.stroke();
+
+            // Year Labels along X-Axis
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            const ticks = [
+                { p: 0, lbl: '1971' },
+                { p: 22, lbl: '1989' },
+                { p: 48, lbl: '2004' },
+                { p: 68, lbl: '2014' },
+                { p: 86, lbl: '2022' },
+                { p: 100, lbl: '2026+' }
+            ];
+            ticks.forEach(tk => {
+                const tx = padL + (tk.p / 100) * plotW;
+                ctx.fillText(tk.lbl, tx, h - 7);
+            });
+
+            // Y-axis Log Label
+            ctx.save();
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillText('Normalized Log Scale', 0, 0);
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * DYNAMIC TELEMETRY & CONCEPTUAL THEORY PANELS
+         * ============================================================================
+         */
+        function updateUI() {
+            const d = getInterpolatedState(simState.progress);
+            simState.currentData = d;
+
+            const atomsCount = Math.max(1, Math.round(d.oxideNm / 0.27));
+            const oxideLabel = d.oxideNm >= 10
+                ? `${Math.round(d.oxideNm)} nm (~${atomsCount} Si atoms)`
+                : `${d.oxideNm.toFixed(2)} nm (~${atomsCount} Si atom${atomsCount > 1 ? 's' : ''})`;
+
+            document.getElementById('milestoneSubtitle').textContent = `${d.chip} • ${formatNodeNm(d.nodeNm)}`;
+            document.getElementById('hudNodeBadge').textContent = `${d.year} • ${formatNodeNm(d.nodeNm)}`;
+            document.getElementById('hudRegimeBadge').textContent = `REGIME: ${d.regime}`;
+            document.getElementById('scenePhysicsCaption').innerHTML = `<strong>${d.year}:</strong> ${d.caption.replace(/^\d{4}\s*\([^)]+\):\s*/, '')}`;
+
+            document.getElementById('architecturePill').textContent = d.arch;
+            document.getElementById('metricYearNode').textContent = `${d.year} • ${formatNodeNm(d.nodeNm)}`;
+            document.getElementById('metricTransistors').textContent = formatTransistorCount(d.transistors);
+            document.getElementById('metricOxideAtoms').textContent = oxideLabel;
+
+            const tunnelEl = document.getElementById('metricTunnelProb');
+            if (d.tunnelPct < 1) {
+                tunnelEl.textContent = `~${d.tunnelPct.toFixed(3)}% (Blocked)`;
+                tunnelEl.className = 'text-xs sm:text-sm font-extrabold text-emerald-400';
+            } else if (d.tunnelPct < 20) {
+                tunnelEl.textContent = `${d.tunnelPct.toFixed(1)}% (Rising Leakage)`;
+                tunnelEl.className = 'text-xs sm:text-sm font-extrabold text-amber-300';
+            } else {
+                tunnelEl.textContent = `${d.tunnelPct.toFixed(1)}% (SEVERE TUNNELING)`;
+                tunnelEl.className = 'text-xs sm:text-sm font-extrabold text-rose-400';
+            }
+
+            const powerEl = document.getElementById('metricPowerStatus');
+            if (d.powerWcm2 < 60) {
+                powerEl.textContent = `${d.powerWcm2} W/cm² • Optimal Dennard`;
+                powerEl.className = 'font-mono-tech font-bold text-emerald-300';
+            } else if (d.powerWcm2 < 120) {
+                powerEl.textContent = `${d.powerWcm2} W/cm² • Thermal Wall Warning`;
+                powerEl.className = 'font-mono-tech font-bold text-amber-300';
+            } else {
+                powerEl.textContent = `${d.powerWcm2} W/cm² • Dark Silicon Limit`;
+                powerEl.className = 'font-mono-tech font-bold text-rose-400';
+            }
+
+            sync3DSceneToMilestone();
+            drawScalingChart();
+        }
+
+        function renderTheoryPanel() {
+            const card = document.getElementById('conceptTheoryCard');
+
+            if (simState.activeTab === 'scaling') {
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+                            01 • Moore's Law (1965) &amp; Dennard Scaling (1974)
+                        </h3>
+                        <span class="font-mono-tech text-xs text-amber-300">N(t) = N₀ · 2^((t − t₀)/2)</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-sky-300 mb-1">1. Exponential Transistor Density Doubling</h4>
+                            <p>
+                                Gordon Moore observed that the number of transistors on an affordable integrated circuit doubles roughly every <strong>18–24 months</strong>—scaling from <strong>2,300</strong> in 1971 (Intel 4004) to over <strong>100 billion</strong> today.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-300 mb-1">2. Dennard's Golden Scaling Rule</h4>
+                            <p>
+                                Robert Dennard showed that shrinking transistor dimensions by <strong>0.7×</strong> per generation doubled density, increased clock speed by <strong>1.4×</strong>, and lowered supply voltage <em>V</em> so <strong>power density (W/cm²)</strong> remained constant until ~2005.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (simState.activeTab === 'thermal') {
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            02 • Breakdown of Dennard Scaling: The Thermal Wall &amp; Dark Silicon
+                        </h3>
+                        <span class="font-mono-tech text-xs text-rose-300">P_dynamic = α · C · V² · f</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-amber-300 mb-1">1. Why Voltage Stopped Scaling (~1.0 V Floor)</h4>
+                            <p>
+                                Around <strong>90 nm (2004–2006)</strong>, supply voltage could no longer drop proportionally without failing to switch transistors cleanly above thermal noise (<em>k<sub>B</sub>T/q</em>). Continuing to raise clock frequency <em>f</em> caused power density to exceed <strong>100 W/cm²</strong>.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-rose-300 mb-1">2. Multi-Core Pivot &amp; "Dark Silicon"</h4>
+                            <p>
+                                Because chips cannot dissipate limitless heat, single-core clock speeds plateaued around <strong>3.5–4.5 GHz</strong>. Architects pivoted to <strong>multi-core</strong> processors where large portions of transistors must remain powered off ("Dark Silicon") at any instant.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (simState.activeTab === 'tunneling') {
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-300">
+                            03 • Quantum Tunneling &amp; The Sub-2nm Atomic Limit
+                        </h3>
+                        <span class="font-mono-tech text-xs text-amber-300">T ≈ exp(−2 d √(2m(V₀−E)) / ℏ)</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-rose-500/30">
+                            <h4 class="font-bold text-rose-300 mb-1">1. Wave-Particle Duality Beats Classical Barriers</h4>
+                            <p>
+                                In classical physics, a gate dielectric acts as an impenetrable insulator wall. At sub-2nm nodes, the equivalent oxide barrier is only <strong>1 to 3 silicon atoms thick (~0.4–0.6 nm)</strong>, allowing electron wavefunctions <strong>ψ(x)</strong> to tunnel straight through!
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-amber-300 mb-1">2. Subthreshold &amp; Gate Leakage Catastrophe</h4>
+                            <p>
+                                Even when a transistor is switched <strong>OFF</strong>, quantum tunneling drives static leakage current, wasting battery energy as heat and eroding the distinction between binary <strong>0</strong> and <strong>1</strong>—marking the physical end of traditional 2D scaling.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                            04 • Beyond Moore: 3D Chiplets, Silicon Photonics &amp; Quantum Computing
+                        </h3>
+                        <span class="font-mono-tech text-xs text-sky-300">|ψ⟩ = α|0⟩ + β|1⟩</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-sky-300 mb-1">1. 3D Heterogeneous Stacking &amp; Optical Interconnects</h4>
+                            <p>
+                                Instead of shrinking 2D transistors further, engineers stack specialized chiplets vertically using <strong>Through-Silicon Vias (TSVs)</strong> and replace lossy copper wires with high-bandwidth <strong>optical fiber/waveguide interconnects</strong>.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-3 rounded-xl border border-emerald-500/30">
+                            <h4 class="font-bold text-emerald-300 mb-1">2. From Fighting Quantum Effects to Quantum Computing</h4>
+                            <p>
+                                Rather than battling quantum mechanics at the atomic scale, <strong>Quantum Computers</strong> use qubits governed by <strong>superposition, entanglement, and quantum interference</strong> to achieve exponential state spaces (2<sup>N</sup>) for simulation, cryptography, and optimization.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function initEventListeners() {
+            // Conceptual Tabs
+            document.querySelectorAll('.concept-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    simState.activeTab = btn.dataset.tab;
+                    document.querySelectorAll('.concept-tab').forEach(b => {
+                        const active = b === btn;
+                        b.className = active
+                            ? 'concept-tab active text-left p-3 rounded-xl border transition-all bg-sky-500/20 border-sky-400 shadow-lg shadow-sky-500/10'
+                            : 'concept-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-slate-600';
+                    });
+
+                    // Auto-jump to informative timeline point & camera if helpful
+                    if (simState.activeTab === 'thermal' && simState.progress < 45) {
+                        simState.progress = 48;
+                        document.getElementById('timelineSlider').value = 48;
+                    } else if (simState.activeTab === 'tunneling' && simState.progress < 80) {
+                        simState.progress = 92;
+                        document.getElementById('timelineSlider').value = 92;
+                        setCameraPreset('tunneling');
+                    } else if (simState.activeTab === 'beyond') {
+                        simState.progress = 100;
+                        document.getElementById('timelineSlider').value = 100;
+                        setCameraPreset('stack');
+                    }
+
+                    renderTheoryPanel();
+                    updateUI();
+                });
+            });
+
+            // Timeline Scrubber Slider
+            const slider = document.getElementById('timelineSlider');
+            slider.addEventListener('input', (e) => {
+                simState.progress = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            // Milestone Preset Buttons
+            document.querySelectorAll('.node-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    simState.progress = parseFloat(btn.dataset.progress);
+                    slider.value = simState.progress;
+                    updateUI();
+                });
+            });
+
+            // Play / Pause Timeline
+            document.getElementById('btnPlayTimeline').addEventListener('click', () => {
+                if (simState.progress >= 99.8) {
+                    simState.progress = 0;
+                    slider.value = 0;
+                }
+                simState.isPlaying = !simState.isPlaying;
+                updatePlayButton();
+            });
+
+            // Speed Toggle
+            const speeds = [0.5, 1.0, 2.0];
+            document.getElementById('btnSpeedToggle').addEventListener('click', (e) => {
+                const idx = speeds.indexOf(simState.playSpeed);
+                simState.playSpeed = speeds[(idx + 1) % speeds.length];
+                e.target.textContent = `${simState.playSpeed.toFixed(1)}x`;
+            });
+
+            // Camera Preset Buttons
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setCameraPreset(btn.dataset.cam);
+                });
+            });
+        }
+
+        function setCameraPreset(presetKey) {
+            document.querySelectorAll('.cam-btn').forEach(b => {
+                const isAct = b.dataset.cam === presetKey;
+                b.className = isAct
+                    ? 'cam-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/25 text-sky-200 border border-sky-400 transition'
+                    : 'cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+            });
+            const p = CAMERA_PRESETS[presetKey];
+            if (p) {
+                camTween = {
+                    pos: new THREE.Vector3(...p.pos),
+                    target: new THREE.Vector3(...p.target)
+                };
+            }
+        }
+
+        function updatePlayButton() {
+            const btn = document.getElementById('btnPlayTimeline');
+            const icon = document.getElementById('playIcon');
+            const txt = document.getElementById('playText');
+            if (simState.isPlaying) {
+                icon.textContent = '❚❚';
+                txt.textContent = 'Pause';
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition flex items-center gap-1';
+            } else {
+                icon.textContent = '▶';
+                txt.textContent = 'Play';
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition flex items-center gap-1';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 60FPS ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastFrameTime = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
+            lastFrameTime = now;
+
+            // Advance Timeline if Playing
+            if (simState.isPlaying) {
+                simState.progress += dt * 7.5 * simState.playSpeed;
+                if (simState.progress >= 100) {
+                    simState.progress = 100;
+                    simState.isPlaying = false;
+                    updatePlayButton();
+                }
+                document.getElementById('timelineSlider').value = simState.progress;
+                updateUI();
+            }
+
+            // Animate Channel Electrons & Quantum Tunneling Leakage Wave-Packets
+            const d = simState.currentData;
+            const tunnelFrac = Math.min(1.0, d.tunnelPct / 65.0);
+
+            electronPackets.forEach((pkt, idx) => {
+                pkt.phase = (pkt.phase + dt * 0.55) % 1.0;
+                const t = pkt.phase;
+
+                if (pkt.mode === 'channel') {
+                    // Normal Source -> Channel -> Drain conduction
+                    const x = lerp(1.0, 4.0, t);
+                    const waveY = 0.55 + Math.sin(t * Math.PI * 6 + idx) * 0.05;
+                    pkt.mesh.position.set(x, waveY, pkt.zOff);
+                    pkt.mesh.material.color.setHex(0x38bdf8);
+                    pkt.mesh.visible = true;
+                } else {
+                    // Quantum Tunneling right through the thin Gate Oxide barrier!
+                    const activeLeak = (idx / electronPackets.length) <= tunnelFrac;
+                    pkt.mesh.visible = activeLeak;
+                    if (activeLeak) {
+                        const x = lerp(1.6, 3.4, t);
+                        const tunnelY = lerp(0.58, 1.55, Math.pow(t, 0.85)) + Math.sin(t * Math.PI * 8) * 0.04;
+                        pkt.mesh.position.set(x, tunnelY, pkt.zOff * 0.8);
+                        pkt.mesh.material.color.setHex(0xf43f5e);
+                    }
+                }
+            });
+
+            // Smooth Camera Preset Tweening
+            if (camTween && camera && controls) {
+                camera.position.lerp(camTween.pos, 0.08);
+                controls.target.lerp(camTween.target, 0.08);
+                if (camera.position.distanceTo(camTween.pos) < 0.05) {
+                    camTween = null;
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (container && renderer && camera) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            drawScalingChart();
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        window.onload = function () {
+            initThreeScene();
+            initEventListeners();
+            renderTheoryPanel();
+            updateUI();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

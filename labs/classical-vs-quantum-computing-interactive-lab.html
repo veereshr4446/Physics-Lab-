@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classical vs. Quantum Computing — Interactive Lab | Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 15, 28, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.78);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #090d16;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#090d16] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#0b1121]/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shadow-lg">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 via-sky-500 to-violet-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0 border border-sky-300/30">
+                    <!-- Dual Paradigm Bit vs Bloch Qubit Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <circle cx="15" cy="12" r="6" stroke="#38bdf8" />
+                        <ellipse cx="15" cy="12" rx="6" ry="2.2" stroke="#a78bfa" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16h3V8h3v8h2" stroke="#fbbf24" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                            Quantum Physics &amp; Applications • Classical vs. Quantum Information
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Classical Computing vs. Quantum Computing — Interactive Physics &amp; Engineering Lab
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top Interactive Control Deck (3 Columns) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+            <!-- Panel 1: Register Size (N = 1..6) & Exponential Scaling Calculator (up to N = 50) -->
+            <div class="lg:col-span-4 lab-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-amber-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        1. Register Size (N) &amp; Hilbert Scaling
+                    </h2>
+                    <span id="simDimBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 font-bold">
+                        N = 3 → 2³ = 8 States
+                    </span>
+                </div>
+
+                <!-- Simulation Register Slider (N = 1 to 6) -->
+                <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-slate-300 font-semibold">Live Simulation Register (N):</span>
+                        <span id="simNLabel" class="font-mono-tech font-bold text-amber-300">3 Bits / 3 Qubits</span>
+                    </div>
+                    <input id="simNSlider" type="range" min="1" max="6" step="1" value="3" class="w-full">
+                    <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
+                        <span>Classical: <strong class="text-amber-300">1</strong> active state</span>
+                        <span>Quantum: <strong id="simQStatesText" class="text-sky-300">8</strong> simultaneous states</span>
+                    </div>
+                </div>
+
+                <!-- Exponential Scaling Calculator (N = 1 to 50 Qubits) -->
+                <div class="bg-slate-950/90 p-2.5 rounded-xl border border-indigo-500/30 space-y-1">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="text-indigo-300 font-bold">Exponential Scaling Calc (N = 1..50):</span>
+                        <span id="scaleNLabel" class="font-mono-tech font-extrabold text-cyan-300">N = 50 Qubits</span>
+                    </div>
+                    <input id="scaleNSlider" type="range" min="1" max="50" step="1" value="50" class="w-full">
+                    <div class="grid grid-cols-2 gap-1.5 pt-1 font-mono-tech text-[10px]">
+                        <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                            <span class="text-slate-400 block">2^N Complex Amplitudes:</span>
+                            <span id="scaleStatesOut" class="text-cyan-300 font-bold">1.126 × 10¹⁵ states</span>
+                        </div>
+                        <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                            <span class="text-slate-400 block">Classical RAM Needed:</span>
+                            <span id="scaleRamOut" class="text-amber-300 font-bold">18.01 PB (Petabytes)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Quantum Information & Unitary Operations -->
+            <div class="lg:col-span-5 lab-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-sky-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                        2. Quantum Information &amp; Unitary Operations
+                    </h2>
+                    <span id="qModeBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-400/30 font-bold">
+                        SUPERPOSITION |+⟩⊗N
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
+                    <button id="btnQReset" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition">
+                        |00…0⟩ Basis Init
+                    </button>
+                    <button id="btnQHadamard" class="py-2 px-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold shadow-md shadow-sky-500/20 transition">
+                        H⊗N Superposition
+                    </button>
+                    <button id="btnQEntangle" class="py-2 px-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold shadow-md shadow-violet-500/20 transition">
+                        CNOT Entangle (GHZ)
+                    </button>
+                    <button id="btnQGrover" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shadow-md shadow-emerald-500/20 transition">
+                        Grover Interference
+                    </button>
+                    <button id="btnQMeasure" class="py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow-md shadow-amber-500/20 transition">
+                        Measure Collapse
+                    </button>
+                    <button id="btnQNoClone" class="py-2 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold shadow-md shadow-rose-500/20 transition">
+                        No-Cloning Test
+                    </button>
+                </div>
+
+                <!-- Classical Deterministic Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800 text-[11px]">
+                    <span class="text-amber-300 font-bold">Classical Bit Controls:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnCFlip" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 font-bold transition">
+                            Toggle Bits
+                        </button>
+                        <button id="btnCFanout" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition">
+                            Fan-Out Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 3: Search Race Mode (Classical O(2^N) vs. Quantum Grover O(√2^N)) -->
+            <div class="lg:col-span-3 lab-card rounded-2xl p-3.5 flex flex-col justify-between gap-2 border-t-2 border-t-emerald-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        3. Algorithmic Search Race
+                    </h2>
+                    <button id="btnStartRace" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] shadow transition">
+                        ▶ Race O(2^N) vs O(√2^N)
+                    </button>
+                </div>
+
+                <div class="text-[11px] font-mono-tech flex justify-between text-slate-300">
+                    <span>Target Marked State:</span>
+                    <span id="raceTargetLabel" class="text-emerald-300 font-extrabold">|101⟩ (Index 5)</span>
+                </div>
+
+                <!-- Classical Brute Force Progress -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[10px] font-mono-tech">
+                        <span class="text-amber-300 font-bold">Classical Sequential O(2^N)</span>
+                        <span id="classicalStepsText" class="text-slate-300">0 / 8 checks</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="classicalRaceBar" class="h-full bg-amber-500 transition-all duration-100" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Quantum Grover Progress -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[10px] font-mono-tech">
+                        <span class="text-emerald-300 font-bold">Quantum Grover O(√2^N)</span>
+                        <span id="quantumStepsText" class="text-slate-300">0 / 2 queries</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="quantumRaceBar" class="h-full bg-emerald-400 transition-all duration-100" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="raceWinnerBanner" class="text-[10px] font-mono-tech text-center py-1 rounded bg-slate-900 border border-slate-800 text-slate-400">
+                    Click Race to compare search scaling!
+                </div>
+            </div>
+        </section>
+
+        <!-- Split-Screen High-DPI 2D / Pseudo-3D Dual-Paradigm Simulation Stage -->
+        <section class="lab-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                    <h2 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                        Split-Screen Dual-Paradigm Simulation: Classical Information (Left) vs. Quantum Information (Right)
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono-tech">
+                    <span class="text-amber-300 font-bold">■ Classical: Deterministic {0,1}</span>
+                    <span class="text-sky-300 font-bold">■ Quantum: Superposition α|0⟩+β|1⟩</span>
+                    <span class="text-violet-300 font-bold">■ Entanglement</span>
+                    <span class="text-emerald-300 font-bold">■ Constructive Interference</span>
+                </div>
+            </div>
+
+            <div class="relative w-full h-[570px] sm:h-[550px] lg:h-[540px] bg-[#090d16]">
+                <canvas id="dualParadigmCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- Bottom Section: 10-Dimension Structured Comparison Table + 4 Curriculum Modules -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- 10-Dimension Engineering Comparison Table (7 Cols) -->
+            <div class="lg:col-span-7 lab-card rounded-2xl p-4 overflow-hidden">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                        10-Dimension Engineering Comparison: Classical vs. Quantum Computing
+                    </h3>
+                    <span class="text-[11px] font-mono-tech text-sky-300">Reference Matrix</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-[11px] uppercase tracking-wider">
+                                <th class="py-2 px-2.5 text-slate-400 font-bold">Dimension</th>
+                                <th class="py-2 px-2.5 text-amber-300 font-extrabold bg-amber-500/5">Classical Computing</th>
+                                <th class="py-2 px-2.5 text-sky-300 font-extrabold bg-sky-500/5">Quantum Computing</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody" class="divide-y divide-slate-800/80 text-[11px] sm:text-xs">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4 Interactive Curriculum Modules & Born-Rule Histogram (5 Cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <!-- Curriculum Notes Card -->
+                <div class="lab-card rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+                            Engineering Curriculum Notes
+                        </h3>
+                        <span class="text-[11px] text-slate-400 font-semibold">4 Modules</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button data-tab="0" class="curr-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition">
+                            01 • Bit vs. Qubit &amp; Hilbert Space
+                        </button>
+                        <button data-tab="1" class="curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            02 • Superposition &amp; Entanglement
+                        </button>
+                        <button data-tab="2" class="curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            03 • Interference &amp; Quantum Speedup
+                        </button>
+                        <button data-tab="3" class="curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            04 • No-Cloning &amp; Decoherence
+                        </button>
+                    </div>
+
+                    <div id="curriculumContentBox" class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200 space-y-2 leading-relaxed min-h-[165px]">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Live Quantum Measurement Collapse & Born-Rule Telemetry Card -->
+                <div class="lab-card rounded-2xl p-4 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                            Wavefunction Collapse &amp; Born-Rule Telemetry
+                        </h3>
+                        <button id="btnRun100Shots" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 font-mono-tech text-[11px] font-bold transition">
+                            Sample 100 Shots
+                        </button>
+                    </div>
+
+                    <div id="collapseTelemetrySummary" class="font-mono-tech text-[11px] text-slate-300 bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
+                        Active Mode: <strong class="text-sky-300">Equal Superposition</strong> • Total Shots: <strong id="totalShotsText" class="text-amber-300">0</strong>
+                    </div>
+
+                    <div id="shotsHistogramContainer" class="grid grid-cols-4 gap-1.5 font-mono-tech text-[10px]">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * CLASSICAL COMPUTING VS. QUANTUM COMPUTING — DUAL-PARADIGM SIMULATION
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        const COMPARISON_MATRIX = [
+            {
+                dim: '1. Fundamental Unit',
+                classical: 'Classical Bit — strictly 0 or 1 at any instant',
+                quantum: 'Qubit (Quantum Bit) — coherent superposition α|0⟩ + β|1⟩'
+            },
+            {
+                dim: '2. Physical Realization',
+                classical: 'CMOS transistor voltage levels (0V = Low, +5V/+1.1V = High)',
+                quantum: 'Electron Spin-1/2, Superconducting Transmons, Trapped Ions, Photons'
+            },
+            {
+                dim: '3. Mathematical Space',
+                classical: 'Discrete Boolean set {0, 1}^N (size N bits)',
+                quantum: 'Complex Hilbert Space ℂ^(2^N) with unit norm Σ|α_i|² = 1'
+            },
+            {
+                dim: '4. State Capacity (N units)',
+                classical: 'Stores strictly 1 configuration out of 2^N possibilities',
+                quantum: 'Simultaneously encodes 2^N complex probability amplitudes'
+            },
+            {
+                dim: '5. Key Physical Principles',
+                classical: 'Deterministic Boolean algebra & classical electromagnetism',
+                quantum: 'Quantum Superposition, Non-local Entanglement & Wave Interference'
+            },
+            {
+                dim: '6. Logic Gates',
+                classical: 'AND, OR, NAND, XOR (many-to-one, irreversible, dissipates heat)',
+                quantum: 'Unitary & Reversible matrices U (U†U = I): X, Y, Z, H, S, T, CNOT'
+            },
+            {
+                dim: '7. Copying / Fan-Out',
+                classical: 'Freely allowed (signal fan-out copies bits across wires)',
+                quantum: 'Strictly forbidden for unknown states (No-Cloning Theorem)'
+            },
+            {
+                dim: '8. Measurement / Readout',
+                classical: 'Non-destructive voltage sensing; bit value remains intact',
+                quantum: 'Probabilistic Wavefunction Collapse (Born Rule P(i) = |α_i|²)'
+            },
+            {
+                dim: '9. Noise & Error Handling',
+                classical: 'High noise margins; simple repetition / parity checks',
+                quantum: 'Fragile coherence (decoherence); requires Quantum Error Correction'
+            },
+            {
+                dim: '10. Algorithmic Complexity',
+                classical: 'Class P / NP; brute-force unstructured search takes O(2^N)',
+                quantum: 'Class BQP; Grover search O(√2^N) & Shor factoring in poly-time'
+            }
+        ];
+
+        const CURRICULUM_TABS = [
+            {
+                title: '01 • Bit vs. Qubit & Exponential Hilbert Space Scaling',
+                html: `
+                    <p><strong class="text-amber-300">Classical Information:</strong> An <span class="font-mono-tech">N</span>-bit classical register exists in exactly <em>one</em> deterministic binary string <span class="font-mono-tech">b_{N-1}…b_0 ∈ {0,1}^N</span> at any clock cycle. Doubling classical memory doubles capacity linearly.</p>
+                    <p><strong class="text-sky-300">Quantum Information:</strong> An <span class="font-mono-tech">N</span>-qubit quantum register spans a <span class="font-mono-tech text-cyan-300">2^N-dimensional complex Hilbert space</span>: <span class="font-mono-tech">|Ψ⟩ = Σ_{x=0}^{2^N-1} α_x |x⟩</span>. Adding just 1 qubit <em>doubles</em> the state-vector dimension—at <span class="font-mono-tech">N = 50</span> qubits, <span class="font-mono-tech">2^50 ≈ 1.126 × 10^15</span> complex amplitudes exist simultaneously!</p>
+                `
+            },
+            {
+                title: '02 • Superposition & Non-Local Quantum Entanglement',
+                html: `
+                    <p><strong class="text-sky-300">Hadamard Superposition (H⊗N):</strong> Applying Hadamard gates to <span class="font-mono-tech">|0⟩⊗N</span> creates an equal-amplitude superposition <span class="font-mono-tech">(1/√2^N) Σ |x⟩</span>, enabling quantum parallelism where a unitary oracle evaluates all <span class="font-mono-tech">2^N</span> inputs in a single step.</p>
+                    <p><strong class="text-violet-300">Entanglement (Bell & GHZ States):</strong> Applying CNOT gates creates non-separable states such as <span class="font-mono-tech text-violet-200">|GHZ⟩ = (|00…0⟩ + |11…1⟩)/√2</span>. The qubits no longer have individual Bloch vectors; measuring one qubit instantaneously collapses all entangled partners regardless of distance.</p>
+                `
+            },
+            {
+                title: '03 • Quantum Interference & Grover Algorithmic Speedup',
+                html: `
+                    <p><strong class="text-emerald-300">Constructive &amp; Destructive Interference:</strong> Unlike classical probabilities (which are always positive and add up), quantum amplitudes <span class="font-mono-tech">α_x ∈ ℂ</span> carry complex phases (<span class="font-mono-tech">+ / − / e^{iφ}</span>). Quantum algorithms engineer phase inversions so wrong answers destructively cancel while the target state constructively amplifies.</p>
+                    <p><strong class="text-amber-300">Quadratic &amp; Exponential Speedups:</strong> Searching an unsorted database of <span class="font-mono-tech">M = 2^N</span> items requires <span class="font-mono-tech">O(2^N)</span> classical queries, whereas <span class="font-mono-tech text-emerald-300">Grover’s Algorithm</span> finds the target in <span class="font-mono-tech">O(√2^N)</span> iterations. Shor’s algorithm factors integers exponentially faster than known classical algorithms.</p>
+                `
+            },
+            {
+                title: '04 • No-Cloning Theorem & Quantum Decoherence',
+                html: `
+                    <p><strong class="text-rose-300">No-Cloning Theorem (Wootters &amp; Zurek):</strong> No unitary operator <span class="font-mono-tech">U</span> can copy an arbitrary unknown quantum state <span class="font-mono-tech">|ψ⟩ = α|0⟩ + β|1⟩</span> onto an ancilla qubit (<span class="font-mono-tech">U(|ψ⟩|0⟩) ≠ |ψ⟩|ψ⟩</span>), because linearity yields <span class="font-mono-tech">α|00⟩ + β|11⟩</span> instead of <span class="font-mono-tech">(α|0⟩ + β|1⟩)⊗2</span>.</p>
+                    <p><strong class="text-cyan-300">Decoherence Engineering Challenge:</strong> Unwanted coupling with thermal phonons or stray electromagnetic fields destroys relative phase (<span class="font-mono-tech">T₁</span> energy relaxation &amp; <span class="font-mono-tech">T₂</span> dephasing), collapsing quantum information into classical noise unless protected by cryogenic dilution refrigerators (~15 mK) and Quantum Error Correction.</p>
+                `
+            }
+        ];
+
+        const simState = {
+            N: 3,                     // Number of bits / qubits in live simulation (1..6)
+            scaleN: 50,               // Exponential scaling calculator N (1..50)
+            classicalBits: [1, 0, 1, 0, 1, 1],
+            classicalFanoutDemo: false,
+            qMode: 'superposition',   // 'basis' | 'superposition' | 'entangled' | 'grover' | 'collapsed' | 'noclone'
+            amplitudes: [],           // Array of { re, im } of length 2^N
+            targetIndex: 5,           // Marked state index for Grover / Search Race
+            collapsedIndex: -1,
+            shotCounts: [],
+            totalShots: 0,
+            // Search Race Animation State
+            raceActive: false,
+            raceTimer: 0,
+            classicalChecked: 0,
+            quantumChecked: 0,
+            classicalDone: false,
+            quantumDone: false,
+            // Continuous animation phase
+            phaseTime: 0
+        };
+
+        function formatBinary(idx, n) {
+            return idx.toString(2).padStart(n, '0');
+        }
+
+        function getClassicalActiveIndex() {
+            let val = 0;
+            for (let i = 0; i < simState.N; i++) {
+                val = (val << 1) | (simState.classicalBits[i] & 1);
+            }
+            return val;
+        }
+
+        /**
+         * Rebuild Quantum State Vector |Ψ⟩ in C^(2^N) for the selected mode
+         */
+        function rebuildQuantumState(mode) {
+            simState.qMode = mode;
+            const dim = 1 << simState.N;
+            simState.targetIndex = Math.min(dim - 1, Math.max(1, Math.floor(dim * 0.65)));
+            simState.collapsedIndex = -1;
+            simState.amplitudes = Array.from({ length: dim }, () => ({ re: 0, im: 0 }));
+
+            const badge = document.getElementById('qModeBadge');
+
+            if (mode === 'basis') {
+                simState.amplitudes[0] = { re: 1, im: 0 };
+                badge.textContent = `BASIS |${'0'.repeat(simState.N)}⟩`;
+            } else if (mode === 'superposition') {
+                const amp = 1 / Math.sqrt(dim);
+                for (let i = 0; i < dim; i++) {
+                    simState.amplitudes[i] = { re: amp, im: 0 };
+                }
+                badge.textContent = `SUPERPOSITION H⊗${simState.N}`;
+            } else if (mode === 'entangled') {
+                // GHZ / Bell State: (|00...0> + |11...1>) / sqrt(2)
+                const invSqrt2 = 1 / Math.sqrt(2);
+                simState.amplitudes[0] = { re: invSqrt2, im: 0 };
+                simState.amplitudes[dim - 1] = { re: invSqrt2, im: 0 };
+                badge.textContent = simState.N === 2 ? 'BELL STATE |Φ+⟩' : `ENTANGLED |GHZ_${simState.N}⟩`;
+            } else if (mode === 'grover') {
+                // Constructive interference on targetIndex, destructive suppression on others
+                const targetProb = 0.94;
+                const targetAmp = Math.sqrt(targetProb);
+                const otherAmp = dim > 1 ? Math.sqrt((1 - targetProb) / (dim - 1)) : 0;
+                for (let i = 0; i < dim; i++) {
+                    simState.amplitudes[i] = i === simState.targetIndex
+                        ? { re: targetAmp, im: 0 }
+                        : { re: -otherAmp, im: 0 }; // Phase-inverted residual
+                }
+                badge.textContent = `GROVER AMPLIFIED |${formatBinary(simState.targetIndex, simState.N)}⟩`;
+            } else if (mode === 'noclone') {
+                // Arbitrary unknown state on Q0: cos(32°)|0> + e^(i*45°)sin(32°)|1>
+                const theta = (64 * Math.PI) / 180;
+                const phi = Math.PI / 4;
+                const a0 = Math.cos(theta / 2);
+                const a1Re = Math.sin(theta / 2) * Math.cos(phi);
+                const a1Im = Math.sin(theta / 2) * Math.sin(phi);
+                simState.amplitudes[0] = { re: a0, im: 0 };
+                if (dim > 1) {
+                    const idxOne = 1 << (simState.N - 1);
+                    simState.amplitudes[idxOne] = { re: a1Re, im: a1Im };
+                }
+                badge.textContent = 'NO-CLONING THEOREM PROOF';
+            }
+
+            // Reset shot histogram when state changes
+            simState.shotCounts = Array(dim).fill(0);
+            simState.totalShots = 0;
+            updateCollapseTelemetryUI();
+        }
+
+        function sampleSingleMeasurementIndex() {
+            const dim = simState.amplitudes.length;
+            const r = Math.random();
+            let cumulative = 0;
+            for (let i = 0; i < dim; i++) {
+                const a = simState.amplitudes[i];
+                const prob = a.re * a.re + a.im * a.im;
+                cumulative += prob;
+                if (r <= cumulative) return i;
+            }
+            return dim - 1;
+        }
+
+        function performWavefunctionCollapse() {
+            const dim = 1 << simState.N;
+            const outcome = sampleSingleMeasurementIndex();
+            simState.qMode = 'collapsed';
+            simState.collapsedIndex = outcome;
+            simState.amplitudes = Array.from({ length: dim }, (_, i) =>
+                i === outcome ? { re: 1, im: 0 } : { re: 0, im: 0 }
+            );
+            simState.shotCounts[outcome] = (simState.shotCounts[outcome] || 0) + 1;
+            simState.totalShots += 1;
+
+            document.getElementById('qModeBadge').textContent =
+                `COLLAPSED → |${formatBinary(outcome, simState.N)}⟩`;
+            updateCollapseTelemetryUI();
+        }
+
+        function runMonteCarloShots(numShots = 100) {
+            // If currently collapsed, restore superposition first so distribution is meaningful
+            if (simState.qMode === 'collapsed') {
+                rebuildQuantumState('superposition');
+            }
+            for (let s = 0; s < numShots; s++) {
+                const idx = sampleSingleMeasurementIndex();
+                simState.shotCounts[idx] = (simState.shotCounts[idx] || 0) + 1;
+                simState.totalShots += 1;
+            }
+            updateCollapseTelemetryUI();
+        }
+
+        function updateCollapseTelemetryUI() {
+            const dim = 1 << simState.N;
+            document.getElementById('collapseTelemetrySummary').innerHTML =
+                `State Mode: <strong class="text-sky-300 uppercase">${simState.qMode}</strong> • Total Measurements: <strong class="text-amber-300">${simState.totalShots}</strong>`;
+
+            const container = document.getElementById('shotsHistogramContainer');
+            container.innerHTML = '';
+            const maxBars = Math.min(dim, 8);
+            for (let i = 0; i < maxBars; i++) {
+                const count = simState.shotCounts[i] || 0;
+                const pct = simState.totalShots > 0 ? ((count / simState.totalShots) * 100).toFixed(0) : '0';
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div class="flex justify-between text-slate-300 font-bold">
+                        <span>|${formatBinary(i, simState.N)}⟩</span>
+                        <span class="text-cyan-300">${pct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                        <div class="h-full bg-cyan-400" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        /**
+         * Update Exponential Scaling Calculator (N = 1..50 Qubits)
+         */
+        function updateScalingCalculator() {
+            const n = simState.scaleN;
+            document.getElementById('scaleNLabel').textContent = `N = ${n} Qubit${n > 1 ? 's' : ''}`;
+            const states = Math.pow(2, n);
+            const bytes = states * 16; // 16 bytes (two 64-bit floats) per complex amplitude
+
+            let statesStr = '';
+            if (states < 1e6) {
+                statesStr = `${states.toLocaleString()} states`;
+            } else {
+                statesStr = `${states.toExponential(3)} states`;
+            }
+
+            let ramStr = '';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB'];
+            let uIdx = 0;
+            let val = bytes;
+            while (val >= 1024 && uIdx < units.length - 1) {
+                val /= 1024;
+                uIdx++;
+            }
+            ramStr = `${val.toFixed(2)} ${units[uIdx]}`;
+
+            document.getElementById('scaleStatesOut').textContent = statesStr;
+            document.getElementById('scaleRamOut').textContent = ramStr;
+        }
+
+        function startSearchRace() {
+            const dim = 1 << simState.N;
+            simState.targetIndex = Math.min(dim - 1, Math.max(1, Math.floor(dim * 0.72)));
+            simState.raceActive = true;
+            simState.raceTimer = 0;
+            simState.classicalChecked = 0;
+            simState.quantumChecked = 0;
+            simState.classicalDone = false;
+            simState.quantumDone = false;
+
+            rebuildQuantumState('superposition');
+
+            const qMax = Math.max(1, Math.round((Math.PI / 4) * Math.sqrt(dim)));
+            document.getElementById('raceTargetLabel').textContent =
+                `|${formatBinary(simState.targetIndex, simState.N)}⟩ (Index ${simState.targetIndex})`;
+            document.getElementById('classicalStepsText').textContent = `0 / ${simState.targetIndex + 1} checks`;
+            document.getElementById('quantumStepsText').textContent = `0 / ${qMax} queries`;
+            document.getElementById('classicalRaceBar').style.width = '0%';
+            document.getElementById('quantumRaceBar').style.width = '0%';
+            document.getElementById('raceWinnerBanner').textContent = 'Racing Classical Sequential vs. Quantum Grover...';
+            document.getElementById('raceWinnerBanner').className =
+                'text-[10px] font-mono-tech text-center py-1 rounded bg-sky-500/15 border border-sky-400/30 text-sky-300 font-bold';
+        }
+
+        function stepSearchRace(dt) {
+            if (!simState.raceActive) return;
+            const dim = 1 << simState.N;
+            const cTargetStep = simState.targetIndex + 1;
+            const qMaxSteps = Math.max(1, Math.round((Math.PI / 4) * Math.sqrt(dim)));
+
+            simState.raceTimer += dt * 3.8;
+            const currentStep = Math.floor(simState.raceTimer);
+
+            if (!simState.classicalDone) {
+                simState.classicalChecked = Math.min(cTargetStep, currentStep);
+                const cPct = (simState.classicalChecked / cTargetStep) * 100;
+                document.getElementById('classicalRaceBar').style.width = `${cPct}%`;
+                document.getElementById('classicalStepsText').textContent =
+                    `${simState.classicalChecked} / ${cTargetStep} checks`;
+                if (simState.classicalChecked >= cTargetStep) {
+                    simState.classicalDone = true;
+                }
+            }
+
+            if (!simState.quantumDone) {
+                simState.quantumChecked = Math.min(qMaxSteps, currentStep);
+                const qPct = (simState.quantumChecked / qMaxSteps) * 100;
+                document.getElementById('quantumRaceBar').style.width = `${qPct}%`;
+                document.getElementById('quantumStepsText').textContent =
+                    `${simState.quantumChecked} / ${qMaxSteps} queries`;
+                if (simState.quantumChecked >= qMaxSteps) {
+                    simState.quantumDone = true;
+                    rebuildQuantumState('grover');
+                    const banner = document.getElementById('raceWinnerBanner');
+                    banner.textContent = `⚡ Quantum Grover Found Target in ${qMaxSteps} Step(s) vs. Classical ${cTargetStep}!`;
+                    banner.className =
+                        'text-[10px] font-mono-tech text-center py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold';
+                }
+            }
+
+            if (simState.classicalDone && simState.quantumDone) {
+                simState.raceActive = false;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D / PSEUDO-3D DUAL-PARADIGM SIMULATION STAGE RENDERER
+         * ============================================================================
+         */
+        function renderDualParadigmCanvas() {
+            const canvas = document.getElementById('dualParadigmCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(360, Math.floor(rect.width));
+            const H = Math.max(460, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Deep Engineering Grid Background
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 32) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+            }
+            for (let gy = 0; gy < H; gy += 32) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+
+            const midX = Math.floor(W * 0.5);
+
+            // Render Left Panel: Classical Computing & Classical Information
+            drawClassicalPanel(ctx, 0, 0, midX - 4, H);
+
+            // Render Right Panel: Quantum Computing & Quantum Information
+            drawQuantumPanel(ctx, midX + 4, 0, W - midX - 4, H);
+
+            // Central Paradigm Divider Line
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(midX, 8);
+            ctx.lineTo(midX, H - 8);
+            ctx.stroke();
+
+            // VS Badge in Center Top
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(midX, 26, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('VS', midX, 29.5);
+
+            // Prominent Creator Plaque Mounted at Bottom Center of Simulation Viewport
+            const plaqueText = 'Created by Dr. Keshavamurthy K, DSCE, Bengaluru';
+            ctx.font = 'bold 11.5px system-ui, sans-serif';
+            const pw = ctx.measureText(plaqueText).width + 24;
+            const px = midX - pw / 2;
+            const py = H - 28;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(px, py, pw, 22, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.textAlign = 'center';
+            ctx.fillText(plaqueText, midX, py + 15);
+        }
+
+        /**
+         * LEFT PANEL: CLASSICAL COMPUTING & CLASSICAL INFORMATION
+         */
+        function drawClassicalPanel(ctx, x0, y0, w, h) {
+            const pad = 14;
+            const innerW = w - pad * 2;
+            const N = simState.N;
+            const dim = 1 << N;
+            const activeIdx = getClassicalActiveIndex();
+
+            // Panel Container Frame
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.04)';
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x0 + 8, y0 + 8, w - 16, h - 38, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // Header Title
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 12px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('CLASSICAL COMPUTING (DETERMINISTIC)', x0 + 20, y0 + 28);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10.5px monospace';
+            ctx.fillText(`Physical Hardware: N = ${N} CMOS Voltage Switches (0V / +5V)`, x0 + 20, y0 + 44);
+
+            // Section A: CMOS Bit Switches & Square-Wave Voltage Pulses
+            const switchAreaY = y0 + 56;
+            const switchAreaH = 122;
+            const slotW = innerW / N;
+
+            for (let i = 0; i < N; i++) {
+                const bit = simState.classicalBits[i] & 1;
+                const sx = x0 + pad + i * slotW + 3;
+                const sw = slotW - 6;
+
+                ctx.fillStyle = bit === 1 ? 'rgba(245, 158, 11, 0.14)' : 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = bit === 1 ? '#f59e0b' : '#334155';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(sx, switchAreaY, sw, switchAreaH, 9);
+                ctx.fill();
+                ctx.stroke();
+
+                // Bit Header
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Bit b${N - 1 - i}`, sx + sw / 2, switchAreaY + 15);
+
+                // Deterministic Binary Digit
+                ctx.fillStyle = bit === 1 ? '#fde047' : '#64748b';
+                ctx.font = 'bold 22px monospace';
+                ctx.fillText(String(bit), sx + sw / 2, switchAreaY + 44);
+
+                // CMOS Voltage Tag
+                ctx.fillStyle = bit === 1 ? '#fbbf24' : '#94a3b8';
+                ctx.font = 'bold 9.5px monospace';
+                ctx.fillText(bit === 1 ? '+5.0 V' : '0.0 V', sx + sw / 2, switchAreaY + 60);
+
+                // Mini Deterministic Square-Wave Trace
+                const waveX = sx + 8;
+                const waveW = sw - 16;
+                const waveY0 = switchAreaY + 76;
+                const waveH = 26;
+                ctx.strokeStyle = bit === 1 ? '#fbbf24' : '#475569';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                const wy = bit === 1 ? waveY0 + 4 : waveY0 + waveH - 4;
+                ctx.moveTo(waveX, wy);
+                ctx.lineTo(waveX + waveW, wy);
+                ctx.stroke();
+
+                // Fan-out Copy Indicator if enabled
+                if (simState.classicalFanoutDemo) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = 'bold 8.5px monospace';
+                    ctx.fillText('COPIED ✓', sx + sw / 2, switchAreaY + 114);
+                }
+            }
+
+            // Section B: Single-State Occupancy Bar Chart (1 Active State out of 2^N)
+            const chartY = switchAreaY + switchAreaH + 18;
+            const chartH = h - chartY - 46;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x0 + pad, chartY, innerW, chartH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 10.5px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`STATE SPACE: STRICTLY 1 ACTIVE STATE OUT OF 2^${N} = ${dim}`, x0 + pad + 10, chartY + 18);
+
+            // Draw 2^N Basis Bars (Only 1 bar is 100%, all others are 0%)
+            const maxBarsToShow = Math.min(dim, 16);
+            const barZoneX = x0 + pad + 12;
+            const barZoneW = innerW - 24;
+            const barBaseY = chartY + chartH - 26;
+            const maxBarH = chartH - 56;
+            const bStep = barZoneW / maxBarsToShow;
+
+            // Animated Sequential Pointer scanning through states
+            const scanIdx = simState.raceActive
+                ? Math.min(dim - 1, simState.classicalChecked)
+                : Math.floor(simState.phaseTime * 2.2) % maxBarsToShow;
+
+            for (let idx = 0; idx < maxBarsToShow; idx++) {
+                const bx = barZoneX + idx * bStep + 2;
+                const bw = Math.max(4, bStep - 4);
+                const isOccupied = (idx === (activeIdx % maxBarsToShow));
+                const isScanned = (idx === scanIdx);
+
+                // Background Slot Outline
+                ctx.fillStyle = isScanned ? 'rgba(251, 191, 36, 0.14)' : 'rgba(30, 41, 59, 0.45)';
+                ctx.fillRect(bx, barBaseY - maxBarH, bw, maxBarH);
+
+                if (isOccupied) {
+                    const grad = ctx.createLinearGradient(bx, barBaseY - maxBarH, bx, barBaseY);
+                    grad.addColorStop(0, '#fde047');
+                    grad.addColorStop(1, '#d97706');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(bx, barBaseY - maxBarH, bw, maxBarH);
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = 'bold 9.5px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('100%', bx + bw / 2, barBaseY - maxBarH - 4);
+                }
+
+                // Sequential Scan Pointer Triangle
+                if (isScanned) {
+                    ctx.fillStyle = '#f87171';
+                    ctx.beginPath();
+                    ctx.moveTo(bx + bw / 2, barBaseY + 16);
+                    ctx.lineTo(bx + bw / 2 - 4, barBaseY + 22);
+                    ctx.lineTo(bx + bw / 2 + 4, barBaseY + 22);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // State Label on X-axis (if <= 8 bars)
+                if (maxBarsToShow <= 8) {
+                    ctx.fillStyle = isOccupied ? '#fde047' : '#64748b';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(formatBinary(idx, N), bx + bw / 2, barBaseY + 11);
+                }
+            }
+        }
+
+        /**
+         * RIGHT PANEL: QUANTUM COMPUTING & QUANTUM INFORMATION
+         */
+        function drawQuantumPanel(ctx, x0, y0, w, h) {
+            const pad = 14;
+            const innerW = w - pad * 2;
+            const N = simState.N;
+            const dim = 1 << N;
+
+            // Panel Container Frame
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x0 + 8, y0 + 8, w - 16, h - 38, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // Header Title
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('QUANTUM COMPUTING (UNITARY & PROBABILISTIC)', x0 + 20, y0 + 28);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10.5px monospace';
+            ctx.fillText(`Hilbert Space: N = ${N} Qubits → 2^${N} = ${dim} Complex Amplitudes`, x0 + 20, y0 + 44);
+
+            // Section A: N Qubit Bloch Sphere Projections & Entanglement Arcs
+            const blochAreaY = y0 + 56;
+            const blochAreaH = 122;
+            const slotW = innerW / N;
+            const centers = [];
+
+            for (let q = 0; q < N; q++) {
+                const qx = x0 + pad + q * slotW + 3;
+                const qw = slotW - 6;
+                const cx = qx + qw / 2;
+                const cy = blochAreaY + 62;
+                const r = Math.min(31, qw * 0.36);
+                centers.push({ cx, cy, r });
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = simState.qMode === 'entangled' ? '#a78bfa' : 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(qx, blochAreaY, qw, blochAreaH, 9);
+                ctx.fill();
+                ctx.stroke();
+
+                // Qubit Label
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Qubit q${N - 1 - q}`, cx, blochAreaY + 14);
+
+                // Pseudo-3D Bloch Sphere Circle + Equatorial Ellipse
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, r, r * 0.32, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // North |0> and South |1> Labels
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '8.5px monospace';
+                ctx.fillText('|0⟩', cx, cy - r - 3);
+                ctx.fillText('|1⟩', cx, cy + r + 9);
+
+                // Draw Bloch State Vector Arrow Based on Quantum Mode
+                if (simState.qMode === 'entangled') {
+                    // Entangled qubits lack pure individual Bloch vectors (maximally mixed reduced density matrix)
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.font = 'bold 8.5px monospace';
+                    ctx.fillText('ENTANGLED', cx, cy + 3);
+                } else {
+                    let vx = 0;
+                    let vy = -r * 0.88; // |0> North Pole default
+                    if (simState.qMode === 'superposition') {
+                        const ang = simState.phaseTime * 2.2 + q * 0.5;
+                        vx = Math.cos(ang) * r * 0.88;
+                        vy = Math.sin(ang) * r * 0.25;
+                    } else if (simState.qMode === 'grover') {
+                        const targetBit = (simState.targetIndex >> (N - 1 - q)) & 1;
+                        vy = targetBit === 1 ? r * 0.85 : -r * 0.85;
+                        vx = Math.cos(simState.phaseTime * 3) * r * 0.22;
+                    } else if (simState.qMode === 'collapsed') {
+                        const colBit = (simState.collapsedIndex >> (N - 1 - q)) & 1;
+                        vy = colBit === 1 ? r * 0.88 : -r * 0.88;
+                    } else if (simState.qMode === 'noclone') {
+                        vx = q === 0 ? r * 0.72 : Math.sin(simState.phaseTime * 4) * r * 0.4;
+                        vy = q === 0 ? -r * 0.45 : r * 0.4;
+                    }
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + vx, cy + vy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(cx + vx, cy + vy, 3.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Draw Glowing Non-Local Entanglement Correlation Arcs Between Qubits
+            if (simState.qMode === 'entangled' && centers.length > 1) {
+                ctx.save();
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                for (let q = 0; q < centers.length - 1; q++) {
+                    const c1 = centers[q];
+                    const c2 = centers[q + 1];
+                    ctx.beginPath();
+                    ctx.moveTo(c1.cx, c1.cy);
+                    ctx.quadraticCurveTo((c1.cx + c2.cx) / 2, c1.cy - 28, c2.cx, c2.cy);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Section B: 2^N Hilbert-Space Simultaneous Probability Amplitude Bars
+            const chartY = blochAreaY + blochAreaH + 18;
+            const chartH = h - chartY - 46;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x0 + pad, chartY, innerW, chartH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            const headerTitle = simState.qMode === 'noclone'
+                ? 'NO-CLONING PROOF: U(|ψ⟩|0⟩) = α|00⟩ + β|11⟩ ≠ |ψ⟩⊗|ψ⟩'
+                : `HILBERT SPACE: SIMULTANEOUS AMPLITUDES ACROSS ALL 2^${N} = ${dim} STATES`;
+            ctx.fillStyle = simState.qMode === 'noclone' ? '#fda4af' : '#38bdf8';
+            ctx.font = 'bold 10.5px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(headerTitle, x0 + pad + 10, chartY + 18);
+
+            const maxBarsToShow = Math.min(dim, 16);
+            const barZoneX = x0 + pad + 12;
+            const barZoneW = innerW - 24;
+            const barBaseY = chartY + chartH - 26;
+            const maxBarH = chartH - 56;
+            const bStep = barZoneW / maxBarsToShow;
+
+            for (let idx = 0; idx < maxBarsToShow; idx++) {
+                const bx = barZoneX + idx * bStep + 2;
+                const bw = Math.max(4, bStep - 4);
+                const ampObj = simState.amplitudes[idx] || { re: 0, im: 0 };
+                const prob = ampObj.re * ampObj.re + ampObj.im * ampObj.im;
+
+                // Visual scaling so equal superposition bars (1/2^N) remain clearly visible even at N=4
+                const visualHeightRatio = simState.qMode === 'superposition'
+                    ? Math.max(0.45, Math.sqrt(prob))
+                    : prob;
+                const bh = Math.max(prob > 0.0001 ? 4 : 0, visualHeightRatio * maxBarH);
+
+                // Slot Background
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+                ctx.fillRect(bx, barBaseY - maxBarH, bw, maxBarH);
+
+                if (bh > 0) {
+                    const grad = ctx.createLinearGradient(bx, barBaseY - bh, bx, barBaseY);
+                    if (simState.qMode === 'grover' && idx === simState.targetIndex) {
+                        grad.addColorStop(0, '#34d399');
+                        grad.addColorStop(1, '#059669');
+                    } else if (simState.qMode === 'entangled') {
+                        grad.addColorStop(0, '#c4b5fd');
+                        grad.addColorStop(1, '#7c3aed');
+                    } else if (simState.qMode === 'noclone') {
+                        grad.addColorStop(0, '#fda4af');
+                        grad.addColorStop(1, '#e11d48');
+                    } else {
+                        grad.addColorStop(0, '#38bdf8');
+                        grad.addColorStop(1, '#0284c7');
+                    }
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(bx, barBaseY - bh, bw, bh);
+
+                    if (maxBarsToShow <= 8) {
+                        ctx.fillStyle = '#e0f2fe';
+                        ctx.font = 'bold 8.5px monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${(prob * 100).toFixed(0)}%`, bx + bw / 2, barBaseY - bh - 4);
+                    }
+                }
+
+                // Basis Ket Label on X-axis (if <= 8 bars)
+                if (maxBarsToShow <= 8) {
+                    ctx.fillStyle = prob > 0.01 ? '#7dd3fc' : '#64748b';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`|${formatBinary(idx, N)}⟩`, bx + bw / 2, barBaseY + 11);
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * INITIALIZATION & INTERACTIVE EVENT BINDINGS
+         * ============================================================================
+         */
+        function populateComparisonTable() {
+            const tbody = document.getElementById('comparisonTableBody');
+            tbody.innerHTML = '';
+            COMPARISON_MATRIX.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
+                tr.innerHTML = `
+                    <td class="py-2 px-2.5 font-bold text-slate-200 align-top">${row.dim}</td>
+                    <td class="py-2 px-2.5 text-amber-200/90 bg-amber-500/5 align-top">${row.classical}</td>
+                    <td class="py-2 px-2.5 text-sky-200/95 bg-sky-500/5 align-top">${row.quantum}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function selectCurriculumTab(idx) {
+            const item = CURRICULUM_TABS[idx] || CURRICULUM_TABS[0];
+            document.getElementById('curriculumContentBox').innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs sm:text-sm">${item.title}</h4>
+                ${item.html}
+            `;
+            document.querySelectorAll('.curr-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'curr-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition'
+                    : 'curr-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition';
+            });
+        }
+
+        function bindEvents() {
+            // Simulation Register N Slider (1..6)
+            document.getElementById('simNSlider').addEventListener('input', (e) => {
+                simState.N = parseInt(e.target.value, 10);
+                const dim = 1 << simState.N;
+                document.getElementById('simNLabel').textContent = `${simState.N} Bit${simState.N > 1 ? 's' : ''} / ${simState.N} Qubit${simState.N > 1 ? 's' : ''}`;
+                document.getElementById('simDimBadge').textContent = `N = ${simState.N} → 2^${simState.N} = ${dim} States`;
+                document.getElementById('simQStatesText').textContent = `${dim}`;
+                rebuildQuantumState(simState.qMode === 'collapsed' ? 'superposition' : simState.qMode);
+            });
+
+            // Exponential Scaling Calculator Slider (1..50)
+            document.getElementById('scaleNSlider').addEventListener('input', (e) => {
+                simState.scaleN = parseInt(e.target.value, 10);
+                updateScalingCalculator();
+            });
+
+            // Quantum Operation Buttons
+            document.getElementById('btnQReset').addEventListener('click', () => rebuildQuantumState('basis'));
+            document.getElementById('btnQHadamard').addEventListener('click', () => rebuildQuantumState('superposition'));
+            document.getElementById('btnQEntangle').addEventListener('click', () => rebuildQuantumState('entangled'));
+            document.getElementById('btnQGrover').addEventListener('click', () => rebuildQuantumState('grover'));
+            document.getElementById('btnQMeasure').addEventListener('click', () => performWavefunctionCollapse());
+            document.getElementById('btnQNoClone').addEventListener('click', () => rebuildQuantumState('noclone'));
+
+            // Classical Bit Controls
+            document.getElementById('btnCFlip').addEventListener('click', () => {
+                for (let i = 0; i < simState.N; i++) {
+                    simState.classicalBits[i] = Math.random() > 0.5 ? 1 : 0;
+                }
+            });
+            document.getElementById('btnCFanout').addEventListener('click', () => {
+                simState.classicalFanoutDemo = !simState.classicalFanoutDemo;
+            });
+
+            // Search Race Button
+            document.getElementById('btnStartRace').addEventListener('click', () => startSearchRace());
+
+            // 100-Shot Born-Rule Sampling Button
+            document.getElementById('btnRun100Shots').addEventListener('click', () => runMonteCarloShots(100));
+
+            // Curriculum Tabs
+            document.querySelectorAll('.curr-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectCurriculumTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        let lastFrameTime = 0;
+        function mainAnimationLoop(nowMs) {
+            requestAnimationFrame(mainAnimationLoop);
+            const dt = lastFrameTime ? Math.min(0.05, (nowMs - lastFrameTime) / 1000) : 0.016;
+            lastFrameTime = nowMs;
+
+            simState.phaseTime += dt;
+            stepSearchRace(dt);
+            renderDualParadigmCanvas();
+        }
+
+        window.onload = function () {
+            populateComparisonTable();
+            bindEvents();
+            selectCurriculumTab(0);
+            updateScalingCalculator();
+            rebuildQuantumState('superposition');
+            requestAnimationFrame(mainAnimationLoop);
+        };
+    </script>
+</body>
+</html>

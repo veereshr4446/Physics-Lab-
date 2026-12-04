@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planck's Constant &amp; Unknown IR LED Wavelength — 3D Physics Lab | Dr. Keshavamurthy K, DSCE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 26, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.88);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 7px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #070b14;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#070b14] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#0b1120]/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shadow-xl">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 via-emerald-400 to-rose-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0 border border-white/20">
+                    <!-- LED Photon Emission Icon -->
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M8 14V9a4 4 0 118 0v5H8z" />
+                        <path stroke-linecap="round" d="M17 7l3-2m-2 5h3" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                            Engineering Quantum Physics Lab • eV₀ = hν = hc / λ
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Determination of Planck's Constant (h) &amp; Unknown IR LED Wavelength
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Laboratory Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top Control Deck: LED Turret Selection, DC Power Supply Control, Live Telemetry -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+            <!-- Panel 1: Rotary LED Selector (5 Known Colors + Unknown IR LED) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-amber-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        1. Select LED on Rotary Turret
+                    </h2>
+                    <span id="selectedLedBadge" class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/40 font-bold">
+                        Blue LED • 470 nm
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button data-led="blue" class="led-select-btn active py-2 px-2 rounded-xl bg-blue-500/25 border-2 border-blue-400 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/15">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-400 shadow-[0_0_8px_#60a5fa]"></span>
+                        <span>Blue (470 nm)</span>
+                    </button>
+                    <button data-led="green" class="led-select-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span>Green (525 nm)</span>
+                    </button>
+                    <button data-led="yellow" class="led-select-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                        <span>Yellow (590 nm)</span>
+                    </button>
+                    <button data-led="orange" class="led-select-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>
+                        <span>Orange (615 nm)</span>
+                    </button>
+                    <button data-led="red" class="led-select-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <span>Red (650 nm)</span>
+                    </button>
+                    <button data-led="ir" class="led-select-btn py-2 px-2 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 border border-fuchsia-500/50 text-fuchsia-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                        <span>Unknown IR (? nm)</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech">
+                    <span>Frequency ν = c/λ: <strong id="quickFreqOut" class="text-cyan-300">6.383 × 10¹⁴ Hz</strong></span>
+                    <span>Bandgap E_g: <strong id="quickEgOut" class="text-amber-300">2.638 eV</strong></span>
+                </div>
+            </div>
+
+            <!-- Panel 2: Variable DC Power Supply (0.00 V to 3.50 V) & Automated Measurement Workflow -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-sky-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                        2. DC Power Supply &amp; Knee Sweep
+                    </h2>
+                    <span id="conductionStatusPill" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                        Below Knee (V &lt; V₀)
+                    </span>
+                </div>
+
+                <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-300 font-semibold">Potentiometer Voltage (V):</span>
+                        <span id="voltageReadoutHeader" class="font-mono-tech font-extrabold text-sky-300 text-sm">0.00 V</span>
+                    </div>
+                    <input id="voltageSlider" type="range" min="0" max="3.50" step="0.01" value="0.00" class="w-full">
+                    <div class="flex justify-between text-[10px] font-mono-tech text-slate-500">
+                        <span>0.00 V</span>
+                        <span>1.00 V</span>
+                        <span>2.00 V</span>
+                        <span>3.00 V</span>
+                        <span>3.50 V</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnAutoSweepSingle" class="py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-[11px] shadow-md shadow-sky-500/20 transition">
+                        ▶ Sweep I–V &amp; Record V₀
+                    </button>
+                    <button id="btnAutoRunAll" class="py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shadow-md shadow-amber-500/20 transition">
+                        ⚡ Auto-Run All (5 LEDs + IR)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 3: Digital Voltmeter, Milliammeter & Knee Voltage Readouts -->
+            <div class="lg:col-span-3 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2 border-t-2 border-t-emerald-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        3. Digital Bench Meters
+                    </h2>
+                    <button id="btnResetLab" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 transition">
+                        Reset Data
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#050811] border border-sky-500/35 rounded-xl p-2 text-center">
+                        <div class="text-[9.5px] uppercase tracking-wider text-sky-400 font-bold">Voltmeter (V)</div>
+                        <div id="meterVoltText" class="font-mono-tech text-lg font-extrabold text-sky-300 mt-0.5">0.00 V</div>
+                    </div>
+                    <div class="bg-[#050811] border border-emerald-500/35 rounded-xl p-2 text-center">
+                        <div class="text-[9.5px] uppercase tracking-wider text-emerald-400 font-bold">Ammeter (I)</div>
+                        <div id="meterCurrentText" class="font-mono-tech text-lg font-extrabold text-emerald-300 mt-0.5">0.00 mA</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/90 px-2.5 py-2 rounded-xl border border-slate-800 font-mono-tech text-[11px] space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Knee Voltage (V₀):</span>
+                        <span id="meterKneeV0Text" class="text-amber-300 font-extrabold">2.64 V</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Photon Energy (eV₀):</span>
+                        <span id="meterPhotonEvText" class="text-rose-300 font-bold">2.64 eV</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Stage: 3D Laboratory Apparatus & P-N Junction Cutaway (Left) + Dual Synchronized 2D Charts (Right) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- Left 7 Columns: Three.js 3D Apparatus + P-N Junction Energy Band Cutaway -->
+            <div class="lg:col-span-7 lab-panel rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="ledPilotIndicator" class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white">
+                            3D Planck's Constant Apparatus &amp; P–N Junction Band Cutaway
+                        </h2>
+                    </div>
+
+                    <!-- Camera Angle Presets -->
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <button data-cam="overview" class="cam-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition">
+                            Lab Bench Overview
+                        </button>
+                        <button data-cam="junction" class="cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            LED &amp; P-N Junction Close-Up
+                        </button>
+                        <button data-cam="meters" class="cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Meters &amp; Controls View
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-[460px] sm:h-[510px] bg-[#050811]">
+                    <div id="threeApparatusContainer" class="w-full h-full"></div>
+
+                    <!-- Top-Left Live Semiconductor Physics HUD -->
+                    <div class="pointer-events-none absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 font-mono-tech text-[11px] space-y-0.5 shadow-lg max-w-[270px]">
+                        <div class="text-amber-300 font-bold" id="hudLedTitle">Active: Blue LED (λ = 470 nm)</div>
+                        <div class="text-slate-300">Barrier Height: <span id="hudBarrierText" class="text-cyan-300 font-bold">2.64 eV</span></div>
+                        <div class="text-slate-300" id="hudEmissionState">State: Sub-threshold (No recombination)</div>
+                    </div>
+
+                    <!-- Top-Right IR Sensor Card Indicator (Highlights when Unknown IR LED is selected) -->
+                    <div id="irPhosphorAlert" class="hidden pointer-events-none absolute top-3 right-3 bg-fuchsia-950/90 backdrop-blur-md border border-fuchsia-400/70 rounded-xl px-3 py-2 font-mono-tech text-[11px] shadow-lg max-w-[225px]">
+                        <div class="text-fuchsia-300 font-extrabold">IR Phosphor Detector Active</div>
+                        <div class="text-slate-200 text-[10px] mt-0.5">Invisible IR photons excite green/magenta fluorescence on sensor card!</div>
+                    </div>
+
+                    <!-- Prominent Creator Attribution Plaque inside 3D Viewport -->
+                    <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-md border border-amber-400/60 rounded-lg px-3.5 py-1 text-center shadow-lg">
+                        <span class="text-[11px] sm:text-xs font-extrabold text-amber-300 tracking-wide">
+                            Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: Synchronized Dual High-DPI 2D Lab Graphs -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- Chart A: Forward I-V Characteristic & Knee Voltage Extrapolation -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                            Graph A: Forward I–V Curve &amp; Knee Extrapolation (V₀)
+                        </h3>
+                        <span id="ivChartBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">
+                            V₀ = 2.64 V
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[215px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="ivCurveCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart B: V0 vs. Frequency (ν) Linear Regression + IR Wavelength Interpolation -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Graph B: V₀ vs. Frequency (ν) &amp; IR Interpolation
+                        </h3>
+                        <span id="hExpGraphBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">
+                            h_exp = —
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[225px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="planckPlotCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Section: Complete Engineering Observation Table & Unknown IR Calculation Box + Curriculum Modules -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Observation & Calculation Table (7 Cols) -->
+            <div class="lg:col-span-7 lab-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                            Laboratory Observation &amp; Planck's Constant Calculation Table
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Record knee voltages V₀ by sweeping each LED or click "Auto-Run All" to populate the full dataset
+                        </p>
+                    </div>
+                    <div id="planckSummaryPill" class="font-mono-tech text-xs px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
+                        h_std = 6.626 × 10⁻³⁴ J·s
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse font-mono-tech text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-[10px] uppercase text-slate-400">
+                                <th class="py-2 px-1.5">Sl.</th>
+                                <th class="py-2 px-1.5">LED Color</th>
+                                <th class="py-2 px-1.5">λ (nm)</th>
+                                <th class="py-2 px-1.5 text-cyan-300">ν (10¹⁴ Hz)</th>
+                                <th class="py-2 px-1.5 text-amber-300">Knee V₀ (V)</th>
+                                <th class="py-2 px-1.5 text-emerald-300">h = eV₀λ/c (10⁻³⁴ J·s)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="obsTableBody" class="divide-y divide-slate-800/80 text-[11px]">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Highlighted Unknown IR LED Wavelength Determination Box -->
+                <div class="bg-gradient-to-r from-fuchsia-950/50 via-slate-900 to-indigo-950/50 border border-fuchsia-500/40 rounded-xl p-3 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">
+                            Result 2: Unknown Infrared (IR) LED Wavelength Determination
+                        </span>
+                        <span id="irResultStatusBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 font-bold">
+                            Awaiting IR Sweep
+                        </span>
+                    </div>
+                    <div id="irCalculationDetails" class="font-mono-tech text-[11px] text-slate-200 leading-relaxed">
+                        Sweep the <strong class="text-fuchsia-300">Unknown IR LED (? nm)</strong> to measure its knee voltage <span class="text-amber-300">V₀(IR)</span>. Using the linear regression slope <span class="text-cyan-300">m = h_exp / e</span> from the visible LEDs, the unknown frequency is <span class="text-emerald-300">ν_IR = V₀(IR) / m</span> and the wavelength is <span class="text-fuchsia-300 font-bold">λ_IR = c / ν_IR</span>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Curriculum & Viva-Voce Modules (5 Cols) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+                        Engineering Theory &amp; Viva-Voce Guide
+                    </h3>
+                    <span class="text-[11px] text-slate-400 font-semibold">4 Modules</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-tab="0" class="theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition">
+                        01 • Quantum Theory (eV₀ = hc/λ)
+                    </button>
+                    <button data-tab="1" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                        02 • Knee Voltage Extrapolation
+                    </button>
+                    <button data-tab="2" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                        03 • Unknown IR LED Calculation
+                    </button>
+                    <button data-tab="3" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                        04 • Engineering Viva-Voce Q&amp;A
+                    </button>
+                </div>
+
+                <div id="theoryContentBox" class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200 space-y-2 leading-relaxed min-h-[225px]">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * DETERMINATION OF PLANCK'S CONSTANT (h) & UNKNOWN IR LED WAVELENGTH
+         * 3D & 2D Interactive Engineering Physics Laboratory
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        // Fundamental Physical Constants
+        const CONST_H = 6.62607015e-34; // Planck's constant (J·s)
+        const CONST_C = 2.99792458e8;   // Speed of light (m/s)
+        const CONST_E = 1.60217663e-19; // Elementary charge (C)
+
+        // LED Dataset: 5 Known Visible Colors + 1 Unknown IR LED (940 nm GaAs)
+        const LED_CATALOG = [
+            {
+                id: 'blue',
+                name: 'Blue LED',
+                shortName: 'Blue',
+                lambdaNm: 470,
+                isIR: false,
+                colorCss: '#3b82f6',
+                colorHex: 0x3b82f6,
+                glowHex: 0x60a5fa,
+                semiconductor: 'InGaN',
+                // Realistic lab knee voltage slightly perturbed around theoretical hc/(e*lambda)
+                measuredOffsetV: 0.012
+            },
+            {
+                id: 'green',
+                name: 'Green LED',
+                shortName: 'Green',
+                lambdaNm: 525,
+                isIR: false,
+                colorCss: '#10b981',
+                colorHex: 0x10b981,
+                glowHex: 0x34d399,
+                semiconductor: 'InGaN / GaP',
+                measuredOffsetV: -0.008
+            },
+            {
+                id: 'yellow',
+                name: 'Yellow LED',
+                shortName: 'Yellow',
+                lambdaNm: 590,
+                isIR: false,
+                colorCss: '#eab308',
+                colorHex: 0xeab308,
+                glowHex: 0xfde047,
+                semiconductor: 'AlGaInP',
+                measuredOffsetV: 0.010
+            },
+            {
+                id: 'orange',
+                name: 'Orange LED',
+                shortName: 'Orange',
+                lambdaNm: 615,
+                isIR: false,
+                colorCss: '#f97316',
+                colorHex: 0xf97316,
+                glowHex: 0xfb923c,
+                semiconductor: 'AlGaInP',
+                measuredOffsetV: -0.006
+            },
+            {
+                id: 'red',
+                name: 'Red LED',
+                shortName: 'Red',
+                lambdaNm: 650,
+                isIR: false,
+                colorCss: '#ef4444',
+                colorHex: 0xef4444,
+                glowHex: 0xf87171,
+                semiconductor: 'AlGaAs',
+                measuredOffsetV: 0.009
+            },
+            {
+                id: 'ir',
+                name: 'Unknown IR LED',
+                shortName: 'Unknown IR',
+                lambdaNm: 940, // True physical wavelength (GaAs IR emitter), revealed upon calculation!
+                isIR: true,
+                colorCss: '#d946ef',
+                colorHex: 0xa21caf,
+                glowHex: 0xe879f9,
+                semiconductor: 'GaAs (Infrared)',
+                measuredOffsetV: 0.005
+            }
+        ];
+
+        // Precompute exact frequencies and knee voltages for each LED
+        LED_CATALOG.forEach(led => {
+            const lambdaMeters = led.lambdaNm * 1e-9;
+            led.freqHz = CONST_C / lambdaMeters;
+            led.freq14 = led.freqHz / 1e14;
+            led.theoreticalV0 = (CONST_H * led.freqHz) / CONST_E;
+            led.labKneeV0 = Number((led.theoreticalV0 + led.measuredOffsetV).toFixed(3));
+        });
+
+        const THEORY_MODULES = [
+            {
+                title: '01 • Quantum Theory of LED Emission & Bandgap Energy',
+                html: `
+                    <p><strong class="text-amber-300">Electroluminescence Principle:</strong> A Light Emitting Diode (LED) is a heavily doped direct-bandgap p–n junction. Under forward bias <span class="font-mono-tech">V</span>, the built-in potential barrier is reduced. Once <span class="font-mono-tech">V</span> reaches the threshold <strong>Knee Voltage (<span class="font-mono-tech">V₀</span>)</strong>, electrons injected from the n-region into the conduction band recombine radiatively with holes in the valence band.</p>
+                    <p class="font-mono-tech text-center py-1.5 bg-slate-900 rounded border border-slate-800 text-cyan-300 font-bold">
+                        E_g ≈ e · V₀ = h · ν = (h · c) / λ
+                    </p>
+                    <p>Thus, <span class="font-mono-tech text-amber-300">V₀ = (h/e) · ν</span>. Plotting <span class="font-mono-tech">V₀</span> against optical frequency <span class="font-mono-tech">ν = c/λ</span> yields a straight line with slope <span class="font-mono-tech">m = h/e</span>, directly giving Planck's constant <span class="font-mono-tech">h = m · e</span>.</p>
+                `
+            },
+            {
+                title: '02 • Experimental Procedure & Knee Voltage Extrapolation',
+                html: `
+                    <p><strong class="text-sky-300">Step-by-Step Measurement:</strong></p>
+                    <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-300">
+                        <li>Select a known-wavelength LED (e.g., Blue 470 nm) on the rotary selector turret.</li>
+                        <li>Gradually increase the DC supply voltage from <span class="font-mono-tech">0.00 V</span> to <span class="font-mono-tech">3.50 V</span> and observe the milliammeter (<span class="font-mono-tech">I</span> in mA).</li>
+                        <li>In the linear conduction region (<span class="font-mono-tech">I &gt; 2 mA</span>), draw a tangent line back to the voltage axis (<span class="font-mono-tech">I = 0</span>). The x-intercept defines the exact <strong>Knee Voltage <span class="font-mono-tech">V₀</span></strong>.</li>
+                        <li>Repeat for Green (525 nm), Yellow (590 nm), Orange (615 nm), and Red (650 nm) LEDs.</li>
+                    </ol>
+                `
+            },
+            {
+                title: '03 • Determining Unknown Infrared (IR) LED Wavelength',
+                html: `
+                    <p><strong class="text-fuchsia-300">Why IR LEDs Need Electrical Determination:</strong> Infrared photons (<span class="font-mono-tech">λ ≈ 850–950 nm</span>) lie beyond human visual sensitivity (<span class="font-mono-tech">400–700 nm</span>), though an IR phosphor card or digital camera sensor detects their emission.</p>
+                    <p><strong class="text-emerald-300">Mathematical Derivation:</strong> By measuring the IR LED's forward I–V characteristic, we obtain its knee voltage <span class="font-mono-tech">V₀(IR) ≈ 1.32 V</span>. Using the experimental slope <span class="font-mono-tech">m = h_exp / e</span> from the visible LED regression line:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-fuchsia-300 font-bold">
+                        ν_IR = V₀(IR) / m &nbsp;⟹&nbsp; λ_IR = c / ν_IR
+                    </p>
+                `
+            },
+            {
+                title: '04 • Engineering Viva-Voce Questions & Answers',
+                html: `
+                    <div class="space-y-1.5 text-[11px]">
+                        <p><strong class="text-amber-300">Q1: Why must direct-bandgap semiconductors (GaAs, InGaN) be used instead of Silicon?</strong><br>
+                        <span class="text-slate-300">A: Silicon is an indirect-bandgap semiconductor where electron-hole recombination releases heat (phonons) rather than photons. Direct-bandgap materials conserve crystal momentum directly via photon emission.</span></p>
+                        <p><strong class="text-cyan-300">Q2: Why is Blue LED knee voltage (~2.64 V) higher than Red LED (~1.91 V)?</strong><br>
+                        <span class="text-slate-300">A: Blue light has shorter wavelength (470 nm) and higher frequency ν, requiring a wider semiconductor bandgap E_g = hc/λ and higher forward bias to overcome the potential barrier.</span></p>
+                    </div>
+                `
+            }
+        ];
+
+        // Application State
+        const labState = {
+            activeLedId: 'blue',
+            voltageV: 0.00,
+            currentMa: 0.00,
+            recordedV0: {}, // Map of led.id -> measured knee voltage V0
+            isSweepingSingle: false,
+            isSweepingAll: false,
+            sweepQueue: [],
+            regressionSlope: null,     // V / (10^14 Hz)
+            regressionIntercept: 0,
+            hExp: null,                // J·s
+            hErrorPercent: null,
+            irCalculatedFreq14: null,
+            irCalculatedLambdaNm: null
+        };
+
+        function getActiveLed() {
+            return LED_CATALOG.find(l => l.id === labState.activeLedId) || LED_CATALOG[0];
+        }
+
+        /**
+         * Compute realistic forward diode current I (mA) for applied voltage V (V)
+         * Uses smooth piecewise Shockley + series resistance R_s model anchored at knee V0
+         */
+        function computeDiodeCurrentMa(led, V) {
+            const V0 = led.labKneeV0;
+            const Rs = 28.0; // Series current-limiting resistor in ohms
+            const Vt = 0.045; // Effective thermal/ideality voltage (n * kT / q)
+            if (V <= V0 - 0.25) {
+                return 0.0;
+            }
+            if (V < V0) {
+                // Soft exponential turn-on knee region
+                const delta = V - V0;
+                return Math.max(0, 0.35 * Math.exp(delta / Vt));
+            }
+            // Linear conduction region above knee voltage V0: I = (V - V0)/Rs + knee offset
+            const linearMa = ((V - V0) / Rs) * 1000.0 + 0.35;
+            return Math.min(45.0, linearMa);
+        }
+
+        /**
+         * Compute Least-Squares Linear Fit V0 = m * freq14 + b across recorded VISIBLE LEDs
+         * and calculate experimental Planck's constant h_exp and Unknown IR LED wavelength
+         */
+        function computeRegressionAndResults() {
+            const visiblePoints = LED_CATALOG
+                .filter(l => !l.isIR && labState.recordedV0[l.id] !== undefined)
+                .map(l => ({
+                    x: l.freq14,
+                    y: labState.recordedV0[l.id]
+                }));
+
+            if (visiblePoints.length >= 2) {
+                const n = visiblePoints.length;
+                let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+                visiblePoints.forEach(p => {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += p.x * p.y;
+                    sumXX += p.x * p.x;
+                });
+                const denom = n * sumXX - sumX * sumX;
+                if (Math.abs(denom) > 1e-9) {
+                    const slope = (n * sumXY - sumX * sumY) / denom; // Units: Volts / (10^14 Hz)
+                    const intercept = (sumY - slope * sumX) / n;
+                    labState.regressionSlope = slope;
+                    labState.regressionIntercept = intercept;
+                    // h = slope * e * 10^-14
+                    labState.hExp = slope * 1e-14 * CONST_E;
+                    labState.hErrorPercent = ((labState.hExp - CONST_H) / CONST_H) * 100;
+                }
+            } else if (visiblePoints.length === 1) {
+                // Single-point through-origin estimate h = e * V0 / nu
+                const p = visiblePoints[0];
+                labState.regressionSlope = p.y / p.x;
+                labState.regressionIntercept = 0;
+                labState.hExp = labState.regressionSlope * 1e-14 * CONST_E;
+                labState.hErrorPercent = ((labState.hExp - CONST_H) / CONST_H) * 100;
+            } else {
+                labState.regressionSlope = null;
+                labState.regressionIntercept = 0;
+                labState.hExp = null;
+                labState.hErrorPercent = null;
+            }
+
+            // Calculate Unknown IR LED Wavelength if IR LED knee voltage has been recorded
+            const irV0 = labState.recordedV0['ir'];
+            if (irV0 !== undefined) {
+                // Use regression slope if >= 2 visible LEDs recorded, else theoretical h/e fallback
+                const effectiveSlope = (visiblePoints.length >= 2 && labState.regressionSlope > 0)
+                    ? labState.regressionSlope
+                    : (CONST_H / CONST_E) * 1e14;
+                const nuIr14 = (irV0 - (visiblePoints.length >= 2 ? labState.regressionIntercept : 0)) / effectiveSlope;
+                const nuIrHz = nuIr14 * 1e14;
+                const lambdaIrMeters = CONST_C / nuIrHz;
+                labState.irCalculatedFreq14 = nuIr14;
+                labState.irCalculatedLambdaNm = lambdaIrMeters * 1e9;
+            } else {
+                labState.irCalculatedFreq14 = null;
+                labState.irCalculatedLambdaNm = null;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D LABORATORY APPARATUS & P-N JUNCTION BAND CUTAWAY
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let potKnobMesh, turretGroup, activeLedDomeMat, activeLedGlowLight;
+        let irSensorGlowMesh;
+        let voltmeterTex, voltmeterCanvas, ammeterTex, ammeterCanvas;
+        let junctionBarrierMesh, junctionCarriers = [], emittedPhotons = [];
+        let junctionGroup;
+
+        function initThreeApparatus() {
+            const container = document.getElementById('threeApparatusContainer');
+            const width = container.clientWidth || 720;
+            const height = container.clientHeight || 490;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050811);
+            scene.fog = new THREE.FogExp2(0x050811, 0.018);
+
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 150);
+            camera.position.set(0.2, 6.4, 11.2);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.target.set(0, 1.8, 0);
+            controls.minDistance = 2.2;
+            controls.maxDistance = 24.0;
+
+            // Laboratory Lighting
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.72));
+
+            const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.0);
+            keyLight.position.set(6, 12, 8);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.PointLight(0x38bdf8, 0.65, 25);
+            fillLight.position.set(-6, 5, 5);
+            scene.add(fillLight);
+
+            // Lab Bench Surface & Grid
+            const benchTop = new THREE.Mesh(
+                new THREE.BoxGeometry(15.5, 0.36, 8.2),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.35, roughness: 0.65 })
+            );
+            benchTop.position.set(0, -0.18, 0);
+            benchTop.receiveShadow = true;
+            scene.add(benchTop);
+
+            const grid = new THREE.GridHelper(32, 32, 0x1e293b, 0x0b1120);
+            grid.position.y = -0.37;
+            scene.add(grid);
+
+            buildAcademicBenchPlaque();
+            buildPowerSupplyAndMeters();
+            buildRotaryLedTurret();
+            buildActiveLedAndPNJunctionCutaway();
+            buildConnectingWires();
+
+            window.addEventListener('resize', () => {
+                if (!container || !renderer || !camera) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+        }
+
+        /**
+         * Build 3D Plaque on Front Edge of Laboratory Apparatus Table:
+         * "Created by Dr. Keshavamurthy K, DSCE, Bengaluru"
+         */
+        function buildAcademicBenchPlaque() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, 1024, 128);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 116);
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 34px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 76);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const plaque = new THREE.Mesh(
+                new THREE.BoxGeometry(6.8, 0.48, 0.12),
+                new THREE.MeshBasicMaterial({ map: tex })
+            );
+            plaque.position.set(0, 0.25, 3.85);
+            scene.add(plaque);
+        }
+
+        /**
+         * Build DC Regulated Power Supply Unit (Left) with Digital Voltmeter, Ammeter & Rotating Knob
+         */
+        function buildPowerSupplyAndMeters() {
+            const psuGroup = new THREE.Group();
+            psuGroup.position.set(-3.4, 0, -0.4);
+
+            // Chassis Box
+            const chassis = new THREE.Mesh(
+                new THREE.BoxGeometry(4.4, 2.7, 3.1),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.32 })
+            );
+            chassis.position.y = 1.35;
+            chassis.castShadow = true;
+            psuGroup.add(chassis);
+
+            // Front Faceplate
+            const face = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 2.5, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x0b1120, metalness: 0.4, roughness: 0.5 })
+            );
+            face.position.set(0, 1.35, 1.54);
+            psuGroup.add(face);
+
+            // Digital Voltmeter Display Screen
+            voltmeterCanvas = document.createElement('canvas');
+            voltmeterCanvas.width = 512;
+            voltmeterCanvas.height = 256;
+            voltmeterTex = new THREE.CanvasTexture(voltmeterCanvas);
+            const vScreen = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.75, 0.85),
+                new THREE.MeshBasicMaterial({ map: voltmeterTex })
+            );
+            vScreen.position.set(-1.02, 1.92, 1.59);
+            psuGroup.add(vScreen);
+
+            // Digital Milliammeter Display Screen
+            ammeterCanvas = document.createElement('canvas');
+            ammeterCanvas.width = 512;
+            ammeterCanvas.height = 256;
+            ammeterTex = new THREE.CanvasTexture(ammeterCanvas);
+            const aScreen = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.75, 0.85),
+                new THREE.MeshBasicMaterial({ map: ammeterTex })
+            );
+            aScreen.position.set(1.02, 1.92, 1.59);
+            psuGroup.add(aScreen);
+
+            // Rotating Potentiometer Voltage Knob
+            const knobBase = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.46, 0.52, 0.25, 32),
+                new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.2 })
+            );
+            knobBase.rotation.x = Math.PI / 2;
+            knobBase.position.set(-1.05, 0.78, 1.65);
+            psuGroup.add(knobBase);
+
+            potKnobMesh = new THREE.Group();
+            potKnobMesh.position.set(-1.05, 0.78, 1.78);
+            const knobCap = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.36, 0.4, 0.28, 32),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.25 })
+            );
+            knobCap.rotation.x = Math.PI / 2;
+            potKnobMesh.add(knobCap);
+
+            const pointerBar = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 0.34, 0.32),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            pointerBar.position.set(0, 0.16, 0.02);
+            potKnobMesh.add(pointerBar);
+            psuGroup.add(potKnobMesh);
+
+            // Red (+) and Black (-) Banana Output Terminals
+            const redTerm = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.14, 0.28, 20),
+                new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
+            );
+            redTerm.rotation.x = Math.PI / 2;
+            redTerm.position.set(0.65, 0.75, 1.66);
+
+            const blackTerm = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.14, 0.28, 20),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+            );
+            blackTerm.rotation.x = Math.PI / 2;
+            blackTerm.position.set(1.35, 0.75, 1.66);
+            psuGroup.add(redTerm, blackTerm);
+
+            scene.add(psuGroup);
+        }
+
+        function update3DMeterTextures() {
+            if (voltmeterCanvas && voltmeterTex) {
+                const ctx = voltmeterCanvas.getContext('2d');
+                ctx.fillStyle = '#040812';
+                ctx.fillRect(0, 0, 512, 256);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(6, 6, 500, 244);
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 34px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('DIGITAL VOLTMETER', 256, 56);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 94px monospace';
+                ctx.fillText(`${labState.voltageV.toFixed(2)} V`, 256, 180);
+                voltmeterTex.needsUpdate = true;
+            }
+
+            if (ammeterCanvas && ammeterTex) {
+                const ctx = ammeterCanvas.getContext('2d');
+                ctx.fillStyle = '#040812';
+                ctx.fillRect(0, 0, 512, 256);
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(6, 6, 500, 244);
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 34px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('MILLIAMMETER (mA)', 256, 56);
+                ctx.fillStyle = '#34d399';
+                ctx.font = 'bold 88px monospace';
+                ctx.fillText(`${labState.currentMa.toFixed(2)} mA`, 256, 180);
+                ammeterTex.needsUpdate = true;
+            }
+
+            if (potKnobMesh) {
+                // Rotate knob smoothly across 270 degrees as V goes 0 -> 3.50 V
+                const norm = labState.voltageV / 3.50;
+                potKnobMesh.rotation.z = 2.2 - norm * 4.4;
+            }
+        }
+
+        /**
+         * Build 6-Position Rotary LED Carousel Turret (Center-Right)
+         */
+        function buildRotaryLedTurret() {
+            const housingGroup = new THREE.Group();
+            housingGroup.position.set(1.25, 0, 1.35);
+
+            // Base Pedestal
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.45, 1.65, 0.38, 36),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+            );
+            base.position.y = 0.19;
+            housingGroup.add(base);
+
+            turretGroup = new THREE.Group();
+            turretGroup.position.y = 0.45;
+
+            const disk = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.25, 1.25, 0.22, 36),
+                new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.28 })
+            );
+            turretGroup.add(disk);
+
+            // Place the 6 LEDs around the perimeter of the rotary wheel
+            const radius = 0.88;
+            LED_CATALOG.forEach((led, idx) => {
+                const angle = (idx / LED_CATALOG.length) * Math.PI * 2;
+                const lx = Math.cos(angle) * radius;
+                const lz = Math.sin(angle) * radius;
+
+                const ledHolder = new THREE.Group();
+                ledHolder.position.set(lx, 0.15, lz);
+
+                const collar = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.16, 0.18, 0.14, 20),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+                );
+                ledHolder.add(collar);
+
+                const dome = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 20, 16),
+                    new THREE.MeshStandardMaterial({
+                        color: led.colorHex,
+                        emissive: led.colorHex,
+                        emissiveIntensity: 0.35,
+                        roughness: 0.15,
+                        transparent: true,
+                        opacity: 0.92
+                    })
+                );
+                dome.position.y = 0.14;
+                ledHolder.add(dome);
+
+                turretGroup.add(ledHolder);
+            });
+
+            housingGroup.add(turretGroup);
+            scene.add(housingGroup);
+        }
+
+        /**
+         * Build Magnified Active LED & 3D P-N Junction Semiconductor Energy Band Cutaway Stage (Right)
+         */
+        function buildActiveLedAndPNJunctionCutaway() {
+            junctionGroup = new THREE.Group();
+            junctionGroup.position.set(3.55, 0, -0.55);
+
+            // Optical Test Socket Stand
+            const standBase = new THREE.Mesh(
+                new THREE.BoxGeometry(3.4, 0.34, 2.7),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 })
+            );
+            standBase.position.y = 0.17;
+            junctionGroup.add(standBase);
+
+            // Transparent Cutaway Chamber Frame
+            const chamberFrame = new THREE.Mesh(
+                new THREE.BoxGeometry(3.1, 3.35, 2.2),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xbae6fd,
+                    transparent: true,
+                    opacity: 0.12,
+                    roughness: 0.1,
+                    metalness: 0.1
+                })
+            );
+            chamberFrame.position.y = 2.02;
+            junctionGroup.add(chamberFrame);
+
+            // Glowing Active LED Emitter Crown at Top of Cutaway
+            activeLedDomeMat = new THREE.MeshStandardMaterial({
+                color: 0x3b82f6,
+                emissive: 0x3b82f6,
+                emissiveIntensity: 0.1,
+                roughness: 0.12,
+                transparent: true,
+                opacity: 0.9
+            });
+            const activeDome = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 24), activeLedDomeMat);
+            activeDome.position.set(0, 3.85, 0);
+            junctionGroup.add(activeDome);
+
+            activeLedGlowLight = new THREE.PointLight(0x3b82f6, 0.0, 9);
+            activeLedGlowLight.position.set(0, 4.15, 0.3);
+            junctionGroup.add(activeLedGlowLight);
+
+            // IR Phosphor Sensor Card mounted next to the Active LED (fluoresces when IR LED conducts)
+            const sensorCard = new THREE.Mesh(
+                new THREE.BoxGeometry(0.08, 1.15, 1.05),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+            );
+            sensorCard.position.set(1.85, 3.6, 0);
+            junctionGroup.add(sensorCard);
+
+            irSensorGlowMesh = new THREE.Mesh(
+                new THREE.CircleGeometry(0.36, 24),
+                new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.0 })
+            );
+            irSensorGlowMesh.rotation.y = -Math.PI / 2;
+            irSensorGlowMesh.position.set(1.80, 3.6, 0);
+            junctionGroup.add(irSensorGlowMesh);
+
+            // P-Type Region (Left, X < 0) & N-Type Region (Right, X > 0) Semiconductor Slabs
+            const pRegionSlab = new THREE.Mesh(
+                new THREE.BoxGeometry(1.3, 2.4, 1.5),
+                new THREE.MeshStandardMaterial({ color: 0x7f1d1d, transparent: true, opacity: 0.38, roughness: 0.4 })
+            );
+            pRegionSlab.position.set(-0.72, 1.85, 0);
+
+            const nRegionSlab = new THREE.Mesh(
+                new THREE.BoxGeometry(1.3, 2.4, 1.5),
+                new THREE.MeshStandardMaterial({ color: 0x1e3a8a, transparent: true, opacity: 0.38, roughness: 0.4 })
+            );
+            nRegionSlab.position.set(0.72, 1.85, 0);
+            junctionGroup.add(pRegionSlab, nRegionSlab);
+
+            // Depletion Barrier Plane at X = 0 (shrinks visually as applied voltage V approaches V0!)
+            junctionBarrierMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.45, 2.45, 1.55),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.25 })
+            );
+            junctionBarrierMesh.position.set(0, 1.85, 0);
+            junctionGroup.add(junctionBarrierMesh);
+
+            // Conduction Band (Upper Energy Level) & Valence Band (Lower Energy Level) Bars
+            const cbBar = new THREE.Mesh(
+                new THREE.BoxGeometry(2.75, 0.08, 1.4),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+            );
+            cbBar.position.set(0, 2.65, 0); // Conduction Band E_c
+
+            const vbBar = new THREE.Mesh(
+                new THREE.BoxGeometry(2.75, 0.08, 1.4),
+                new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+            );
+            vbBar.position.set(0, 1.15, 0); // Valence Band E_v
+            junctionGroup.add(cbBar, vbBar);
+
+            // Populate Electrons (Cyan spheres in Conduction Band) & Holes (Rose rings in Valence Band)
+            for (let i = 0; i < 8; i++) {
+                const eMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.085, 14, 14),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                );
+                eMesh.position.set(0.2 + (i % 4) * 0.28, 2.78, -0.4 + Math.floor(i / 4) * 0.8);
+                junctionGroup.add(eMesh);
+
+                const hMesh = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.085, 0.025, 10, 20),
+                    new THREE.MeshBasicMaterial({ color: 0xfb7185 })
+                );
+                hMesh.position.set(-0.2 - (i % 4) * 0.28, 1.02, -0.4 + Math.floor(i / 4) * 0.8);
+                junctionGroup.add(hMesh);
+
+                junctionCarriers.push({
+                    eMesh,
+                    hMesh,
+                    phase: i * 0.8
+                });
+            }
+
+            scene.add(junctionGroup);
+        }
+
+        function buildConnectingWires() {
+            const wireMatRed = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
+            const wireMatBlk = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+
+            const curveRed = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-2.75, 0.75, 1.25),
+                new THREE.Vector3(-1.2, 0.22, 2.1),
+                new THREE.Vector3(1.25, 0.22, 2.2),
+                new THREE.Vector3(2.4, 0.35, 0.4)
+            ]);
+            const tubeRed = new THREE.Mesh(new THREE.TubeGeometry(curveRed, 32, 0.045, 10, false), wireMatRed);
+
+            const curveBlk = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-2.05, 0.75, 1.25),
+                new THREE.Vector3(-0.6, 0.18, 2.45),
+                new THREE.Vector3(1.6, 0.18, 2.45),
+                new THREE.Vector3(2.8, 0.35, 0.55)
+            ]);
+            const tubeBlk = new THREE.Mesh(new THREE.TubeGeometry(curveBlk, 32, 0.045, 10, false), wireMatBlk);
+
+            scene.add(tubeRed, tubeBlk);
+        }
+
+        /**
+         * Spawn an animated Photon Wave-Packet rising from the P-N Junction when V >= V0
+         */
+        function spawnEmittedPhoton(led) {
+            if (emittedPhotons.length > 18) return;
+            const photonGroup = new THREE.Group();
+            const core = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 14, 14),
+                new THREE.MeshBasicMaterial({ color: led.glowHex })
+            );
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.15, 0.22, 20),
+                new THREE.MeshBasicMaterial({ color: led.colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+            );
+            photonGroup.add(core, ring);
+            photonGroup.position.set(
+                (Math.random() - 0.5) * 0.45,
+                2.55,
+                (Math.random() - 0.5) * 0.45
+            );
+            // If IR LED, direct half of photons toward the IR Phosphor Sensor Card (+X)
+            const vx = led.isIR ? 0.042 : (Math.random() - 0.5) * 0.025;
+            const vy = led.isIR ? 0.028 : 0.048;
+            const vz = (Math.random() - 0.5) * 0.025;
+
+            junctionGroup.add(photonGroup);
+            emittedPhotons.push({ mesh: photonGroup, vx, vy, vz, life: 1.0 });
+        }
+
+        function animate3DPhysics(timeSec) {
+            const led = getActiveLed();
+            const V = labState.voltageV;
+            const V0 = led.labKneeV0;
+            const conductionRatio = Math.max(0, Math.min(1, (V - (V0 - 0.12)) / 0.45));
+
+            // Rotate Rotary Turret smoothly so selected LED faces front
+            const targetIdx = LED_CATALOG.findIndex(l => l.id === led.id);
+            if (turretGroup && targetIdx >= 0) {
+                const targetAngle = Math.PI / 2 - (targetIdx / LED_CATALOG.length) * Math.PI * 2;
+                turretGroup.rotation.y += (targetAngle - turretGroup.rotation.y) * 0.12;
+            }
+
+            // Update Active LED Dome Brightness & PointLight
+            if (activeLedDomeMat && activeLedGlowLight) {
+                activeLedDomeMat.color.setHex(led.colorHex);
+                activeLedDomeMat.emissive.setHex(led.glowHex);
+                activeLedDomeMat.emissiveIntensity = 0.12 + conductionRatio * 2.2;
+                activeLedGlowLight.color.setHex(led.glowHex);
+                activeLedGlowLight.intensity = conductionRatio * 2.4;
+            }
+
+            // IR Phosphor Sensor Card Fluorescence when Unknown IR LED conducts
+            if (irSensorGlowMesh) {
+                irSensorGlowMesh.material.opacity = (led.isIR && conductionRatio > 0.1) ? (0.3 + conductionRatio * 0.65) : 0.0;
+            }
+
+            // Depletion Barrier Width & Opacity shrink as forward bias V overcomes barrier V0
+            if (junctionBarrierMesh) {
+                const barrierFactor = Math.max(0.12, 1.0 - Math.min(0.88, V / V0));
+                junctionBarrierMesh.scale.x = barrierFactor;
+                junctionBarrierMesh.material.opacity = 0.08 + barrierFactor * 0.28;
+            }
+
+            // Animate Electrons (Conduction Band) & Holes (Valence Band)
+            junctionCarriers.forEach((c, idx) => {
+                const t = timeSec * (1.5 + conductionRatio * 3.5) + c.phase;
+                if (conductionRatio > 0.12) {
+                    // Active recombination across depletion zone X = 0
+                    const cycle = (t % (Math.PI * 2)) / (Math.PI * 2);
+                    c.eMesh.position.x = 1.15 * (1 - cycle);
+                    c.hMesh.position.x = -1.15 * (1 - cycle);
+                    // Drop across bandgap near X = 0
+                    if (cycle > 0.82) {
+                        const dropFrac = (cycle - 0.82) / 0.18;
+                        c.eMesh.position.y = 2.75 - dropFrac * 1.45;
+                    } else {
+                        c.eMesh.position.y = 2.75 + Math.sin(t * 2) * 0.04;
+                    }
+                } else {
+                    // Blocked by potential barrier in N and P regions
+                    c.eMesh.position.x = 0.35 + (idx % 4) * 0.25 + Math.sin(t) * 0.06;
+                    c.eMesh.position.y = 2.75;
+                    c.hMesh.position.x = -0.35 - (idx % 4) * 0.25 - Math.sin(t) * 0.06;
+                }
+            });
+
+            // Spawn & Animate Emitted Photon Wave-Packets
+            if (conductionRatio > 0.15 && Math.random() < (0.12 + conductionRatio * 0.45)) {
+                spawnEmittedPhoton(led);
+            }
+            for (let i = emittedPhotons.length - 1; i >= 0; i--) {
+                const p = emittedPhotons[i];
+                p.mesh.position.x += p.vx;
+                p.mesh.position.y += p.vy;
+                p.mesh.position.z += p.vz;
+                p.life -= 0.022;
+                p.mesh.scale.setScalar(Math.max(0.1, p.life));
+                if (p.life <= 0) {
+                    junctionGroup.remove(p.mesh);
+                    emittedPhotons.splice(i, 1);
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CHART A: FORWARD I-V CHARACTERISTIC & KNEE EXTRAPOLATION
+         * ============================================================================
+         */
+        function renderIVCurveCanvas() {
+            const canvas = document.getElementById('ivCurveCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(280, Math.floor(rect.width));
+            const H = Math.max(190, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, W, H);
+
+            const padL = 44, padR = 16, padT = 18, padB = 30;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const maxV = 3.5;
+            const maxMa = 35.0;
+
+            const toX = v => padL + (v / maxV) * plotW;
+            const toY = ma => padT + plotH - (Math.min(maxMa, ma) / maxMa) * plotH;
+
+            // Grid Lines
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.font = '9.5px monospace';
+            ctx.fillStyle = '#94a3b8';
+
+            for (let v = 0; v <= 3.5; v += 0.5) {
+                const gx = toX(v);
+                ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(v.toFixed(1), gx, padT + plotH + 13);
+            }
+            for (let ma = 0; ma <= 35; ma += 10) {
+                const gy = toY(ma);
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(`${ma}`, padL - 6, gy + 3);
+            }
+
+            // Axis Labels
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Forward Voltage V (Volts)', padL + plotW / 2, H - 5);
+            ctx.save();
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Current I (mA)', 0, 0);
+            ctx.restore();
+
+            const led = getActiveLed();
+
+            // Faint background curves for already-recorded LEDs
+            LED_CATALOG.forEach(item => {
+                if (item.id !== led.id && labState.recordedV0[item.id] !== undefined) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = item.colorCss;
+                    ctx.globalAlpha = 0.25;
+                    ctx.lineWidth = 1.5;
+                    for (let v = 0; v <= maxV; v += 0.04) {
+                        const iMa = computeDiodeCurrentMa(item, v);
+                        if (v === 0) ctx.moveTo(toX(v), toY(iMa));
+                        else ctx.lineTo(toX(v), toY(iMa));
+                    }
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+            });
+
+            // Active LED Theoretical Full Curve (Dashed Guide)
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1.5;
+            for (let v = 0; v <= maxV; v += 0.03) {
+                const iMa = computeDiodeCurrentMa(led, v);
+                if (v === 0) ctx.moveTo(toX(v), toY(iMa));
+                else ctx.lineTo(toX(v), toY(iMa));
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Active LED Swept Curve up to current Voltage V
+            ctx.beginPath();
+            ctx.strokeStyle = led.colorCss;
+            ctx.lineWidth = 2.6;
+            for (let v = 0; v <= labState.voltageV; v += 0.02) {
+                const iMa = computeDiodeCurrentMa(led, v);
+                if (v === 0) ctx.moveTo(toX(v), toY(iMa));
+                else ctx.lineTo(toX(v), toY(iMa));
+            }
+            ctx.stroke();
+
+            // Tangent Extrapolation Line & Knee Voltage V0 Marker (shown once V > V0 + 0.05 or recorded)
+            const isRecorded = labState.recordedV0[led.id] !== undefined;
+            if (isRecorded || labState.voltageV > led.labKneeV0 + 0.05) {
+                const vTop = Math.min(maxV, led.labKneeV0 + (maxMa * 28) / 1000);
+                ctx.beginPath();
+                ctx.setLineDash([5, 3]);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.8;
+                ctx.moveTo(toX(led.labKneeV0), toY(0));
+                ctx.lineTo(toX(vTop), toY(computeDiodeCurrentMa(led, vTop)));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Knee intercept dot on X-axis
+                const kx = toX(led.labKneeV0);
+                const ky = toY(0);
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(kx, ky, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`V₀=${led.labKneeV0.toFixed(2)}V`, Math.min(W - 72, kx + 5), ky - 7);
+            }
+
+            // Live Operating Point Dot (V, I)
+            const curX = toX(labState.voltageV);
+            const curY = toY(labState.currentMa);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = led.colorCss;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CHART B: V0 vs. FREQUENCY (ν) LINEAR FIT & IR INTERPOLATION
+         * ============================================================================
+         */
+        function renderPlanckPlotCanvas() {
+            const canvas = document.getElementById('planckPlotCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(280, Math.floor(rect.width));
+            const H = Math.max(200, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, W, H);
+
+            const padL = 44, padR = 16, padT = 18, padB = 30;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            // Axis ranges: Frequency nu in [2.5, 7.0] x 10^14 Hz, Knee Voltage V0 in [0.8, 3.0] V
+            const minNu = 2.5, maxNu = 7.0;
+            const minV = 0.8, maxV = 3.0;
+
+            const toX = nu => padL + ((nu - minNu) / (maxNu - minNu)) * plotW;
+            const toY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+            // Grid
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.font = '9.5px monospace';
+            ctx.fillStyle = '#94a3b8';
+
+            for (let nu = 3.0; nu <= 7.0; nu += 0.5) {
+                const gx = toX(nu);
+                ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(nu.toFixed(1), gx, padT + plotH + 13);
+            }
+            for (let v = 1.0; v <= 3.0; v += 0.5) {
+                const gy = toY(v);
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(v.toFixed(1), padL - 6, gy + 3);
+            }
+
+            // Axis Titles
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Optical Frequency ν (×10¹⁴ Hz)', padL + plotW / 2, H - 5);
+            ctx.save();
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Knee V₀ (V)', 0, 0);
+            ctx.restore();
+
+            // Draw Least-Squares Linear Regression Line V0 = m * nu + b if slope available
+            if (labState.regressionSlope !== null) {
+                const vStart = labState.regressionSlope * minNu + labState.regressionIntercept;
+                const vEnd = labState.regressionSlope * maxNu + labState.regressionIntercept;
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.moveTo(toX(minNu), toY(vStart));
+                ctx.lineTo(toX(maxNu), toY(vEnd));
+                ctx.stroke();
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 9.5px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Slope m = h/e = ${labState.regressionSlope.toFixed(3)} V/(10¹⁴Hz)`, padL + 8, padT + 13);
+            } else {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sweep LEDs to plot V₀ vs ν linear regression line', padL + plotW / 2, padT + plotH / 2);
+            }
+
+            // Plot Recorded Visible LED Points
+            LED_CATALOG.filter(l => !l.isIR).forEach(led => {
+                const v0 = labState.recordedV0[led.id];
+                if (v0 !== undefined) {
+                    const px = toX(led.freq14);
+                    const py = toY(v0);
+                    ctx.fillStyle = led.colorCss;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(led.shortName, px - 7, py - 5);
+                }
+            });
+
+            // Plot Unknown IR LED Horizontal-to-Vertical Interpolation Projections
+            const irV0 = labState.recordedV0['ir'];
+            if (irV0 !== undefined && labState.irCalculatedFreq14 !== null) {
+                const irNu = labState.irCalculatedFreq14;
+                const ix = toX(irNu);
+                const iy = toY(irV0);
+
+                // Horizontal dashed projection from Y-axis (V0_IR) to Regression Line
+                ctx.save();
+                ctx.setLineDash([4, 3]);
+                ctx.strokeStyle = '#e879f9';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(padL, iy);
+                ctx.lineTo(ix, iy);
+                // Vertical dashed drop from Regression Line down to Frequency X-axis (nu_IR)
+                ctx.lineTo(ix, padT + plotH);
+                ctx.stroke();
+                ctx.restore();
+
+                // Highlighted IR Intersection Star/Point
+                ctx.fillStyle = '#e879f9';
+                ctx.beginPath();
+                ctx.arc(ix, iy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#f5d0fe';
+                ctx.font = 'bold 9.5px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`IR: ν=${irNu.toFixed(2)} → λ=${labState.irCalculatedLambdaNm.toFixed(0)}nm`, ix + 7, iy - 6);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * UPDATE UI READOUTS, OBSERVATION TABLE & IR CALCULATION PANEL
+         * ============================================================================
+         */
+        function refreshUI() {
+            const led = getActiveLed();
+            labState.currentMa = computeDiodeCurrentMa(led, labState.voltageV);
+            computeRegressionAndResults();
+
+            // Header & LED Selector Styling
+            document.getElementById('selectedLedBadge').textContent = led.isIR
+                ? 'Unknown IR LED • ? nm'
+                : `${led.name} • ${led.lambdaNm} nm`;
+            document.getElementById('selectedLedBadge').style.borderColor = led.colorCss;
+
+            document.querySelectorAll('.led-select-btn').forEach(btn => {
+                const isSel = btn.dataset.led === led.id;
+                if (btn.dataset.led === 'ir') {
+                    btn.className = isSel
+                        ? 'led-select-btn active py-2 px-2 rounded-xl bg-fuchsia-600/35 border-2 border-fuchsia-400 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-fuchsia-500/20'
+                        : 'led-select-btn py-2 px-2 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 border border-fuchsia-500/50 text-fuchsia-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5';
+                } else {
+                    btn.className = isSel
+                        ? 'led-select-btn active py-2 px-2 rounded-xl bg-sky-500/25 border-2 border-sky-400 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/15'
+                        : 'led-select-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center justify-center gap-1.5';
+                }
+            });
+
+            // Quick Frequency & Bandgap Readouts
+            if (led.isIR && labState.irCalculatedLambdaNm === null) {
+                document.getElementById('quickFreqOut').textContent = 'Unknown (Measure V₀)';
+                document.getElementById('quickEgOut').textContent = `${led.labKneeV0.toFixed(2)} eV (Threshold)`;
+            } else if (led.isIR && labState.irCalculatedLambdaNm !== null) {
+                document.getElementById('quickFreqOut').textContent = `${labState.irCalculatedFreq14.toFixed(3)} × 10¹⁴ Hz`;
+                document.getElementById('quickEgOut').textContent = `${led.labKneeV0.toFixed(2)} eV`;
+            } else {
+                document.getElementById('quickFreqOut').textContent = `${led.freq14.toFixed(3)} × 10¹⁴ Hz`;
+                document.getElementById('quickEgOut').textContent = `${led.theoreticalV0.toFixed(3)} eV`;
+            }
+
+            // Meters & Conduction Status
+            document.getElementById('voltageReadoutHeader').textContent = `${labState.voltageV.toFixed(2)} V`;
+            document.getElementById('meterVoltText').textContent = `${labState.voltageV.toFixed(2)} V`;
+            document.getElementById('meterCurrentText').textContent = `${labState.currentMa.toFixed(2)} mA`;
+            document.getElementById('meterKneeV0Text').textContent = `${led.labKneeV0.toFixed(2)} V`;
+            document.getElementById('meterPhotonEvText').textContent = `${led.labKneeV0.toFixed(2)} eV`;
+            document.getElementById('ivChartBadge').textContent = `V₀ = ${led.labKneeV0.toFixed(2)} V`;
+
+            const aboveKnee = labState.voltageV >= led.labKneeV0;
+            const statusPill = document.getElementById('conductionStatusPill');
+            statusPill.textContent = aboveKnee ? 'Conducting (V ≥ V₀)' : 'Below Knee (V < V₀)';
+            statusPill.className = aboveKnee
+                ? 'font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold'
+                : 'font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+
+            // 3D Viewport HUD
+            document.getElementById('ledPilotIndicator').style.backgroundColor = led.colorCss;
+            document.getElementById('hudLedTitle').textContent = led.isIR
+                ? 'Active: Unknown IR LED (GaAs)'
+                : `Active: ${led.name} (λ = ${led.lambdaNm} nm)`;
+            document.getElementById('hudBarrierText').textContent = `${led.labKneeV0.toFixed(2)} eV`;
+            document.getElementById('hudEmissionState').textContent = aboveKnee
+                ? (led.isIR ? 'State: Radiating IR Photons (Sensor Active)' : `State: Emitting ${led.shortName} Photons`)
+                : 'State: Sub-threshold (Barrier intact)';
+
+            const irAlert = document.getElementById('irPhosphorAlert');
+            if (led.isIR) irAlert.classList.remove('hidden');
+            else irAlert.classList.add('hidden');
+
+            // Update Experimental Planck's Constant Badges
+            if (labState.hExp !== null) {
+                const hScaled = (labState.hExp * 1e34).toFixed(3);
+                const errAbs = Math.abs(labState.hErrorPercent).toFixed(2);
+                document.getElementById('hExpGraphBadge').textContent = `h_exp = ${hScaled} × 10⁻³⁴ J·s`;
+                document.getElementById('planckSummaryPill').textContent = `h_exp = ${hScaled} × 10⁻³⁴ J·s (Error: ${errAbs}%)`;
+            } else {
+                document.getElementById('hExpGraphBadge').textContent = 'h_exp = —';
+                document.getElementById('planckSummaryPill').textContent = 'h_std = 6.626 × 10⁻³⁴ J·s';
+            }
+
+            // Populate Observation Table
+            const tbody = document.getElementById('obsTableBody');
+            tbody.innerHTML = '';
+            LED_CATALOG.forEach((item, index) => {
+                const recV0 = labState.recordedV0[item.id];
+                const isMeasured = recV0 !== undefined;
+                const rowH = (!item.isIR && isMeasured)
+                    ? ((CONST_E * recV0 * (item.lambdaNm * 1e-9)) / CONST_C) * 1e34
+                    : null;
+
+                const tr = document.createElement('tr');
+                tr.className = item.id === led.id
+                    ? 'bg-sky-500/10 font-bold'
+                    : item.isIR ? 'bg-fuchsia-950/25' : 'hover:bg-slate-800/40';
+
+                const lambdaDisplay = item.isIR
+                    ? (labState.irCalculatedLambdaNm !== null ? `${labState.irCalculatedLambdaNm.toFixed(1)} nm (Calc)` : '? nm (Unknown)')
+                    : `${item.lambdaNm} nm`;
+
+                const freqDisplay = item.isIR
+                    ? (labState.irCalculatedFreq14 !== null ? `${labState.irCalculatedFreq14.toFixed(3)}` : '—')
+                    : `${item.freq14.toFixed(3)}`;
+
+                tr.innerHTML = `
+                    <td class="py-1.5 px-1.5 text-slate-400">${index + 1}</td>
+                    <td class="py-1.5 px-1.5 flex items-center gap-1.5 text-white">
+                        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${item.colorCss}"></span>
+                        <span>${item.name}</span>
+                    </td>
+                    <td class="py-1.5 px-1.5 text-slate-200">${lambdaDisplay}</td>
+                    <td class="py-1.5 px-1.5 text-cyan-300">${freqDisplay}</td>
+                    <td class="py-1.5 px-1.5 text-amber-300 font-bold">${isMeasured ? recV0.toFixed(3) + ' V' : 'Pending'}</td>
+                    <td class="py-1.5 px-1.5 text-emerald-300 font-bold">${item.isIR ? 'Used for λ_IR' : (rowH !== null ? rowH.toFixed(3) : '—')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Unknown IR LED Wavelength Calculation Box
+            const irV0 = labState.recordedV0['ir'];
+            const irBadge = document.getElementById('irResultStatusBadge');
+            const irDetails = document.getElementById('irCalculationDetails');
+
+            if (irV0 !== undefined && labState.irCalculatedLambdaNm !== null) {
+                const effH = labState.hExp !== null ? labState.hExp : CONST_H;
+                const errIr = Math.abs(((labState.irCalculatedLambdaNm - 940) / 940) * 100).toFixed(2);
+                irBadge.textContent = `λ_IR = ${labState.irCalculatedLambdaNm.toFixed(1)} nm`;
+                irDetails.innerHTML = `
+                    <div>1. Measured IR Knee Voltage: <strong class="text-amber-300">V₀(IR) = ${irV0.toFixed(3)} V</strong> &nbsp;|&nbsp; Using <strong class="text-emerald-300">h = ${(effH * 1e34).toFixed(3)} × 10⁻³⁴ J·s</strong></div>
+                    <div>2. Calculated IR Frequency: <strong class="text-cyan-300">ν_IR = e·V₀(IR) / h = ${labState.irCalculatedFreq14.toFixed(3)} × 10¹⁴ Hz</strong></div>
+                    <div>3. Calculated Unknown IR Wavelength: <strong class="text-fuchsia-300 text-xs">λ_IR = c / ν_IR = ${labState.irCalculatedLambdaNm.toFixed(1)} nm</strong> <span class="text-slate-400">(Standard GaAs IR LED = 940 nm, Error = ${errIr}%)</span></div>
+                `;
+            } else {
+                irBadge.textContent = 'Awaiting IR Sweep';
+                irDetails.innerHTML = `
+                    Sweep the <strong class="text-fuchsia-300">Unknown IR LED (? nm)</strong> to measure its knee voltage <span class="text-amber-300">V₀(IR)</span>. Using the linear regression slope <span class="text-cyan-300">m = h_exp / e</span> from the visible LEDs, the unknown frequency is <span class="text-emerald-300">ν_IR = V₀(IR) / m</span> and the wavelength is <span class="text-fuchsia-300 font-bold">λ_IR = c / ν_IR</span>.
+                `;
+            }
+
+            update3DMeterTextures();
+            renderIVCurveCanvas();
+            renderPlanckPlotCanvas();
+        }
+
+        function setCameraPreset(preset) {
+            if (!camera || !controls) return;
+            if (preset === 'overview') {
+                camera.position.set(0.2, 6.4, 11.2);
+                controls.target.set(0, 1.8, 0);
+            } else if (preset === 'junction') {
+                camera.position.set(3.55, 2.75, 5.2);
+                controls.target.set(3.55, 2.35, -0.55);
+            } else if (preset === 'meters') {
+                camera.position.set(-3.4, 2.35, 5.1);
+                controls.target.set(-3.4, 1.55, 0.8);
+            }
+            controls.update();
+        }
+
+        function selectTheoryTab(idx) {
+            const mod = THEORY_MODULES[idx] || THEORY_MODULES[0];
+            document.getElementById('theoryContentBox').innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs sm:text-sm">${mod.title}</h4>
+                ${mod.html}
+            `;
+            document.querySelectorAll('.theory-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition'
+                    : 'theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition';
+            });
+        }
+
+        function startSingleSweep(ledId) {
+            labState.activeLedId = ledId;
+            labState.voltageV = 0.0;
+            document.getElementById('voltageSlider').value = '0.00';
+            labState.isSweepingSingle = true;
+            refreshUI();
+        }
+
+        function bindEvents() {
+            // LED Selector Buttons
+            document.querySelectorAll('.led-select-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    labState.isSweepingSingle = false;
+                    labState.isSweepingAll = false;
+                    labState.activeLedId = btn.dataset.led;
+                    labState.voltageV = 0.0;
+                    document.getElementById('voltageSlider').value = '0.00';
+                    refreshUI();
+                });
+            });
+
+            // Applied Voltage Slider
+            const vSlider = document.getElementById('voltageSlider');
+            vSlider.addEventListener('input', (e) => {
+                labState.isSweepingSingle = false;
+                labState.isSweepingAll = false;
+                labState.voltageV = parseFloat(e.target.value);
+                const led = getActiveLed();
+                // Automatically record knee voltage once student sweeps past knee threshold into linear region
+                if (labState.voltageV >= led.labKneeV0 + 0.12) {
+                    labState.recordedV0[led.id] = led.labKneeV0;
+                }
+                refreshUI();
+            });
+
+            // Auto-Sweep Single LED
+            document.getElementById('btnAutoSweepSingle').addEventListener('click', () => {
+                labState.isSweepingAll = false;
+                startSingleSweep(labState.activeLedId);
+            });
+
+            // Auto-Run Full Experiment (All 5 Known LEDs + Unknown IR LED)
+            document.getElementById('btnAutoRunAll').addEventListener('click', () => {
+                labState.recordedV0 = {};
+                labState.sweepQueue = LED_CATALOG.map(l => l.id);
+                labState.isSweepingAll = true;
+                const firstId = labState.sweepQueue.shift();
+                startSingleSweep(firstId);
+            });
+
+            // Reset Experiment Data
+            document.getElementById('btnResetLab').addEventListener('click', () => {
+                labState.isSweepingSingle = false;
+                labState.isSweepingAll = false;
+                labState.sweepQueue = [];
+                labState.recordedV0 = {};
+                labState.voltageV = 0.0;
+                document.getElementById('voltageSlider').value = '0.00';
+                refreshUI();
+            });
+
+            // Camera Angle Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'cam-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold transition'
+                            : 'cam-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition';
+                    });
+                    setCameraPreset(btn.dataset.cam);
+                });
+            });
+
+            // Theory Tabs
+            document.querySelectorAll('.theory-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectTheoryTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        function mainLoop(timestampMs) {
+            requestAnimationFrame(mainLoop);
+            const timeSec = (timestampMs || 0) * 0.001;
+
+            // Automated I-V Sweep Logic
+            if (labState.isSweepingSingle) {
+                const led = getActiveLed();
+                const targetStopV = Math.min(3.45, led.labKneeV0 + 0.45);
+                labState.voltageV = Math.min(targetStopV, labState.voltageV + 0.035);
+                document.getElementById('voltageSlider').value = labState.voltageV.toFixed(2);
+
+                if (labState.voltageV >= led.labKneeV0 + 0.12) {
+                    labState.recordedV0[led.id] = led.labKneeV0;
+                }
+
+                if (labState.voltageV >= targetStopV - 0.005) {
+                    labState.isSweepingSingle = false;
+                    if (labState.isSweepingAll && labState.sweepQueue.length > 0) {
+                        const nextId = labState.sweepQueue.shift();
+                        startSingleSweep(nextId);
+                    } else {
+                        labState.isSweepingAll = false;
+                    }
+                }
+                refreshUI();
+            }
+
+            animate3DPhysics(timeSec);
+            if (controls) controls.update();
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.onload = function () {
+            initThreeApparatus();
+            bindEvents();
+            selectTheoryTab(0);
+            refreshUI();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>

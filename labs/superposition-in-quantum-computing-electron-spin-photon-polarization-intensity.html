@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superposition in Quantum Computing: Electron Spin, Photon Polarization & Intensity</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range].phase-slider::-webkit-slider-thumb {
+            background: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+        }
+        input[type=range].pol-slider::-webkit-slider-thumb {
+            background: #c084fc;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.65);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-400 via-violet-500 to-amber-400 flex items-center justify-center shadow-lg shadow-violet-500/20">
+                    <span class="font-mono font-bold text-slate-950 text-base">|ψ⟩</span>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Quantum Superposition Animation Lab</h1>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">DSCE Quantum Physics & Applications</span>
+                    </div>
+                    <p class="text-xs text-amber-300 font-medium mt-0.5">Created by Dr. Keshavamurthy K, DSCE, Bengaluru</p>
+                </div>
+            </div>
+
+            <!-- Guided Animated Video Scene Switcher -->
+            <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                <button onclick="setScene(0)" id="scene-tab-0" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap transition">
+                    1. Spin & Bloch
+                </button>
+                <button onclick="setScene(1)" id="scene-tab-1" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    2. Polarization
+                </button>
+                <button onclick="setScene(2)" id="scene-tab-2" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    3. Intensity & Phase
+                </button>
+                <button onclick="setScene(3)" id="scene-tab-3" class="scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition">
+                    4. All 3 Unified
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Animated Video Storyboard & Narration Banner -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 mb-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <button id="videoPlayBtn" onclick="toggleVideoPlay()" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-sky-500/25">
+                        ❚❚ Pause Video
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="sceneBadge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40">
+                                Scene 1 / 4 • Electron Spin
+                            </span>
+                            <h2 id="sceneTitle" class="text-sm sm:text-base font-bold text-white">
+                                Electron Spin Superposition: Tilted Magnetic Moment & Precession
+                            </h2>
+                        </div>
+                        <p id="sceneCaption" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                            A spin-½ electron in $|\psi\rangle = \cos(\theta/2)|\uparrow\rangle + e^{i\phi}\sin(\theta/2)|\downarrow\rangle$ is not merely pointing up or down—its expectation spin vector tilts at angle $\theta$ and precesses around the $z$-axis with relative phase $\phi$.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Auto-Advance Toggle & Quick State Presets -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="autoTourBtn" onclick="toggleAutoTour()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition">
+                        ▶ Auto-Story: ON
+                    </button>
+                    <button id="recordVideoBtn" onclick="toggleVideoRecording()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition">
+                        ⏺ Record Video
+                    </button>
+                    <a id="downloadVideoLink" class="hidden px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-mono transition">
+                        ⬇ Save .webm
+                    </a>
+                    <button onclick="applyStatePreset('plus')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-mono transition">
+                        |+⟩ (50/50)
+                    </button>
+                    <button onclick="applyStatePreset('minus')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-mono transition">
+                        |−⟩ (π Phase)
+                    </button>
+                    <button onclick="applyStatePreset('diagonal_pol')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 text-xs font-mono transition">
+                        |D⟩ (45° Pol)
+                    </button>
+                </div>
+            </div>
+            <div id="videoStatusNote" class="hidden mt-2 text-xs font-mono text-rose-300"></div>
+
+            <!-- Animated Scene Progress Bar -->
+            <div class="mt-3.5 w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                <div id="sceneProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-violet-400 to-amber-400 transition-all duration-75" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Interactive 12-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 8 Cols: Primary Animated Canvas + Unified Multi-Panel Strip -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+
+                <!-- Main Stage Canvas -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 id="stageHeading" class="text-sm sm:text-base font-bold text-white">Electron Spin & Bloch Vector Animation</h3>
+                            <p id="stageSubheading" class="text-xs text-slate-400">Spin up $|\uparrow\rangle$ (North), Spin down $|\downarrow\rangle$ (South), and coherent equatorial superposition</p>
+                        </div>
+                        <div class="font-mono text-xs bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-sky-300" id="stateKetReadout">
+                            |ψ⟩ = 0.71|0⟩ + 0.71|1⟩
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-80 sm:h-96 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="mainStageCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3-Panel Physical Analogs Strip (Always visible in Scene 4, or compact overview below) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg">
+                        <div class="text-xs font-mono text-sky-400 font-semibold mb-1">1. ELECTRON SPIN</div>
+                        <div class="relative w-full h-36 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-2">
+                            <canvas id="miniSpinCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-snug">
+                            Basis states $|\uparrow\rangle$ and $|\downarrow\rangle$ along $z$; superposition tilts onto the $xy$-plane with phase $\phi$.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg">
+                        <div class="text-xs font-mono text-purple-400 font-semibold mb-1">2. PHOTON POLARIZATION</div>
+                        <div class="relative w-full h-36 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-2">
+                            <canvas id="miniPolCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-snug">
+                            Diagonal light $|D\rangle = \frac{1}{\sqrt{2}}(|H\rangle + |V\rangle)$ has both horizontal and vertical field components before a polarizer.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg">
+                        <div class="text-xs font-mono text-amber-400 font-semibold mb-1">3. PHOTON INTENSITY ($|\psi|^2$)</div>
+                        <div class="relative w-full h-36 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-2">
+                            <canvas id="miniIntCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-snug">
+                            Wave amplitude adds linearly ($\alpha + \beta$), whereas detector intensity/probability scales as the square ($|\alpha|^2, |\beta|^2$).
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right 4 Cols: Interactive Quantum State & Analyzer Controls -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <h3 class="text-sm sm:text-base font-bold text-white">Interactive Superposition Controls</h3>
+
+                    <!-- Polar Angle θ (Controls |0⟩ vs |1⟩ amplitude weights) -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Superposition Angle ($\theta$)</span>
+                            <span id="labelTheta" class="font-mono text-sky-400 font-bold">90° (50% / 50%)</span>
+                        </div>
+                        <input type="range" id="sliderTheta" min="0" max="180" step="1" value="90" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>0° → |0⟩ / |↑⟩ / |H⟩</span>
+                            <span>90° → Equal</span>
+                            <span>180° → |1⟩ / |↓⟩ / |V⟩</span>
+                        </div>
+                    </div>
+
+                    <!-- Relative Phase φ -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Relative Phase ($\phi$)</span>
+                            <span id="labelPhi" class="font-mono text-amber-400 font-bold">0°</span>
+                        </div>
+                        <input type="range" id="sliderPhi" min="0" max="360" step="1" value="0" class="w-full phase-slider">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>0° (In-Phase |+⟩)</span>
+                            <span>90° (|+i⟩)</span>
+                            <span>180° (Out-of-Phase |−⟩)</span>
+                        </div>
+                    </div>
+
+                    <!-- Analyzer / Polarizer Angle -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Polarizer / Analyzer Angle ($\chi$)</span>
+                            <span id="labelChi" class="font-mono text-purple-400 font-bold">0° (Horizontal)</span>
+                        </div>
+                        <input type="range" id="sliderChi" min="0" max="180" step="1" value="0" class="w-full pol-slider">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>0° (H)</span>
+                            <span>45° (D)</span>
+                            <span>90° (V)</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Probabilities & Transmitted Intensity -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5 text-xs font-mono">
+                        <div class="flex justify-between">
+                            <span class="text-sky-300">P(|0⟩ / |↑⟩ / |H⟩):</span>
+                            <span id="prob0Val" class="text-white font-bold">50.0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="prob0Bar" class="h-full bg-sky-400 transition-all duration-100" style="width: 50%"></div>
+                        </div>
+
+                        <div class="flex justify-between pt-1">
+                            <span class="text-rose-300">P(|1⟩ / |↓⟩ / |V⟩):</span>
+                            <span id="prob1Val" class="text-white font-bold">50.0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="prob1Bar" class="h-full bg-rose-400 transition-all duration-100" style="width: 50%"></div>
+                        </div>
+
+                        <div class="flex justify-between pt-2 border-t border-slate-800/80">
+                            <span class="text-purple-300">Detector Intensity at χ:</span>
+                            <span id="transIntensityVal" class="text-emerald-300 font-bold">50.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Concise Physics Mapping Box -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl text-xs sm:text-sm space-y-2.5">
+                    <h3 class="text-sm font-bold text-white">Unified Qubit State Equation</h3>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-center">
+                        $$|\psi\rangle = \cos\!\left(\frac{\theta}{2}\right)|0\rangle + e^{i\phi}\sin\!\left(\frac{\theta}{2}\right)|1\rangle$$
+                    </div>
+                    <ul class="text-xs text-slate-400 space-y-1.5 list-disc pl-4 leading-relaxed">
+                        <li><strong class="text-sky-300">Electron Spin:</strong> $|0\rangle \leftrightarrow |\uparrow\rangle$, $|1\rangle \leftrightarrow |\downarrow\rangle$; $\phi$ sets azimuthal spin precession.</li>
+                        <li><strong class="text-purple-300">Photon Polarization:</strong> $|0\rangle \leftrightarrow |H\rangle$, $|1\rangle \leftrightarrow |V\rangle$; $\theta=90^\circ,\phi=0^\circ$ is diagonal $|D\rangle$.</li>
+                        <li><strong class="text-amber-300">Photon Intensity:</strong> Classical EM field & quantum amplitude add linearly, while photon count/intensity follows $|\langle \chi|\psi\rangle|^2$.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * SUPERPOSITION IN QUANTUM COMPUTING: ANIMATED VIDEO & INTERACTIVE LAB
+         * Simulates Electron Spin, Photon Polarization, and Photon Intensity / Interference.
+         */
+
+        const labState = {
+            scene: 0,           // 0: Spin, 1: Polarization, 2: Intensity & Interference, 3: All 3 Unified
+            thetaDeg: 90,       // Polar angle on Bloch sphere (0..180)
+            phiDeg: 0,          // Azimuthal relative phase (0..360)
+            chiDeg: 0,          // Polarizer / analyzer angle (0..180)
+            isPlaying: true,
+            autoStory: true,
+            sceneTimer: 0,
+            sceneDuration: 8.5, // seconds per video scene before auto-advancing
+            animTime: 0,
+            lastTimestamp: null,
+            mediaRecorder: null,
+            recordedChunks: [],
+            isRecording: false
+        };
+
+        const deg2rad = (d) => (d * Math.PI) / 180;
+        const rad2deg = (r) => (r * 180) / Math.PI;
+
+        const SCENES = [
+            {
+                badge: 'Scene 1 / 4 • Electron Spin',
+                title: 'Electron Spin Superposition: Tilted Magnetic Moment & Precession',
+                caption: 'A spin-½ electron in superposition is not split into two half-electrons: its quantum state is a coherent combination of |↑⟩ and |↓⟩, with relative phase φ driving precession around the z-axis.',
+                heading: 'Electron Spin & Bloch Sphere Superposition',
+                subheading: 'North pole = |0⟩ (Spin Up), South pole = |1⟩ (Spin Down), Equator = Equal Superposition'
+            },
+            {
+                badge: 'Scene 2 / 4 • Photon Polarization',
+                title: 'Photon Polarization Superposition: |H⟩, |V⟩ & Diagonal |D⟩ States',
+                caption: 'A diagonally polarized photon |D⟩ = (|H⟩ + |V⟩)/√2 is a superposition of horizontal and vertical polarization basis states. Passing through a polarizer at angle χ projects it onto |χ⟩.',
+                heading: 'Photon Polarization & Polarizer Projection',
+                subheading: 'Electric field vector E(t) combines horizontal |H⟩ and vertical |V⟩ components'
+            },
+            {
+                badge: 'Scene 3 / 4 • Photon Intensity & Phase',
+                title: 'Amplitude vs. Intensity: Why Relative Phase φ Causes Interference',
+                caption: 'Quantum probability amplitudes (like optical field amplitudes) superpose linearly with phase φ, whereas measured photon intensity / detection probability equals the squared modulus |amplitude|².',
+                heading: 'Wave Amplitude, Relative Phase φ & Detector Intensity',
+                subheading: 'Constructive (φ = 0°) vs. Destructive (φ = 180°) interference in superposed amplitudes'
+            },
+            {
+                badge: 'Scene 4 / 4 • Unified Qubit View',
+                title: 'All Three Physical Analogs Side-by-Side',
+                caption: 'Whether encoded in electron spin, photon polarization, or field amplitudes/intensity, a qubit state obeys the same superposition mathematics: |ψ⟩ = cos(θ/2)|0⟩ + exp(iφ)sin(θ/2)|1⟩.',
+                heading: 'Unified Superposition Stage (Spin + Polarization + Intensity)',
+                subheading: 'Adjust θ, φ, and polarizer angle χ below to see all three representations respond together'
+            }
+        ];
+
+        function computeQuantumMetrics() {
+            const theta = deg2rad(labState.thetaDeg);
+            const phi = deg2rad(labState.phiDeg);
+            const chi = deg2rad(labState.chiDeg);
+
+            const alphaMag = Math.cos(theta / 2); // amplitude for |0>
+            const betaMag = Math.sin(theta / 2);  // amplitude for |1>
+
+            const p0 = alphaMag * alphaMag;
+            const p1 = betaMag * betaMag;
+
+            // Bloch vector components
+            const bx = Math.sin(theta) * Math.cos(phi);
+            const by = Math.sin(theta) * Math.sin(phi);
+            const bz = Math.cos(theta);
+
+            // Projection amplitude onto analyzer state |χ(θ_a = 2*chi)> or polarization angle chi:
+            // For a polarization state at angle alphaPol = (theta/2) and phase phi:
+            // Using standard Jones/qubit correspondence: |ψ_pol> = cos(θ/2)|H> + e^{iφ}sin(θ/2)|V>
+            // Projection onto linear analyzer |A(χ)> = cos(χ)|H> + sin(χ)|V>:
+            // <A(χ)|ψ_pol> = cos(χ)cos(θ/2) + sin(χ)sin(θ/2)e^{iφ}
+            const reProj = Math.cos(chi) * alphaMag + Math.sin(chi) * betaMag * Math.cos(phi);
+            const imProj = Math.sin(chi) * betaMag * Math.sin(phi);
+            const transmittedIntensity = reProj * reProj + imProj * imProj;
+
+            // Update DOM readouts
+            document.getElementById('prob0Val').textContent = `${(p0 * 100).toFixed(1)}%`;
+            document.getElementById('prob1Val').textContent = `${(p1 * 100).toFixed(1)}%`;
+            document.getElementById('prob0Bar').style.width = `${(p0 * 100).toFixed(1)}%`;
+            document.getElementById('prob1Bar').style.width = `${(p1 * 100).toFixed(1)}%`;
+            document.getElementById('transIntensityVal').textContent = `${(transmittedIntensity * 100).toFixed(1)}%`;
+
+            const phaseSign = Math.abs(labState.phiDeg) < 0.5 ? '' : `e^{i${labState.phiDeg}°}`;
+            document.getElementById('stateKetReadout').textContent =
+                `|ψ⟩ = ${alphaMag.toFixed(2)}|0⟩ + ${phaseSign}${betaMag.toFixed(2)}|1⟩`;
+
+            return { theta, phi, chi, alphaMag, betaMag, p0, p1, bx, by, bz, transmittedIntensity };
+        }
+
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        // --- DRAWING ROUTINES FOR THE THREE PHYSICAL ANALOGS ---
+
+        function drawElectronSpinScene(ctx, width, height, m, compact = false) {
+            const cx = width * 0.5;
+            const cy = height * 0.52;
+            const r = Math.min(width, height) * (compact ? 0.34 : 0.36);
+
+            // Sphere outline
+            ctx.save();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Equator ellipse
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, r, r * 0.32, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Vertical z-axis (|0>/|↑> top, |1>/|↓> bottom)
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - r - (compact ? 8 : 16));
+            ctx.lineTo(cx, cy + r + (compact ? 8 : 16));
+            ctx.stroke();
+
+            if (!compact) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#7dd3fc';
+                ctx.textAlign = 'center';
+                ctx.fillText('|0⟩ / |↑⟩', cx, cy - r - 20);
+                ctx.fillStyle = '#fda4af';
+                ctx.fillText('|1⟩ / |↓⟩', cx, cy + r + 28);
+            }
+
+            // Projected 3D Bloch vector tip
+            // Rotate azimuth by animated precession + user phi
+            const az = m.phi + labState.animTime * 1.4;
+            const vx3 = Math.sin(m.theta) * Math.cos(az);
+            const vy3 = Math.sin(m.theta) * Math.sin(az);
+            const vz3 = Math.cos(m.theta);
+
+            const tipX = cx + r * (vx3 * 0.85 + vy3 * 0.35);
+            const tipY = cy - r * (vz3 * 0.92 - vy3 * 0.18);
+
+            // Spin vector arrow from center to tip
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = compact ? 2.2 : 3;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(tipX, tipY);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Electron orb at tip
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, compact ? 4.5 : 6.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Precession loop ring around spin axis
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - r * vz3 * 0.85, Math.max(4, r * Math.sin(m.theta) * 0.85), Math.max(2, r * Math.sin(m.theta) * 0.25), 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawPolarizationScene(ctx, width, height, m, compact = false) {
+            const midY = height * 0.54;
+            const startX = compact ? 14 : 36;
+            const polX = width * (compact ? 0.68 : 0.64);
+            const endX = width - (compact ? 14 : 32);
+            const amp = Math.min(height, width) * (compact ? 0.24 : 0.24);
+
+            // Propagation axis
+            ctx.save();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(startX, midY);
+            ctx.lineTo(endX, midY);
+            ctx.stroke();
+
+            // Draw propagating light wave before polarizer (superposition of H and V)
+            // H component along y-screen, V component tilted diagonally in 2D projection
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+            ctx.lineWidth = compact ? 1.8 : 2.4;
+            ctx.beginPath();
+            const steps = 90;
+            for (let i = 0; i <= steps; i++) {
+                const frac = i / steps;
+                const x = startX + frac * (polX - startX);
+                const wave = Math.sin(frac * 14 - labState.animTime * 6);
+                // Combine |H> (alphaMag) and |V> (betaMag with phase phi)
+                const hDisp = m.alphaMag * wave * amp;
+                const vDisp = m.betaMag * Math.sin(frac * 14 - labState.animTime * 6 + m.phi) * amp * 0.7;
+                const py = midY - (hDisp + vDisp * 0.65);
+                const px = x + vDisp * 0.35;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Draw Polarizer / Analyzer plate at polX
+            const pHalf = compact ? 22 : 46;
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(polX, midY - pHalf);
+            ctx.lineTo(polX, midY + pHalf);
+            ctx.stroke();
+
+            // Transmission axis tick inside polarizer at angle chi
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(polX - Math.cos(m.chi) * 12, midY + Math.sin(m.chi) * 12);
+            ctx.lineTo(polX + Math.cos(m.chi) * 12, midY - Math.sin(m.chi) * 12);
+            ctx.stroke();
+
+            // Transmitted wave after polarizer scaled by sqrt(transmittedIntensity)
+            const tAmp = amp * Math.sqrt(m.transmittedIntensity);
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = compact ? 1.8 : 2.3;
+            ctx.beginPath();
+            for (let i = 0; i <= 45; i++) {
+                const frac = i / 45;
+                const x = polX + frac * (endX - polX);
+                const wave = Math.sin(frac * 7 - labState.animTime * 6) * tAmp;
+                const py = midY - wave * Math.cos(m.chi);
+                if (i === 0) ctx.moveTo(x, py);
+                else ctx.lineTo(x, py);
+            }
+            ctx.stroke();
+
+            if (!compact) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#d8b4fe';
+                ctx.textAlign = 'center';
+                ctx.fillText('Superposed Light', (startX + polX) / 2, 22);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`Analyzer χ=${labState.chiDeg}° (I=${(m.transmittedIntensity * 100).toFixed(0)}%)`, (polX + endX) / 2, 22);
+            }
+
+            ctx.restore();
+        }
+
+        function drawIntensityScene(ctx, width, height, m, compact = false) {
+            const padX = compact ? 14 : 36;
+            const plotW = width - padX * 2;
+            const baseY = height * (compact ? 0.78 : 0.76);
+            const maxH = height * (compact ? 0.52 : 0.52);
+
+            ctx.save();
+            // Baseline
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padX, baseY);
+            ctx.lineTo(width - padX, baseY);
+            ctx.stroke();
+
+            // Interfering combined wave amplitude: A(x,t) = alpha*cos(kx - wt) + beta*cos(kx - wt + phi)
+            // Intensity ~ |A|^2
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = compact ? 1.6 : 2.2;
+            ctx.beginPath();
+            const steps = 110;
+            for (let i = 0; i <= steps; i++) {
+                const frac = i / steps;
+                const x = padX + frac * plotW;
+                const w1 = m.alphaMag * Math.cos(frac * 12 - labState.animTime * 5);
+                const w2 = m.betaMag * Math.cos(frac * 12 - labState.animTime * 5 + m.phi);
+                const ampSum = (w1 + w2) * 0.5; // normalized to [-1, 1]
+                const py = baseY - (compact ? maxH * 0.45 : maxH * 0.48) - ampSum * (compact ? maxH * 0.36 : maxH * 0.38);
+                if (i === 0) ctx.moveTo(x, py);
+                else ctx.lineTo(x, py);
+            }
+            ctx.stroke();
+
+            // Probability / Intensity bars for |0> and |1> at bottom
+            const barW = Math.min(plotW * 0.22, compact ? 36 : 70);
+            const h0 = m.p0 * maxH * 0.55;
+            const h1 = m.p1 * maxH * 0.55;
+
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(padX + plotW * 0.16, baseY - h0, barW, h0);
+            ctx.strokeRect(padX + plotW * 0.16, baseY - h0, barW, h0);
+
+            ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+            ctx.strokeStyle = '#fb7185';
+            ctx.fillRect(padX + plotW * 0.62, baseY - h1, barW, h1);
+            ctx.strokeRect(padX + plotW * 0.62, baseY - h1, barW, h1);
+
+            ctx.font = compact ? '9px "JetBrains Mono", monospace' : '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText(`|α|²=${(m.p0 * 100).toFixed(0)}%`, padX + plotW * 0.16 + barW / 2, baseY + (compact ? 11 : 16));
+            ctx.fillStyle = '#fda4af';
+            ctx.fillText(`|β|²=${(m.p1 * 100).toFixed(0)}%`, padX + plotW * 0.62 + barW / 2, baseY + (compact ? 11 : 16));
+
+            ctx.restore();
+        }
+
+        function renderCanvases() {
+            const m = computeQuantumMetrics();
+
+            // Main Stage Canvas
+            const mainCanvas = document.getElementById('mainStageCanvas');
+            const { ctx, width, height } = setupCanvas(mainCanvas);
+            if (width > 0 && height > 0) {
+                ctx.clearRect(0, 0, width, height);
+                if (labState.scene === 0) {
+                    drawElectronSpinScene(ctx, width, height, m, false);
+                } else if (labState.scene === 1) {
+                    drawPolarizationScene(ctx, width, height, m, false);
+                } else if (labState.scene === 2) {
+                    drawIntensityScene(ctx, width, height, m, false);
+                } else {
+                    // Unified 3-column stage
+                    const thirdW = width / 3;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, thirdW, height);
+                    ctx.clip();
+                    drawElectronSpinScene(ctx, thirdW, height, m, true);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(thirdW, 0, thirdW, height);
+                    ctx.clip();
+                    ctx.translate(thirdW, 0);
+                    drawPolarizationScene(ctx, thirdW, height, m, true);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(thirdW * 2, 0, thirdW, height);
+                    ctx.clip();
+                    ctx.translate(thirdW * 2, 0);
+                    drawIntensityScene(ctx, thirdW, height, m, true);
+                    ctx.restore();
+
+                    // Divider lines
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(thirdW, 10);
+                    ctx.lineTo(thirdW, height - 10);
+                    ctx.moveTo(thirdW * 2, 10);
+                    ctx.lineTo(thirdW * 2, height - 10);
+                    ctx.stroke();
+                }
+            }
+
+            // Mini preview strip canvases
+            const c1 = setupCanvas(document.getElementById('miniSpinCanvas'));
+            if (c1.width > 0) { c1.ctx.clearRect(0, 0, c1.width, c1.height); drawElectronSpinScene(c1.ctx, c1.width, c1.height, m, true); }
+
+            const c2 = setupCanvas(document.getElementById('miniPolCanvas'));
+            if (c2.width > 0) { c2.ctx.clearRect(0, 0, c2.width, c2.height); drawPolarizationScene(c2.ctx, c2.width, c2.height, m, true); }
+
+            const c3 = setupCanvas(document.getElementById('miniIntCanvas'));
+            if (c3.width > 0) { c3.ctx.clearRect(0, 0, c3.width, c3.height); drawIntensityScene(c3.ctx, c3.width, c3.height, m, true); }
+        }
+
+        function applySceneUI(sceneIdx) {
+            const idx = ((sceneIdx % SCENES.length) + SCENES.length) % SCENES.length;
+            labState.scene = idx;
+            const sc = SCENES[idx];
+
+            document.getElementById('sceneBadge').textContent = sc.badge;
+            document.getElementById('sceneTitle').textContent = sc.title;
+            document.getElementById('sceneCaption').textContent = sc.caption;
+            document.getElementById('stageHeading').textContent = sc.heading;
+            document.getElementById('stageSubheading').textContent = sc.subheading;
+
+            document.querySelectorAll('.scene-tab').forEach((tab, i) => {
+                if (i === idx) {
+                    tab.className = 'scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap transition';
+                } else {
+                    tab.className = 'scene-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent whitespace-nowrap transition';
+                }
+            });
+
+            if (window.renderMathInElement) {
+                const banner = document.getElementById('sceneCaption').parentElement;
+                renderMathInElement(banner, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ]
+                });
+            }
+        }
+
+        function setScene(sceneIdx) {
+            labState.sceneTimer = 0;
+            document.getElementById('sceneProgressBar').style.width = '0%';
+            applySceneUI(sceneIdx);
+            renderCanvases();
+        }
+
+        function toggleVideoPlay() {
+            labState.isPlaying = !labState.isPlaying;
+            const btn = document.getElementById('videoPlayBtn');
+            btn.textContent = labState.isPlaying ? '❚❚ Pause Video' : '▶ Play Video';
+            if (labState.isPlaying) {
+                labState.lastTimestamp = performance.now();
+                requestAnimationFrame(animationLoop);
+            }
+        }
+
+        function toggleAutoTour() {
+            labState.autoStory = !labState.autoStory;
+            const btn = document.getElementById('autoTourBtn');
+            btn.textContent = labState.autoStory ? '▶ Auto-Story: ON' : '❚❚ Auto-Story: OFF';
+            btn.className = labState.autoStory
+                ? 'px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono transition';
+            if (!labState.autoStory) {
+                labState.sceneTimer = 0;
+                document.getElementById('sceneProgressBar').style.width = '0%';
+            }
+        }
+
+        function applyStatePreset(preset) {
+            if (preset === 'plus') {
+                labState.thetaDeg = 90;
+                labState.phiDeg = 0;
+                labState.chiDeg = 0;
+            } else if (preset === 'minus') {
+                labState.thetaDeg = 90;
+                labState.phiDeg = 180;
+                labState.chiDeg = 0;
+            } else if (preset === 'diagonal_pol') {
+                labState.thetaDeg = 90;
+                labState.phiDeg = 0;
+                labState.chiDeg = 45;
+            }
+            syncSliders();
+            renderCanvases();
+        }
+
+        function setVideoStatus(msg) {
+            const el = document.getElementById('videoStatusNote');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.classList.remove('hidden');
+                el.textContent = msg;
+            }
+        }
+
+        function toggleVideoRecording() {
+            const btn = document.getElementById('recordVideoBtn');
+            const dlLink = document.getElementById('downloadVideoLink');
+            const canvas = document.getElementById('mainStageCanvas');
+
+            if (!labState.isRecording) {
+                try {
+                    if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        setVideoStatus('Video recording is not supported in this browser/sandbox.');
+                        return;
+                    }
+                    const stream = canvas.captureStream(30);
+                    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                        ? 'video/webm;codecs=vp9'
+                        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+                    labState.recordedChunks = [];
+                    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) {
+                            labState.recordedChunks.push(e.data);
+                        }
+                    };
+
+                    recorder.onstop = () => {
+                        const blob = new Blob(labState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        dlLink.href = url;
+                        dlLink.download = 'quantum_superposition_animation.webm';
+                        dlLink.classList.remove('hidden');
+                        setVideoStatus('Recording finished. Click "Save .webm" to download your animation video.');
+                    };
+
+                    recorder.start();
+                    labState.mediaRecorder = recorder;
+                    labState.isRecording = true;
+                    dlLink.classList.add('hidden');
+                    btn.textContent = '⏹ Stop Recording';
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-xs font-mono font-semibold animate-pulse transition';
+                    setVideoStatus('Recording stage canvas animation... Click "Stop Recording" when ready.');
+                } catch (err) {
+                    setVideoStatus(`Could not start recording: ${err.message}`);
+                }
+            } else {
+                try {
+                    if (labState.mediaRecorder && labState.mediaRecorder.state !== 'inactive') {
+                        labState.mediaRecorder.stop();
+                    }
+                } catch (err) {
+                    setVideoStatus(`Error stopping recording: ${err.message}`);
+                }
+                labState.isRecording = false;
+                btn.textContent = '⏺ Record Video';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-mono transition';
+            }
+        }
+
+        function syncSliders() {
+            const sTheta = document.getElementById('sliderTheta');
+            const sPhi = document.getElementById('sliderPhi');
+            const sChi = document.getElementById('sliderChi');
+
+            sTheta.value = labState.thetaDeg;
+            sPhi.value = labState.phiDeg;
+            sChi.value = labState.chiDeg;
+
+            const p0Pct = (Math.pow(Math.cos(deg2rad(labState.thetaDeg) / 2), 2) * 100).toFixed(0);
+            const p1Pct = (100 - Number(p0Pct)).toFixed(0);
+            document.getElementById('labelTheta').textContent = `${labState.thetaDeg}° (${p0Pct}% / ${p1Pct}%)`;
+            document.getElementById('labelPhi').textContent = `${labState.phiDeg}°`;
+
+            const chiLabel = labState.chiDeg === 0 ? '0° (Horizontal)'
+                : (labState.chiDeg === 90 ? '90° (Vertical)'
+                : (labState.chiDeg === 45 ? '45° (Diagonal)' : `${labState.chiDeg}°`));
+            document.getElementById('labelChi').textContent = chiLabel;
+        }
+
+        function animationLoop(now) {
+            if (!labState.isPlaying) return;
+            if (labState.lastTimestamp !== null) {
+                const dt = Math.min((now - labState.lastTimestamp) / 1000, 0.05);
+                labState.animTime += dt;
+
+                if (labState.autoStory) {
+                    labState.sceneTimer += dt;
+                    const pct = Math.min(100, (labState.sceneTimer / labState.sceneDuration) * 100);
+                    document.getElementById('sceneProgressBar').style.width = `${pct}%`;
+                    if (labState.sceneTimer >= labState.sceneDuration) {
+                        setScene(labState.scene + 1);
+                    }
+                }
+            }
+            labState.lastTimestamp = now;
+            renderCanvases();
+            requestAnimationFrame(animationLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('sliderTheta').addEventListener('input', (e) => {
+                labState.thetaDeg = parseFloat(e.target.value);
+                syncSliders();
+                renderCanvases();
+            });
+
+            document.getElementById('sliderPhi').addEventListener('input', (e) => {
+                labState.phiDeg = parseFloat(e.target.value);
+                syncSliders();
+                renderCanvases();
+            });
+
+            document.getElementById('sliderChi').addEventListener('input', (e) => {
+                labState.chiDeg = parseFloat(e.target.value);
+                syncSliders();
+                renderCanvases();
+            });
+
+            syncSliders();
+            applySceneUI(0);
+            renderCanvases();
+
+            window.addEventListener('resize', renderCanvases);
+            labState.lastTimestamp = performance.now();
+            requestAnimationFrame(animationLoop);
+        });
+    </script>
+</body>
+</html>

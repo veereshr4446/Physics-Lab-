@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Physics & Applications: Attenuation & Fiber Loss — Dr. Keshavamurthy K, DSCE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 for Interactive 3D Waveguide & Bending Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060b16;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .glow-card {
+            box-shadow: 0 12px 36px -12px rgba(6, 182, 212, 0.22);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #22d3ee;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #67e8f9;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-[#0a1224] to-indigo-950">
+
+    <!-- Top Academic Header Banner -->
+    <header class="glass-panel border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-amber-500 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+                    <!-- Attenuating Wave SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2-6 4-6 6 0s4 4 6 0 4-2 6 0M2 5h20M2 19h20" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Quantum Physics &amp; Applications
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• 3D Optical Waveguide Signal Loss Simulation</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Attenuation &amp; Fiber Loss in Optical Fibers
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/40 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K
+                    </p>
+                    <p class="text-xs text-slate-300 leading-tight">
+                        DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Attenuation Mechanism Selector Tabs -->
+        <nav aria-label="Attenuation Mechanisms" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button data-mech="overview" class="mech-tab active text-left p-3 rounded-xl border transition-all bg-cyan-500/20 border-cyan-400 shadow-lg shadow-cyan-500/10">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">01 • Overview</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-200 border border-cyan-500/30">Beer-Lambert</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Combined Fiber Attenuation</div>
+                <div class="text-xs text-slate-300 mt-0.5">Exponential decay P(z) = P_in·10^(-αz/10)</div>
+            </button>
+
+            <button data-mech="absorption" class="mech-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-rose-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">02 • Absorption</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-rose-950/80 text-rose-200 border border-rose-500/30">OH⁻ 1383 nm</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Intrinsic &amp; Extrinsic Absorption</div>
+                <div class="text-xs text-slate-400 mt-0.5">UV/IR silica bands &amp; OH⁻ water phonon heat</div>
+            </button>
+
+            <button data-mech="rayleigh" class="mech-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-indigo-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">03 • Scattering</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-200 border border-indigo-500/30">α_R ∝ 1/λ⁴</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Rayleigh Scattering Loss</div>
+                <div class="text-xs text-slate-400 mt-0.5">Sub-wavelength density fluctuations</div>
+            </button>
+
+            <button data-mech="bending" class="mech-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-amber-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">04 • Geometry</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-500/30">θ_i &lt; θ_c</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Macro &amp; Microbending Loss</div>
+                <div class="text-xs text-slate-400 mt-0.5">Curvature-induced TIR leakage into cladding</div>
+            </button>
+        </nav>
+
+        <!-- Primary Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 8 Columns: 3D Interactive Fiber Viewport + Dual Real-Time Charts -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+
+                <!-- 3D Waveguide Attenuation Viewport -->
+                <section class="glass-panel rounded-2xl overflow-hidden glow-card flex flex-col">
+                    <div class="px-4 sm:px-5 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-900/50">
+                        <div>
+                            <h2 id="stageTitle" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                                <span>01. Combined Attenuation &amp; Beer-Lambert Exponential Decay</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit in 3D • Scroll to zoom • Watch photon wave-packets attenuate from P_in to P_out</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnCutaway" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/30 transition">
+                                Cutaway: ON
+                            </button>
+                            <button id="btnPlayPause" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1">
+                                <span id="playIcon">❚❚</span>
+                                <span id="playText">Pause</span>
+                            </button>
+                            <button id="btnResetView" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Reset 3D
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3D Canvas Stage -->
+                    <div id="threeViewport" class="relative w-full h-[350px] sm:h-[410px] bg-gradient-to-b from-slate-950 via-[#081020] to-slate-900 cursor-grab active:cursor-grabbing">
+                        <!-- Layer Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-cyan-400 inline-block shadow shadow-cyan-400/50"></span>
+                                <span class="text-slate-200 font-medium">Silica Core (n₁ = 1.48)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-indigo-400 inline-block shadow shadow-indigo-400/50"></span>
+                                <span class="text-slate-200 font-medium">Cladding (n₂ = 1.46)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block shadow shadow-amber-500/50"></span>
+                                <span class="text-slate-200 font-medium">Polyurethane Buffer Jacket</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Input vs Output Power Badges inside Viewport -->
+                        <div class="absolute top-3 right-3 flex flex-col gap-1.5 pointer-events-none z-10 text-right">
+                            <div class="bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-lg border border-cyan-500/40 text-xs">
+                                <span class="text-slate-400">Input P_in (z=0): </span>
+                                <span id="hudPin" class="font-mono-tech font-bold text-cyan-300">10.00 mW</span>
+                            </div>
+                            <div class="bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-lg border border-emerald-500/40 text-xs">
+                                <span class="text-slate-400">Output P_out (z=L): </span>
+                                <span id="hudPout" class="font-mono-tech font-bold text-emerald-300">6.31 mW</span>
+                            </div>
+                            <div id="hudMechanismNote" class="bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-lg border border-amber-500/35 text-[11px] text-amber-200 font-medium">
+                                3rd Telecom Window (1550 nm)
+                            </div>
+                        </div>
+
+                        <!-- Prominent Creator Credentials Overlay inside 3D Viewport -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/80 px-3 py-1 rounded-lg border border-amber-500/35 shadow">
+                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bottom Dual Real-Time Physics Charts -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- Chart 1: Spectral Attenuation Curve (dB/km vs Wavelength nm) -->
+                    <section class="glass-panel rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Spectral Attenuation Curve α(λ)</h3>
+                                <p class="text-[11px] text-slate-400">Rayleigh (1/λ⁴), OH⁻ water peak (1383 nm) &amp; IR tail</p>
+                            </div>
+                            <span id="badgeSpectralAlpha" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                0.20 dB/km
+                            </span>
+                        </div>
+                        <div id="spectralCanvasWrap" class="w-full h-[200px] bg-slate-950/90 rounded-xl border border-slate-800/90 overflow-hidden">
+                            <canvas id="spectralCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Chart 2: Exponential Power Decay Curve P(z) vs Distance z -->
+                    <section class="glass-panel rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Exponential Power Decay P(z)</h3>
+                                <p class="text-[11px] text-slate-400">Beer-Lambert Law: P(z) = P_in · 10^(-α·z / 10)</p>
+                            </div>
+                            <span id="badgeEfficiency" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                63.1% Transmitted
+                            </span>
+                        </div>
+                        <div id="decayCanvasWrap" class="w-full h-[200px] bg-slate-950/90 rounded-xl border border-slate-800/90 overflow-hidden">
+                            <canvas id="decayCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Right 4 Columns: Real-Time Physics Dashboard, Sliders & Mechanism Explanations -->
+            <aside class="lg:col-span-4 flex flex-col gap-4">
+
+                <!-- Live Calculated Attenuation Metrics -->
+                <section class="glass-panel rounded-2xl p-4 border border-cyan-500/25">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                            Real-Time Fiber Loss Telemetry
+                        </h3>
+                        <span id="windowIndicator" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            C-Band Minimum Loss
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Attenuation Coeff (α)</span>
+                            <span id="metricAlpha" class="font-mono-tech text-sm font-bold text-cyan-300">0.20 dB/km</span>
+                        </div>
+                        <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Total Fiber Loss (A)</span>
+                            <span id="metricTotalLoss" class="font-mono-tech text-sm font-bold text-rose-300">2.00 dB</span>
+                        </div>
+                        <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Output Power (P_out)</span>
+                            <span id="metricPout" class="font-mono-tech text-sm font-bold text-emerald-300">6.31 mW</span>
+                        </div>
+                        <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Transmission (P_out/P_in)</span>
+                            <span id="metricEff" class="font-mono-tech text-sm font-bold text-amber-300">63.10%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Interactive Parameter Sliders -->
+                <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                            Optical Link &amp; Geometry Controls
+                        </h3>
+                        <!-- Quick Telecom Window Presets -->
+                        <div class="flex items-center gap-1">
+                            <button data-wl="850" class="wl-preset px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold bg-slate-800 hover:bg-indigo-600 text-indigo-200 border border-slate-700 transition" title="1st Telecom Window (850 nm)">850</button>
+                            <button data-wl="1310" class="wl-preset px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold bg-slate-800 hover:bg-cyan-600 text-cyan-200 border border-slate-700 transition" title="2nd Telecom Window (1310 nm)">1310</button>
+                            <button data-wl="1383" class="wl-preset px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold bg-slate-800 hover:bg-rose-600 text-rose-200 border border-slate-700 transition" title="OH- Water Absorption Peak (1383 nm)">1383</button>
+                            <button data-wl="1550" class="wl-preset px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400 transition" title="3rd Telecom Window Minimum Loss (1550 nm)">1550</button>
+                        </div>
+                    </div>
+
+                    <!-- Wavelength Slider -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderWavelength" class="font-medium text-slate-200">Operating Wavelength (λ)</label>
+                            <span id="labelWavelength" class="font-mono-tech font-bold text-cyan-300">1550 nm</span>
+                        </div>
+                        <input id="sliderWavelength" type="range" min="800" max="1700" step="1" value="1550" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
+                            <span>800 nm (UV/Vis)</span>
+                            <span>1383 (OH⁻)</span>
+                            <span>1550 (Min)</span>
+                            <span>1700 (IR)</span>
+                        </div>
+                    </div>
+
+                    <!-- Fiber Length Slider -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderLength" class="font-medium text-slate-200">Fiber Link Length (L)</label>
+                            <span id="labelLength" class="font-mono-tech font-bold text-emerald-300">10 km</span>
+                        </div>
+                        <input id="sliderLength" type="range" min="1" max="100" step="1" value="10" class="w-full">
+                    </div>
+
+                    <!-- Input Optical Power Pin Slider -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderPin" class="font-medium text-slate-200">Input Launch Power (P_in)</label>
+                            <span id="labelPin" class="font-mono-tech font-bold text-indigo-300">10.0 mW</span>
+                        </div>
+                        <input id="sliderPin" type="range" min="1" max="50" step="0.5" value="10" class="w-full">
+                    </div>
+
+                    <!-- Bend Radius R Slider -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderBend" class="font-medium text-slate-200">Macrobend Radius (R)</label>
+                            <span id="labelBend" class="font-mono-tech font-bold text-amber-300">100 mm (Straight)</span>
+                        </div>
+                        <input id="sliderBend" type="range" min="8" max="100" step="1" value="100" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
+                            <span>8 mm (Tight Bend)</span>
+                            <span>30 mm (Critical)</span>
+                            <span>100 mm (Straight)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic Physics Explanation Card -->
+                <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span id="mechTag" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
+                            Beer-Lambert Attenuation Law
+                        </span>
+                        <span id="mechFormula" class="font-mono-tech text-xs font-bold text-amber-300">α = (10/L) log₁₀(P_in/P_out)</span>
+                    </div>
+
+                    <h3 id="mechHeading" class="text-base font-bold text-white leading-snug">
+                        Combined Optical Fiber Attenuation
+                    </h3>
+
+                    <p id="mechDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        As an optical signal propagates through a silica waveguide of length <strong>L</strong>, its optical power decreases exponentially due to the combined effects of <strong>absorption</strong>, <strong>Rayleigh scattering</strong>, and <strong>bending losses</strong>.
+                    </p>
+
+                    <ul id="mechBullets" class="space-y-1.5 text-xs text-slate-300 border-t border-slate-800/90 pt-2.5">
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 font-bold">•</span>
+                            <span><strong>Decibel Unit (dB/km):</strong> Expresses logarithmic power ratio so total loss scales linearly with fiber distance: <em>Loss (dB) = α · L</em>.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 font-bold">•</span>
+                            <span><strong>Minimum Loss Window:</strong> Ultra-pure silica reaches its global minimum attenuation (~0.18–0.20 dB/km) near <strong>1550 nm</strong>.</span>
+                        </li>
+                    </ul>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Quantum Physics &amp; Applications • Attenuation &amp; Fiber Loss in Optical Fibers • <span class="text-amber-300 font-semibold">Created by Dr. Keshavamurthy K, DSCE, Bengaluru</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * EDUCATIONAL CONTENT & PHYSICS METADATA FOR EACH LOSS MECHANISM
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+         * ============================================================================
+         */
+        const MECHANISM_INFO = {
+            overview: {
+                stageTitle: "01. Combined Attenuation & Beer-Lambert Exponential Decay",
+                tag: "Beer-Lambert Law",
+                tagClass: "bg-cyan-500/15 text-cyan-300",
+                formula: "P(z) = P_in · 10^(-αz/10)",
+                heading: "Combined Optical Fiber Attenuation",
+                desc: "As photon wave-packets travel along the silica core from <strong>z = 0 (P_in)</strong> to <strong>z = L (P_out)</strong>, optical power diminishes exponentially due to intrinsic/extrinsic absorption, Rayleigh scattering, and waveguide bending.",
+                bullets: [
+                    "<strong>Attenuation Coefficient (α):</strong> Measured in <strong>dB/km</strong>; represents the sum of scattering, absorption, and radiative bending losses.",
+                    "<strong>Low-Loss Telecom Windows:</strong> 850 nm (~2.2 dB/km), 1310 nm (~0.35 dB/km), and 1550 nm (~0.20 dB/km)."
+                ]
+            },
+            absorption: {
+                stageTitle: "02. Intrinsic (UV/IR) & Extrinsic (OH⁻ Water Peak) Absorption",
+                tag: "Quantum Photon Absorption",
+                tagClass: "bg-rose-500/20 text-rose-300",
+                formula: "hν → Molecular Vibrations (Heat)",
+                heading: "Intrinsic & Extrinsic Absorption Loss",
+                desc: "Photons are absorbed by silica molecules or trace impurities, converting optical energy into lattice vibrations (phonons/heat). <strong>Intrinsic absorption</strong> arises from UV electronic transitions (&lt;800 nm) and IR Si–O bond stretching (&gt;1600 nm), while <strong>extrinsic absorption</strong> is dominated by hydroxyl (<strong>OH⁻</strong>) water ions.",
+                bullets: [
+                    "<strong>1383 nm Water Peak:</strong> Residual OH⁻ ions in silica strongly absorb photons near 1383 nm (overtone of O–H stretching), creating a sharp attenuation spike.",
+                    "<strong>Thermal Dissipation:</strong> Absorbed photons excite vibrational states (visualized as glowing thermal centers inside the core)."
+                ]
+            },
+            rayleigh: {
+                stageTitle: "03. Rayleigh Scattering Loss (α_R ∝ 1 / λ⁴)",
+                tag: "Elastic Sub-Wavelength Scattering",
+                tagClass: "bg-indigo-500/20 text-indigo-300",
+                formula: "α_Rayleigh = A / λ⁴",
+                heading: "Rayleigh Scattering in Silica Glass",
+                desc: "During fiber fabrication, microscopic density and compositional fluctuations freeze into the glass on a scale much smaller than the optical wavelength (<em>d ≪ λ</em>). These act as tiny refractive-index inhomogeneities that scatter photons isotropically out of the guided core mode.",
+                bullets: [
+                    "<strong>1/λ⁴ Dependence:</strong> Shorter wavelengths (e.g., 850 nm) suffer ~11× higher Rayleigh scattering than 1550 nm light.",
+                    "<strong>Fundamental Floor:</strong> Rayleigh scattering sets the fundamental physical lower limit on optical fiber attenuation in the visible and near-IR."
+                ]
+            },
+            bending: {
+                stageTitle: "04. Macrobending & Microbending Radiative Loss (θ_i < θ_c)",
+                tag: "Waveguide Curvature Leakage",
+                tagClass: "bg-amber-500/20 text-amber-300",
+                formula: "θ_incident < θ_c = arcsin(n₂/n₁)",
+                heading: "Macrobending & Microbending Loss",
+                desc: "When an optical fiber is bent beyond its critical radius of curvature (<strong>macrobending</strong>) or subjected to microscopic core-cladding axis perturbations (<strong>microbending</strong>), the local angle of incidence at the outer core wall drops below the <strong>critical angle θ_c</strong>, violating Total Internal Reflection.",
+                bullets: [
+                    "<strong>Radiative Escape:</strong> Guided rays refract across the core-cladding boundary and escape into the cladding and polyurethane jacket.",
+                    "<strong>Try the Bend Radius Slider:</strong> Reduce <em>Bend Radius (R)</em> below 35 mm to see the 3D fiber curve and watch rays leak out!"
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * APPLICATION STATE & PHYSICS MODEL
+         * ============================================================================
+         */
+        const state = {
+            mechanism: 'overview', // 'overview' | 'absorption' | 'rayleigh' | 'bending'
+            wavelength: 1550,      // nm (800 to 1700)
+            length: 10,            // km (1 to 100)
+            pin: 10.0,             // mW (1 to 50)
+            bendRadius: 100,       // mm (8 to 100, 100 = straight)
+            cutaway: true,
+            isPlaying: true,
+            time: 0
+        };
+
+        /**
+         * Computes realistic spectral attenuation components (dB/km) as a function of wavelength (nm) and bend radius (mm)
+         */
+        function computeAttenuationBreakdown(lambdaNm, bendRadiusMm) {
+            const um = lambdaNm / 1000.0; // convert nm to micrometers
+
+            // 1. Rayleigh scattering: ~0.85 / lambda_um^4 (gives ~1.63 dB/km at 850nm, ~0.15 dB/km at 1550nm)
+            const alphaRayleigh = 0.85 / Math.pow(um, 4);
+
+            // 2. Intrinsic UV electronic absorption tail (< 900 nm)
+            const alphaUV = 0.015 * Math.exp((0.85 - um) * 7.5);
+
+            // 3. Intrinsic IR multi-phonon Si-O absorption tail (> 1550 nm)
+            const alphaIR = 0.025 * Math.exp((um - 1.55) * 14.5);
+
+            // 4. Extrinsic OH- hydroxyl ion water absorption peak at 1383 nm (and smaller overtone at 1245 nm)
+            const d1383 = (lambdaNm - 1383) / 16.0;
+            const d1245 = (lambdaNm - 1245) / 14.0;
+            const alphaOH = 2.15 * Math.exp(-0.5 * d1383 * d1383) + 0.35 * Math.exp(-0.5 * d1245 * d1245);
+
+            // 5. Macrobending loss (increases exponentially when bend radius R < 40 mm, worse at longer wavelengths)
+            let alphaBend = 0;
+            if (bendRadiusMm < 45) {
+                const curvatureSeverity = (45 - bendRadiusMm) / 37.0; // 0 to 1
+                const wlFactor = Math.pow(um / 1.31, 2.2);
+                alphaBend = 3.8 * Math.pow(curvatureSeverity, 2.6) * wlFactor;
+            }
+
+            const alphaAbsorption = alphaUV + alphaIR + alphaOH;
+            const alphaTotal = alphaRayleigh + alphaAbsorption + alphaBend;
+
+            return {
+                rayleigh: alphaRayleigh,
+                absorption: alphaAbsorption,
+                ohPeak: alphaOH,
+                bend: alphaBend,
+                total: alphaTotal
+            };
+        }
+
+        function getDerivedPhysics() {
+            const breakdown = computeAttenuationBreakdown(state.wavelength, state.bendRadius);
+            const alpha = breakdown.total;
+            const totalLossDb = alpha * state.length;
+            const transmission = Math.pow(10, -totalLossDb / 10.0);
+            const pout = state.pin * transmission;
+
+            return {
+                breakdown,
+                alpha,
+                totalLossDb,
+                transmission,
+                pout
+            };
+        }
+
+        /**
+         * Convert wavelength (800 - 1700 nm) to a vivid visual hex color for the 3D optical beam
+         */
+        function wavelengthToHex(wl) {
+            if (wl < 950) return 0x6366f1;      // Short NIR / Violet-Indigo (850 nm)
+            if (wl < 1250) return 0x38bdf8;     // Sky Blue
+            if (wl >= 1365 && wl <= 1405) return 0xf43f5e; // Rose-Red alert at 1383 nm OH- water peak
+            if (wl < 1480) return 0x22d3ee;     // Cyan (1310 nm window)
+            if (wl < 1610) return 0x10b981;     // Emerald-Cyan (1550 nm C-band minimum loss)
+            return 0xf59e0b;                    // Amber-IR (>1610 nm)
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D SCENE & DYNAMIC BENDABLE CUTAWAY FIBER
+         * ============================================================================
+         */
+        let scene, camera, renderer, fiberRoot;
+        let photonPackets = [];
+        let scatteredParticles = [];
+        let thermalNodes = [];
+        let bendLeakRays = [];
+
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let targetRot = { x: 0.22, y: -0.25 };
+        let currentRot = { x: 0.22, y: -0.25 };
+        let targetZoom = 9.0;
+        let currentZoom = 9.0;
+
+        /**
+         * Creates a 3D spine curve for the fiber based on the current Bend Radius R (mm)
+         */
+        function getFiberSpineCurve() {
+            const len = 7.2;
+            const x0 = -len / 2;
+            const x1 = len / 2;
+
+            // Map bendRadius (100 mm = straight, 8 mm = tight arc) to vertical deflection
+            const bendNorm = Math.max(0, (100 - state.bendRadius) / 92); // 0 to 1
+            const bendDip = bendNorm * bendNorm * 1.85;
+
+            const pts = [];
+            const segs = 32;
+            for (let i = 0; i <= segs; i++) {
+                const t = i / segs;
+                const x = x0 + t * len;
+                // Smooth downward arc in the middle section
+                const arc = Math.sin(t * Math.PI);
+                const y = -bendDip * (arc * arc) + bendDip * 0.35;
+                pts.push(new THREE.Vector3(x, y, 0));
+            }
+            return new THREE.CatmullRomCurve3(pts);
+        }
+
+        /**
+         * Helper to build an open-ended curved tubular shell along a 3D spine curve
+         * Supports longitudinal cutaway so the interior core and photon attenuation are clearly visible!
+         */
+        function createCurvedShellGeometry(curve, radius, tubularSegments, radialSegments, thetaStart, thetaLength) {
+            const geo = new THREE.BufferGeometry();
+            const frames = curve.computeFrenetFrames(tubularSegments, false);
+
+            const vertices = [];
+            const normals = [];
+            const indices = [];
+
+            for (let i = 0; i <= tubularSegments; i++) {
+                const u = i / tubularSegments;
+                const P = curve.getPointAt(u);
+                const N = frames.normals[i];
+                const B = frames.binormals[i];
+
+                for (let j = 0; j <= radialSegments; j++) {
+                    const v = j / radialSegments;
+                    const theta = thetaStart + v * thetaLength;
+                    const sin = Math.sin(theta);
+                    const cos = -Math.cos(theta);
+
+                    const nx = cos * N.x + sin * B.x;
+                    const ny = cos * N.y + sin * B.y;
+                    const nz = cos * N.z + sin * B.z;
+
+                    vertices.push(P.x + radius * nx, P.y + radius * ny, P.z + radius * nz);
+                    normals.push(nx, ny, nz);
+                }
+            }
+
+            const stride = radialSegments + 1;
+            for (let i = 0; i < tubularSegments; i++) {
+                for (let j = 0; j < radialSegments; j++) {
+                    const a = i * stride + j;
+                    const b = (i + 1) * stride + j;
+                    const c = (i + 1) * stride + (j + 1);
+                    const d = i * stride + (j + 1);
+
+                    indices.push(a, b, d);
+                    indices.push(b, c, d);
+                }
+            }
+
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+            geo.setIndex(indices);
+            return geo;
+        }
+
+        function rebuildFiber3D() {
+            if (!fiberRoot) return;
+            while (fiberRoot.children.length > 0) {
+                fiberRoot.remove(fiberRoot.children[0]);
+            }
+
+            photonPackets = [];
+            scatteredParticles = [];
+            thermalNodes = [];
+            bendLeakRays = [];
+
+            const spine = getFiberSpineCurve();
+            const frames = spine.computeFrenetFrames(64, false);
+            const beamHex = wavelengthToHex(state.wavelength);
+
+            // Cutaway angles: leave front-top quadrant open when cutaway is ON
+            const thetaStart = state.cutaway ? Math.PI * 0.25 : 0;
+            const thetaLen = state.cutaway ? Math.PI * 1.45 : Math.PI * 2.0;
+
+            // 1. POLYURETHANE BUFFER JACKET (Outer Amber Layer, shorter stepped cutaway)
+            const jacketPts = [];
+            for (let i = 0; i <= 36; i++) {
+                jacketPts.push(spine.getPointAt((i / 36) * 0.72));
+            }
+            const jacketCurve = new THREE.CatmullRomCurve3(jacketPts);
+            const jacketGeo = createCurvedShellGeometry(jacketCurve, 1.38, 40, 32, thetaStart, thetaLen);
+            const jacketMat = new THREE.MeshPhongMaterial({
+                color: 0xd97706,
+                emissive: 0x78350f,
+                emissiveIntensity: 0.2,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.78
+            });
+            fiberRoot.add(new THREE.Mesh(jacketGeo, jacketMat));
+
+            // 2. CLADDING LAYER (Indigo Silica Layer, medium stepped length)
+            const cladPts = [];
+            for (let i = 0; i <= 44; i++) {
+                cladPts.push(spine.getPointAt((i / 44) * 0.86));
+            }
+            const cladCurve = new THREE.CatmullRomCurve3(cladPts);
+            const cladGeo = createCurvedShellGeometry(cladCurve, 0.98, 48, 32, thetaStart, thetaLen);
+            const cladMat = new THREE.MeshPhongMaterial({
+                color: 0x6366f1,
+                emissive: 0x312e81,
+                emissiveIntensity: 0.25,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.44
+            });
+            fiberRoot.add(new THREE.Mesh(cladGeo, cladMat));
+
+            // 3. SILICA CORE LAYER (Full length transparent cyan cylinder)
+            const coreR = 0.48;
+            const coreGeo = createCurvedShellGeometry(spine, coreR, 64, 32, thetaStart, thetaLen);
+            const coreMat = new THREE.MeshPhongMaterial({
+                color: 0x06b6d4,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.35,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.28
+            });
+            fiberRoot.add(new THREE.Mesh(coreGeo, coreMat));
+
+            // 4. GUIDED ZIG-ZAG / AXIAL LIGHT RAYS & ATTENUATING PHOTON PACKETS
+            const zigPts = [];
+            const samples = 96;
+            const bounces = 7;
+            for (let i = 0; i <= samples; i++) {
+                const u = i / samples;
+                const P = spine.getPointAt(u);
+                const fIdx = Math.min(64, Math.floor(u * 64));
+                const N = frames.normals[fIdx];
+                const wave = Math.sin(u * Math.PI * bounces) * (coreR * 0.72);
+                zigPts.push(new THREE.Vector3(P.x + N.x * wave, P.y + N.y * wave, P.z + N.z * wave));
+            }
+            const zigCurve = new THREE.CatmullRomCurve3(zigPts);
+
+            // Subtle guide line for the optical path
+            const pathGeo = new THREE.TubeGeometry(zigCurve, 100, 0.016, 8, false);
+            const pathMat = new THREE.MeshBasicMaterial({
+                color: beamHex,
+                transparent: true,
+                opacity: 0.42
+            });
+            fiberRoot.add(new THREE.Mesh(pathGeo, pathMat));
+
+            // Create 12 photon wave-packets spaced along the core whose size & brightness decay with Beer-Lambert Law!
+            const numPackets = 12;
+            for (let i = 0; i < numPackets; i++) {
+                const pGroup = new THREE.Group();
+
+                const coreSphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.095, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff })
+                );
+                const haloSphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.19, 16, 16),
+                    new THREE.MeshBasicMaterial({
+                        color: beamHex,
+                        transparent: true,
+                        opacity: 0.55
+                    })
+                );
+
+                pGroup.add(coreSphere, haloSphere);
+                fiberRoot.add(pGroup);
+
+                photonPackets.push({
+                    group: pGroup,
+                    halo: haloSphere,
+                    curve: zigCurve,
+                    offset: i / numPackets
+                });
+            }
+
+            // 5. MECHANISM-SPECIFIC 3D VISUAL EFFECTS
+            // A) Rayleigh Scattering Photons (blue/indigo photons scattering radially out of core)
+            const scatterCount = state.mechanism === 'rayleigh' ? 42 : (state.mechanism === 'overview' ? 18 : 0);
+            for (let i = 0; i < scatterCount; i++) {
+                const u = 0.08 + (i / scatterCount) * 0.84;
+                const origin = spine.getPointAt(u);
+                const angle = (i * 2.39996) % (Math.PI * 2); // golden angle distribution
+                const dir = new THREE.Vector3(
+                    (Math.random() - 0.3) * 0.35,
+                    Math.cos(angle),
+                    Math.sin(angle)
+                ).normalize();
+
+                const sMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.036, 8, 8),
+                    new THREE.MeshBasicMaterial({
+                        color: state.wavelength < 1050 ? 0x818cf8 : 0x38bdf8,
+                        transparent: true,
+                        opacity: 0.85
+                    })
+                );
+                fiberRoot.add(sMesh);
+                scatteredParticles.push({
+                    mesh: sMesh,
+                    origin,
+                    dir,
+                    phase: Math.random(),
+                    u
+                });
+            }
+
+            // B) Intrinsic/Extrinsic Absorption Thermal Nodes (OH- water / silica lattice vibration hotspots)
+            const absorbCount = state.mechanism === 'absorption' ? 16 : (state.mechanism === 'overview' ? 7 : 0);
+            for (let i = 0; i < absorbCount; i++) {
+                const u = 0.1 + (i / absorbCount) * 0.8;
+                const pos = spine.getPointAt(u);
+                pos.y += (Math.sin(i * 3.1) * 0.22);
+                pos.z += (Math.cos(i * 2.7) * 0.22);
+
+                const tMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.085, 14, 14),
+                    new THREE.MeshBasicMaterial({
+                        color: 0xf43f5e,
+                        transparent: true,
+                        opacity: 0.75
+                    })
+                );
+                tMesh.position.copy(pos);
+                fiberRoot.add(tMesh);
+                thermalNodes.push({
+                    mesh: tMesh,
+                    phase: i * 0.7,
+                    u
+                });
+            }
+
+            // C) Macrobending Leakage Rays (rays escaping tangentially at the curved section when R is small)
+            const bendSeverity = Math.max(0, (55 - state.bendRadius) / 47);
+            if (bendSeverity > 0.05 || state.mechanism === 'bending') {
+                const effectiveSeverity = Math.max(bendSeverity, state.mechanism === 'bending' ? 0.35 : 0);
+                const leakCount = Math.ceil(effectiveSeverity * 8);
+
+                for (let i = 0; i < leakCount; i++) {
+                    const u = 0.32 + (i / Math.max(1, leakCount)) * 0.36;
+                    const startPt = spine.getPointAt(u);
+                    const tangent = spine.getTangentAt(u).normalize();
+
+                    // Ray shoots tangentially outward past the core-cladding wall!
+                    const leakCurve = new THREE.LineCurve3(
+                        startPt,
+                        new THREE.Vector3(
+                            startPt.x + tangent.x * 1.65 + 0.35,
+                            startPt.y + tangent.y * 1.65 + 0.65,
+                            startPt.z + (i % 2 === 0 ? 0.45 : -0.45)
+                        )
+                    );
+
+                    const leakTube = new THREE.Mesh(
+                        new THREE.TubeGeometry(leakCurve, 12, 0.015, 6, false),
+                        new THREE.MeshBasicMaterial({
+                            color: 0xfbbf24,
+                            transparent: true,
+                            opacity: Math.min(0.85, 0.25 + effectiveSeverity * 0.65)
+                        })
+                    );
+                    fiberRoot.add(leakTube);
+
+                    const leakPhoton = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.052, 10, 10),
+                        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+                    );
+                    fiberRoot.add(leakPhoton);
+
+                    bendLeakRays.push({
+                        mesh: leakPhoton,
+                        curve: leakCurve,
+                        phase: i * 0.23
+                    });
+                }
+            }
+        }
+
+        function initThree() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 640;
+            const h = container.clientHeight || 390;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            camera.position.set(0, 0.3, currentZoom);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            keyLight.position.set(6, 9, 8);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+            rimLight.position.set(-6, -5, 6);
+            scene.add(rimLight);
+
+            fiberRoot = new THREE.Group();
+            scene.add(fiberRoot);
+
+            rebuildFiber3D();
+            attachOrbitControls(container);
+        }
+
+        function attachOrbitControls(container) {
+            const start = (x, y) => { isDragging = true; prevMouse = { x, y }; };
+            const move = (x, y) => {
+                if (!isDragging) return;
+                targetRot.y += (x - prevMouse.x) * 0.008;
+                targetRot.x = Math.max(-1.05, Math.min(1.05, targetRot.x + (y - prevMouse.y) * 0.008));
+                prevMouse = { x, y };
+            };
+            const end = () => { isDragging = false; };
+
+            container.addEventListener('mousedown', (e) => start(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
+            window.addEventListener('mouseup', end);
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchend', end);
+
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetZoom = Math.max(5.5, Math.min(14.0, targetZoom + e.deltaY * 0.005));
+            }, { passive: false });
+        }
+
+        /**
+         * ============================================================================
+         * 2D ANALYTICAL CHARTS:
+         * 1) SPECTRAL ATTENUATION CURVE alpha(lambda) (800 nm - 1700 nm)
+         * 2) EXPONENTIAL POWER DECAY CURVE P(z) (0 to L km)
+         * ============================================================================
+         */
+        const spectralCanvas = document.getElementById('spectralCanvas');
+        const spectralCtx = spectralCanvas.getContext('2d');
+        const decayCanvas = document.getElementById('decayCanvas');
+        const decayCtx = decayCanvas.getContext('2d');
+
+        function resizePlotCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const sWrap = document.getElementById('spectralCanvasWrap');
+            spectralCanvas.width = sWrap.clientWidth * dpr;
+            spectralCanvas.height = sWrap.clientHeight * dpr;
+            spectralCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const dWrap = document.getElementById('decayCanvasWrap');
+            decayCanvas.width = dWrap.clientWidth * dpr;
+            decayCanvas.height = dWrap.clientHeight * dpr;
+            decayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawSpectralCurve() {
+            const wrap = document.getElementById('spectralCanvasWrap');
+            const W = wrap.clientWidth;
+            const H = wrap.clientHeight;
+            spectralCtx.clearRect(0, 0, W, H);
+
+            const padL = 42, padR = 16, padT = 20, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const minWl = 800, maxWl = 1700;
+            const maxAlpha = 3.2; // dB/km ceiling on graph
+
+            const wlToX = (wl) => padL + ((wl - minWl) / (maxWl - minWl)) * plotW;
+            const alphaToY = (a) => padT + plotH - (Math.min(maxAlpha, a) / maxAlpha) * plotH;
+
+            // Highlight Telecom Windows (850 nm, 1310 nm, 1550 nm)
+            const windows = [
+                { wl: 850, label: '1st (850)', color: 'rgba(99, 102, 241, 0.14)' },
+                { wl: 1310, label: '2nd (1310)', color: 'rgba(34, 211, 238, 0.14)' },
+                { wl: 1550, label: '3rd (1550)', color: 'rgba(16, 185, 129, 0.16)' }
+            ];
+            windows.forEach(w => {
+                const cx = wlToX(w.wl);
+                spectralCtx.fillStyle = w.color;
+                spectralCtx.fillRect(cx - 12, padT, 24, plotH);
+                spectralCtx.fillStyle = '#94a3b8';
+                spectralCtx.font = '600 9px Inter, sans-serif';
+                spectralCtx.textAlign = 'center';
+                spectralCtx.fillText(w.label, cx, padT + 10);
+            });
+
+            // Grid lines
+            spectralCtx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+            spectralCtx.lineWidth = 1;
+            spectralCtx.beginPath();
+            spectralCtx.moveTo(padL, padT);
+            spectralCtx.lineTo(padL, padT + plotH);
+            spectralCtx.lineTo(padL + plotW, padT + plotH);
+            spectralCtx.stroke();
+
+            // Dashed Rayleigh 1/lambda^4 baseline curve
+            spectralCtx.save();
+            spectralCtx.strokeStyle = 'rgba(129, 140, 248, 0.55)';
+            spectralCtx.setLineDash([4, 4]);
+            spectralCtx.lineWidth = 1.6;
+            spectralCtx.beginPath();
+            for (let wl = minWl; wl <= maxWl; wl += 10) {
+                const b = computeAttenuationBreakdown(wl, 100);
+                const x = wlToX(wl);
+                const y = alphaToY(b.rayleigh);
+                if (wl === minWl) spectralCtx.moveTo(x, y);
+                else spectralCtx.lineTo(x, y);
+            }
+            spectralCtx.stroke();
+            spectralCtx.restore();
+
+            // Total Spectral Attenuation Curve
+            spectralCtx.strokeStyle = '#22d3ee';
+            spectralCtx.lineWidth = 2.6;
+            spectralCtx.beginPath();
+            for (let wl = minWl; wl <= maxWl; wl += 5) {
+                const b = computeAttenuationBreakdown(wl, state.bendRadius);
+                const x = wlToX(wl);
+                const y = alphaToY(b.total);
+                if (wl === minWl) spectralCtx.moveTo(x, y);
+                else spectralCtx.lineTo(x, y);
+            }
+            spectralCtx.stroke();
+
+            // Annotate 1383 nm OH- Peak
+            const ohX = wlToX(1383);
+            const ohY = alphaToY(computeAttenuationBreakdown(1383, state.bendRadius).total);
+            spectralCtx.fillStyle = '#fb7185';
+            spectralCtx.font = 'bold 9px Inter, sans-serif';
+            spectralCtx.textAlign = 'center';
+            spectralCtx.fillText('OH⁻ Peak', ohX, Math.max(padT + 18, ohY - 6));
+
+            // Live Operating Wavelength Marker
+            const phys = getDerivedPhysics();
+            const curX = wlToX(state.wavelength);
+            const curY = alphaToY(phys.alpha);
+
+            spectralCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            spectralCtx.setLineDash([3, 3]);
+            spectralCtx.beginPath();
+            spectralCtx.moveTo(curX, padT);
+            spectralCtx.lineTo(curX, padT + plotH);
+            spectralCtx.stroke();
+            spectralCtx.setLineDash([]);
+
+            spectralCtx.fillStyle = '#fbbf24';
+            spectralCtx.beginPath();
+            spectralCtx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+            spectralCtx.fill();
+            spectralCtx.strokeStyle = '#0f172a';
+            spectralCtx.lineWidth = 1.5;
+            spectralCtx.stroke();
+
+            // Axes Labels
+            spectralCtx.fillStyle = '#94a3b8';
+            spectralCtx.font = '600 10px JetBrains Mono, monospace';
+            spectralCtx.textAlign = 'right';
+            spectralCtx.fillText('3.0', padL - 5, padT + 8);
+            spectralCtx.fillText('1.5', padL - 5, padT + plotH * 0.53);
+            spectralCtx.fillText('0.0', padL - 5, padT + plotH);
+
+            spectralCtx.textAlign = 'center';
+            spectralCtx.fillText('800', padL + 10, padT + plotH + 15);
+            spectralCtx.fillText('1100', wlToX(1100), padT + plotH + 15);
+            spectralCtx.fillText('1400', wlToX(1400), padT + plotH + 15);
+            spectralCtx.fillText('1700 nm', padL + plotW - 14, padT + plotH + 15);
+        }
+
+        function drawPowerDecayCurve() {
+            const wrap = document.getElementById('decayCanvasWrap');
+            const W = wrap.clientWidth;
+            const H = wrap.clientHeight;
+            decayCtx.clearRect(0, 0, W, H);
+
+            const padL = 44, padR = 18, padT = 20, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const phys = getDerivedPhysics();
+            const L = state.length;
+            const Pin = state.pin;
+
+            // Grid & axes
+            decayCtx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+            decayCtx.lineWidth = 1;
+            decayCtx.beginPath();
+            decayCtx.moveTo(padL, padT);
+            decayCtx.lineTo(padL, padT + plotH);
+            decayCtx.lineTo(padL + plotW, padT + plotH);
+            decayCtx.stroke();
+
+            // Exponential Decay Fill & Curve
+            decayCtx.beginPath();
+            decayCtx.moveTo(padL, padT + plotH);
+            const steps = 60;
+            for (let i = 0; i <= steps; i++) {
+                const frac = i / steps;
+                const z = frac * L;
+                const pz = Pin * Math.pow(10, -(phys.alpha * z) / 10.0);
+                const x = padL + frac * plotW;
+                const y = padT + plotH - (pz / Pin) * plotH;
+                decayCtx.lineTo(x, y);
+            }
+            decayCtx.lineTo(padL + plotW, padT + plotH);
+            decayCtx.closePath();
+            decayCtx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+            decayCtx.fill();
+
+            decayCtx.strokeStyle = '#34d399';
+            decayCtx.lineWidth = 2.6;
+            decayCtx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+                const frac = i / steps;
+                const z = frac * L;
+                const pz = Pin * Math.pow(10, -(phys.alpha * z) / 10.0);
+                const x = padL + frac * plotW;
+                const y = padT + plotH - (pz / Pin) * plotH;
+                if (i === 0) decayCtx.moveTo(x, y);
+                else decayCtx.lineTo(x, y);
+            }
+            decayCtx.stroke();
+
+            // Endpoints Pin (z=0) and Pout (z=L)
+            const endY = padT + plotH - (phys.pout / Pin) * plotH;
+            decayCtx.fillStyle = '#22d3ee';
+            decayCtx.beginPath();
+            decayCtx.arc(padL, padT, 4.5, 0, Math.PI * 2);
+            decayCtx.fill();
+
+            decayCtx.fillStyle = '#fbbf24';
+            decayCtx.beginPath();
+            decayCtx.arc(padL + plotW, endY, 5, 0, Math.PI * 2);
+            decayCtx.fill();
+
+            // Endpoint Labels
+            decayCtx.fillStyle = '#67e8f9';
+            decayCtx.font = 'bold 10px JetBrains Mono, monospace';
+            decayCtx.textAlign = 'left';
+            decayCtx.fillText(`P_in=${Pin.toFixed(1)}mW`, padL + 6, padT + 11);
+
+            decayCtx.fillStyle = '#fde047';
+            decayCtx.textAlign = 'right';
+            decayCtx.fillText(`P_out=${phys.pout.toFixed(2)}mW`, padL + plotW - 4, Math.max(padT + 22, endY - 7));
+
+            // Axis ticks
+            decayCtx.fillStyle = '#94a3b8';
+            decayCtx.font = '600 10px JetBrains Mono, monospace';
+            decayCtx.textAlign = 'right';
+            decayCtx.fillText('100%', padL - 5, padT + 8);
+            decayCtx.fillText('50%', padL - 5, padT + plotH * 0.53);
+            decayCtx.fillText('0%', padL - 5, padT + plotH);
+
+            decayCtx.textAlign = 'center';
+            decayCtx.fillText('0 km', padL + 10, padT + plotH + 15);
+            decayCtx.fillText(`${(L / 2).toFixed(0)} km`, padL + plotW / 2, padT + plotH + 15);
+            decayCtx.fillText(`${L} km`, padL + plotW - 10, padT + plotH + 15);
+        }
+
+        /**
+         * ============================================================================
+         * TELEMETRY & UI SYNCHRONIZATION
+         * ============================================================================
+         */
+        function updateDashboardUI() {
+            const phys = getDerivedPhysics();
+
+            // Update Sliders' Text Labels
+            document.getElementById('labelWavelength').textContent = `${state.wavelength} nm`;
+            document.getElementById('labelLength').textContent = `${state.length} km`;
+            document.getElementById('labelPin').textContent = `${state.pin.toFixed(1)} mW`;
+            document.getElementById('labelBend').textContent = state.bendRadius >= 95
+                ? `${state.bendRadius} mm (Straight)`
+                : `${state.bendRadius} mm (Bent)`;
+
+            // Update HUD inside 3D Viewport
+            document.getElementById('hudPin').textContent = `${state.pin.toFixed(2)} mW`;
+            document.getElementById('hudPout').textContent = `${phys.pout.toFixed(2)} mW`;
+
+            let winNote = "Standard Silica Transmission Region";
+            let winBadge = "Standard Band";
+            let winBadgeClass = "text-[11px] font-semibold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30";
+
+            if (Math.abs(state.wavelength - 850) <= 20) {
+                winNote = "1st Telecom Window (850 nm — Higher Rayleigh Scattering)";
+                winBadge = "1st Window (850 nm)";
+            } else if (Math.abs(state.wavelength - 1310) <= 20) {
+                winNote = "2nd Telecom Window (1310 nm — Zero Material Dispersion)";
+                winBadge = "2nd Window (1310 nm)";
+            } else if (Math.abs(state.wavelength - 1383) <= 18) {
+                winNote = "ALERT: 1383 nm OH⁻ Hydroxyl Water Absorption Peak!";
+                winBadge = "OH⁻ Water Peak!";
+                winBadgeClass = "text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40";
+            } else if (Math.abs(state.wavelength - 1550) <= 25) {
+                winNote = "3rd Telecom Window (1550 nm — Global Minimum Loss ~0.2 dB/km)";
+                winBadge = "C-Band Minimum Loss";
+                winBadgeClass = "text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+            } else if (state.wavelength > 1620) {
+                winNote = "Infrared Multi-Phonon Silica Absorption Tail (>1620 nm)";
+                winBadge = "IR Absorption Tail";
+                winBadgeClass = "text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40";
+            }
+
+            if (state.bendRadius < 35) {
+                winNote = `Tight Bend (R = ${state.bendRadius} mm): Severe Macrobending Radiation Loss!`;
+            }
+
+            document.getElementById('hudMechanismNote').textContent = winNote;
+            const winInd = document.getElementById('windowIndicator');
+            winInd.textContent = winBadge;
+            winInd.className = winBadgeClass;
+
+            // Update Telemetry Cards & Chart Badges
+            document.getElementById('metricAlpha').textContent = `${phys.alpha.toFixed(2)} dB/km`;
+            document.getElementById('metricTotalLoss').textContent = `${phys.totalLossDb.toFixed(2)} dB`;
+            document.getElementById('metricPout').textContent = `${phys.pout.toFixed(2)} mW`;
+            document.getElementById('metricEff').textContent = `${(phys.transmission * 100).toFixed(1)}%`;
+
+            document.getElementById('badgeSpectralAlpha').textContent = `${phys.alpha.toFixed(2)} dB/km`;
+            document.getElementById('badgeEfficiency').textContent = `${(phys.transmission * 100).toFixed(1)}% Transmitted`;
+        }
+
+        function setMechanism(newMech) {
+            state.mechanism = newMech;
+            const info = MECHANISM_INFO[newMech];
+
+            document.querySelectorAll('.mech-tab').forEach(tab => {
+                const isSelected = tab.dataset.mech === newMech;
+                tab.className = isSelected
+                    ? "mech-tab active text-left p-3 rounded-xl border transition-all bg-cyan-500/20 border-cyan-400 shadow-lg shadow-cyan-500/10"
+                    : "mech-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-slate-600";
+            });
+
+            document.querySelector('#stageTitle span:last-child').textContent = info.stageTitle;
+
+            const mechTag = document.getElementById('mechTag');
+            mechTag.textContent = info.tag;
+            mechTag.className = `text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded ${info.tagClass}`;
+
+            document.getElementById('mechFormula').textContent = info.formula;
+            document.getElementById('mechHeading').textContent = info.heading;
+            document.getElementById('mechDescription').innerHTML = info.desc;
+            document.getElementById('mechBullets').innerHTML = info.bullets.map(b => `
+                <li class="flex items-start gap-2">
+                    <span class="text-cyan-400 font-bold">•</span>
+                    <span>${b}</span>
+                </li>
+            `).join('');
+
+            // Automatically demonstrate bend curvature when selecting Bending tab if fiber was completely straight
+            if (newMech === 'bending' && state.bendRadius > 45) {
+                state.bendRadius = 24;
+                document.getElementById('sliderBend').value = 24;
+            }
+            // Automatically demonstrate OH- water absorption when selecting Absorption tab if at 1550 nm
+            if (newMech === 'absorption' && state.wavelength === 1550) {
+                state.wavelength = 1383;
+                document.getElementById('sliderWavelength').value = 1383;
+            }
+            // Automatically demonstrate 1/lambda^4 scattering at 850 nm when selecting Rayleigh tab
+            if (newMech === 'rayleigh' && state.wavelength === 1550) {
+                state.wavelength = 850;
+                document.getElementById('sliderWavelength').value = 850;
+            }
+
+            updateDashboardUI();
+            rebuildFiber3D();
+        }
+
+        function initControls() {
+            document.querySelectorAll('.mech-tab').forEach(tab => {
+                tab.addEventListener('click', () => setMechanism(tab.dataset.mech));
+            });
+
+            // Telecom Window Quick Presets
+            document.querySelectorAll('.wl-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.wavelength = parseInt(btn.dataset.wl, 10);
+                    document.getElementById('sliderWavelength').value = state.wavelength;
+                    updateDashboardUI();
+                    rebuildFiber3D();
+                });
+            });
+
+            // Sliders
+            document.getElementById('sliderWavelength').addEventListener('input', (e) => {
+                state.wavelength = parseInt(e.target.value, 10);
+                updateDashboardUI();
+                rebuildFiber3D();
+            });
+
+            document.getElementById('sliderLength').addEventListener('input', (e) => {
+                state.length = parseInt(e.target.value, 10);
+                updateDashboardUI();
+            });
+
+            document.getElementById('sliderPin').addEventListener('input', (e) => {
+                state.pin = parseFloat(e.target.value);
+                updateDashboardUI();
+            });
+
+            document.getElementById('sliderBend').addEventListener('input', (e) => {
+                state.bendRadius = parseInt(e.target.value, 10);
+                updateDashboardUI();
+                rebuildFiber3D();
+            });
+
+            // Cutaway toggle
+            const btnCut = document.getElementById('btnCutaway');
+            btnCut.addEventListener('click', () => {
+                state.cutaway = !state.cutaway;
+                btnCut.textContent = state.cutaway ? "Cutaway: ON" : "Cutaway: OFF";
+                rebuildFiber3D();
+            });
+
+            // Play / Pause
+            const btnPlay = document.getElementById('btnPlayPause');
+            btnPlay.addEventListener('click', () => {
+                state.isPlaying = !state.isPlaying;
+                document.getElementById('playIcon').textContent = state.isPlaying ? '❚❚' : '▶';
+                document.getElementById('playText').textContent = state.isPlaying ? 'Pause' : 'Play';
+            });
+
+            // Reset 3D view
+            document.getElementById('btnResetView').addEventListener('click', () => {
+                targetRot = { x: 0.22, y: -0.25 };
+                targetZoom = 9.0;
+            });
+        }
+
+        /**
+         * ============================================================================
+         * MAIN ANIMATION LOOP
+         * ============================================================================
+         */
+        let lastTs = 0;
+
+        function animate(ts) {
+            requestAnimationFrame(animate);
+            const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+            lastTs = ts;
+
+            if (state.isPlaying) {
+                state.time += dt;
+            }
+
+            if (fiberRoot && renderer && scene && camera) {
+                currentRot.x += (targetRot.x - currentRot.x) * 0.1;
+                currentRot.y += (targetRot.y - currentRot.y) * 0.1;
+                currentZoom += (targetZoom - currentZoom) * 0.1;
+
+                fiberRoot.rotation.x = currentRot.x;
+                fiberRoot.rotation.y = currentRot.y + Math.sin(state.time * 0.35) * 0.03;
+                camera.position.z = currentZoom;
+
+                const phys = getDerivedPhysics();
+                // Visual attenuation factor along the 3D waveguide (clamped so residual signal stays visible even at extreme dB loss)
+                const visualFloor = 0.14;
+                const visualRatio = visualFloor + (1 - visualFloor) * phys.transmission;
+
+                // 1. Animate Guided Photon Wave-Packets shrinking/dimming exponentially from z=0 to z=L
+                photonPackets.forEach(pkt => {
+                    const u = (state.time * 0.34 + pkt.offset) % 1;
+                    const pt = pkt.curve.getPointAt(u);
+                    pkt.group.position.copy(pt);
+
+                    // Beer-Lambert progressive decay along normalized fiber length u
+                    const localPowerFrac = Math.pow(visualRatio, u);
+                    const scale = 0.32 + 0.85 * Math.sqrt(localPowerFrac);
+                    pkt.group.scale.setScalar(scale);
+                    pkt.halo.material.opacity = 0.12 + 0.55 * localPowerFrac;
+                });
+
+                // 2. Animate Rayleigh Scattered Photons shooting radially into the cladding
+                const rayleighBoost = Math.min(2.2, phys.breakdown.rayleigh / 0.45);
+                scatteredParticles.forEach(sp => {
+                    const cycle = (state.time * 0.75 * Math.max(0.6, rayleighBoost) + sp.phase) % 1;
+                    const dist = cycle * 1.35;
+                    sp.mesh.position.set(
+                        sp.origin.x + sp.dir.x * dist,
+                        sp.origin.y + sp.dir.y * dist,
+                        sp.origin.z + sp.dir.z * dist
+                    );
+                    sp.mesh.material.opacity = (1 - cycle) * Math.min(0.95, 0.35 + rayleighBoost * 0.35);
+                    sp.mesh.scale.setScalar(0.6 + rayleighBoost * 0.35);
+                });
+
+                // 3. Animate Absorption Thermal Vibration Nodes (pulsing when OH- or IR absorption is active)
+                const absorbBoost = Math.min(2.4, phys.breakdown.absorption / 0.25);
+                thermalNodes.forEach(tn => {
+                    const pulse = 0.5 + 0.5 * Math.sin(state.time * 7.5 + tn.phase);
+                    const s = (0.55 + pulse * 0.65) * Math.min(1.6, 0.6 + absorbBoost * 0.45);
+                    tn.mesh.scale.setScalar(s);
+                    tn.mesh.material.opacity = Math.min(0.95, 0.25 + absorbBoost * 0.35 * pulse);
+                });
+
+                // 4. Animate Macrobending Leakage Photons escaping outside the core
+                bendLeakRays.forEach(lr => {
+                    const u = (state.time * 0.85 + lr.phase) % 1;
+                    const pt = lr.curve.getPointAt(u);
+                    lr.mesh.position.copy(pt);
+                    lr.mesh.scale.setScalar(1 - u * 0.5);
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            drawSpectralCurve();
+            drawPowerDecayCurve();
+        }
+
+        function onResize() {
+            const container = document.getElementById('threeViewport');
+            if (container && renderer && camera) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            resizePlotCanvases();
+        }
+
+        window.addEventListener('resize', onResize);
+
+        window.onload = function () {
+            initThree();
+            resizePlotCanvases();
+            initControls();
+            updateDashboardUI();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

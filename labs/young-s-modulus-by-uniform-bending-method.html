@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Young's Modulus by Uniform Bending Method | Dr. Keshavamurthy K, DSCE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #060a13;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .lab-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(8, 13, 25, 0.98) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.9);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 7px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #060a13;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.16);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#060a13] text-slate-200">
+
+    <!-- Top Academic Banner & Header -->
+    <header class="bg-[#0a101f]/95 backdrop-blur-md border-b border-amber-500/25 sticky top-0 z-30 shadow-xl">
+        <div class="bg-gradient-to-r from-slate-950 via-amber-950/75 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
+            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-yellow-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0 border border-white/20">
+                    <!-- Uniform Bending Beam Arch Icon -->
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M3 16 Q12 8 21 16" />
+                        <path stroke-linecap="round" d="M7 13 L7 19 M17 13 L17 19" />
+                        <circle cx="12" cy="10" r="1.5" fill="currentColor" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                            Elasticity &amp; Mechanics Lab • Y = (3 M g a l²) / (2 b d³ e)
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Young's Modulus of Wooden Scale Bar by Uniform Bending &amp; Centimetre Travelling Microscope
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Attribution Badge -->
+            <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
+                        Created by
+                    </p>
+                    <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Top Control Deck: Wood Specimen & Geometry, Slotted Masses, and Travelling Microscope Elevation Screw -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+            <!-- Panel 1: Wooden Scale Bar Specimen & Dimensions (l, a, b, d) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-amber-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        1. Wooden Bar Specimen &amp; Geometry
+                    </h2>
+                    <span id="specimenBadge" class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">
+                        Teak Wood (Y = 1.15×10¹⁰ N/m²)
+                    </span>
+                </div>
+
+                <!-- Wood Type Selector -->
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button data-wood="teak" class="wood-btn active py-1.5 px-1 rounded-xl bg-amber-500/25 border-2 border-amber-400 text-white font-extrabold text-[11px] transition text-center shadow-md shadow-amber-500/15">
+                        <div>Teak Wood</div>
+                        <div class="text-[9.5px] text-amber-300">1.15×10¹⁰</div>
+                    </button>
+                    <button data-wood="rosewood" class="wood-btn py-1.5 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center">
+                        <div>Rosewood</div>
+                        <div class="text-[9.5px] text-slate-400">1.35×10¹⁰</div>
+                    </button>
+                    <button data-wood="pine" class="wood-btn py-1.5 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center">
+                        <div>Pine Wood</div>
+                        <div class="text-[9.5px] text-slate-400">0.90×10¹⁰</div>
+                    </button>
+                    <button data-wood="unknown" class="wood-btn py-1.5 px-1 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 border border-fuchsia-500/50 text-fuchsia-200 font-extrabold text-[11px] transition text-center">
+                        <div>Unknown</div>
+                        <div class="text-[9.5px] text-fuchsia-300">Y = ? N/m²</div>
+                    </button>
+                </div>
+
+                <!-- Span l, Overhang a, Breadth b, Thickness d Sliders -->
+                <div class="grid grid-cols-2 gap-2 bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-[11px]">
+                    <div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400 font-semibold">Knife Span (l):</span>
+                            <span id="spanLVal" class="font-mono-tech text-amber-300 font-bold">60.0 cm</span>
+                        </div>
+                        <input id="spanLSlider" type="range" min="50.0" max="80.0" step="2.0" value="60.0" class="w-full mt-1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400 font-semibold">Overhang (a):</span>
+                            <span id="overhangAVal" class="font-mono-tech text-cyan-300 font-bold">15.0 cm</span>
+                        </div>
+                        <input id="overhangASlider" type="range" min="10.0" max="20.0" step="1.0" value="15.0" class="w-full mt-1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400 font-semibold">Breadth (b):</span>
+                            <span id="breadthBVal" class="font-mono-tech text-emerald-300 font-bold">2.50 cm</span>
+                        </div>
+                        <input id="breadthBSlider" type="range" min="2.00" max="3.50" step="0.10" value="2.50" class="w-full mt-1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400 font-semibold">Thickness (d):</span>
+                            <span id="thicknessDVal" class="font-mono-tech text-rose-300 font-bold">0.50 cm</span>
+                        </div>
+                        <input id="thicknessDSlider" type="range" min="0.40" max="0.80" step="0.02" value="0.50" class="w-full mt-1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Slotted Brass Weights per Hanger (m) & Loading/Unloading Cycle -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-t-2 border-t-cyan-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                        2. Equal Slotted Loads (m on each end)
+                    </h2>
+                    <span id="cycleModeBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 font-bold">
+                        Mode: Loading ↑
+                    </span>
+                </div>
+
+                <!-- Slotted Mass Selector (0 g to 250 g in 50 g steps) -->
+                <div class="grid grid-cols-6 gap-1 font-mono-tech text-[11px]">
+                    <button data-mass="0" class="mass-btn active py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition">0g</button>
+                    <button data-mass="50" class="mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">50g</button>
+                    <button data-mass="100" class="mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">100g</button>
+                    <button data-mass="150" class="mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">150g</button>
+                    <button data-mass="200" class="mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">200g</button>
+                    <button data-mass="250" class="mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">250g</button>
+                </div>
+
+                <!-- Live Central Elevation & Bending Moment Telemetry -->
+                <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 font-mono-tech text-[11px] space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Load on Each Hanger (m):</span>
+                        <span id="massReadoutText" class="text-amber-300 font-bold">0 g (0.000 kg)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Uniform Bending Moment (M=mga):</span>
+                        <span id="momentReadoutText" class="text-cyan-300 font-bold">0.000 N·m</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-800 pt-1">
+                        <span class="text-emerald-300 font-bold">True Midpoint Elevation (e):</span>
+                        <span id="trueElevationText" class="text-emerald-300 font-extrabold">0.00 cm (0.00 mm)</span>
+                    </div>
+                </div>
+
+                <!-- Loading / Unloading Cycle & Bending Overlay Toggle -->
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                    <button id="btnToggleCycle" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-200 font-bold transition">
+                        Switch to Unloading ↓
+                    </button>
+                    <button id="btnToggleStressOverlay" class="py-1.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-extrabold transition">
+                        ✓ Bending Arc &amp; Stress
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 3: Travelling Microscope Vertical Screw (cm) & Vernier Readout -->
+            <div class="lg:col-span-3 lab-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2 border-t-2 border-t-emerald-400">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        3. Microscope Screw (cm)
+                    </h2>
+                    <span class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold">
+                        LC = 0.01 cm
+                    </span>
+                </div>
+
+                <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="text-slate-300 font-semibold">Vertical Pos (y):</span>
+                        <span id="scopePosReadout" class="font-mono-tech font-extrabold text-amber-300 text-xs">10.00 cm</span>
+                    </div>
+                    <input id="scopeElevSlider" type="range" min="9.50" max="12.50" step="0.01" value="10.00" class="w-full">
+                    <div class="grid grid-cols-4 gap-1 font-mono-tech text-[10.5px]">
+                        <button id="btnScopeMinus05" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700">-0.05</button>
+                        <button id="btnScopeMinus01" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold border border-slate-700">-0.01</button>
+                        <button id="btnScopePlus01" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold border border-slate-700">+0.01</button>
+                        <button id="btnScopePlus05" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700">+0.05</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                    <button id="btnAutoAlignPin" class="py-1.5 px-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-extrabold transition">
+                        🎯 Auto-Align Pin
+                    </button>
+                    <button id="btnRecordReading" class="py-1.5 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition shadow">
+                        Record (cm)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Stage: 3D Uniform Bending Apparatus (Left) + Dual Synchronized 2D Eyepiece & Centimetre Vernier Scale (Right) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- Left 6 Columns: Three.js 3D Uniform Bending Apparatus & Vertical Travelling Microscope -->
+            <div class="lg:col-span-6 lab-panel rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white">
+                            3D Uniform Bending Wooden Bar &amp; Travelling Microscope
+                        </h2>
+                    </div>
+
+                    <!-- 4 Camera Presets -->
+                    <div class="flex flex-wrap items-center gap-1 text-[10.5px]">
+                        <button data-cam="overview" class="cam-btn px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition">
+                            Overview
+                        </button>
+                        <button data-cam="sidebend" class="cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Bending Arc
+                        </button>
+                        <button data-cam="pinzoom" class="cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Pin &amp; Scope
+                        </button>
+                        <button data-cam="knifeedge" class="cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                            Knife-Edge
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-[465px] sm:h-[515px] bg-[#050811]">
+                    <div id="threeBendingContainer" class="w-full h-full"></div>
+
+                    <!-- Top-Left Uniform Bending Physics HUD -->
+                    <div class="pointer-events-none absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 font-mono-tech text-[11px] space-y-0.5 shadow-lg max-w-[285px]">
+                        <div class="text-amber-300 font-bold" id="hudWoodTitle">Teak Scale Bar (100 cm × b × d)</div>
+                        <div class="text-slate-300">Inertia I = bd³/12: <span id="hudInertiaVal" class="text-cyan-300 font-bold">2.604×10⁻¹⁰ m⁴</span></div>
+                        <div class="text-slate-300">Radius of Curvature R: <span id="hudRadiusRVal" class="text-emerald-300 font-bold">∞ (Flat)</span></div>
+                        <div class="text-slate-400 text-[10px]">Top: Compression • Bottom: Tension</div>
+                    </div>
+
+                    <!-- Prominent Creator Attribution Plaque inside 3D Viewport -->
+                    <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-md border border-amber-400/60 rounded-lg px-3.5 py-1 text-center shadow-lg">
+                        <span class="text-[11px] sm:text-xs font-extrabold text-amber-300 tracking-wide">
+                            Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 6 Columns: Synchronized 2D Travelling Microscope Eyepiece & Vertical Centimetre Vernier Scale -->
+            <div class="lg:col-span-6 flex flex-col gap-4">
+
+                <!-- View A: Travelling Microscope Eyepiece View with Inverted/Sharp Pin Tip & Cross-Wire -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Travelling Microscope Eyepiece View &amp; Pin Tip Alignment
+                        </h3>
+                        <span id="eyepieceAlignBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
+                            Aligned (Δy = 0.00 cm)
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[225px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="eyepiecePinCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- View B: Magnified Centimetre Vernier Scale (1 MSD = 0.5 cm, 50 VSD, LC = 0.01 cm) -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                            Centimetre Vernier Scale (1 MSD = 0.5 cm • 50 VSD • LC = 0.01 cm)
+                        </h3>
+                        <span id="vernierLiveBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">
+                            y = 10.00 cm
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[215px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="cmVernierCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Section: Observation Table & Y Calculation (Left) + Elevation e vs. Load m Graph & Curriculum (Right) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Observation Table & Young's Modulus Calculation (7 Columns) -->
+            <div class="lg:col-span-7 lab-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                            Uniform Bending Observation Table (Readings in cm)
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            1 MSD = 0.5 cm • 50 VSD • LC = 0.01 cm • Step Mass M = 150 g (0.150 kg) for e = R(m+150) − R(m)
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btnAutoRunFullCycle" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition shadow">
+                            ⚡ Auto-Run 0–250 g Cycle
+                        </button>
+                        <button id="btnClearBendingTable" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-[11px] font-bold transition">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse font-mono-tech text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-[10px] uppercase text-slate-400">
+                                <th class="py-2 px-1.5">Load m (g)</th>
+                                <th class="py-2 px-1.5 text-cyan-300">Loading R₁ (cm)</th>
+                                <th class="py-2 px-1.5 text-emerald-300">Unloading R₂ (cm)</th>
+                                <th class="py-2 px-1.5 text-white">Mean R (cm)</th>
+                                <th class="py-2 px-1.5 text-amber-300">Elev. e for M=150g (cm)</th>
+                                <th class="py-2 px-1.5 text-sky-300">Y (×10¹⁰ N/m²)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bendingTableBody" class="divide-y divide-slate-800/80 text-[11px]">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Final Calculated Young's Modulus Banner -->
+                <div class="bg-gradient-to-r from-amber-950/45 via-slate-900 to-emerald-950/45 border border-amber-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono-tech text-xs">
+                    <div>
+                        <span class="text-slate-400">Experimental Young's Modulus (Y) of Wooden Bar:</span>
+                        <div id="finalYoungResultText" class="text-amber-300 font-extrabold text-sm mt-0.5">
+                            Record Loading &amp; Unloading readings (or click "Auto-Run 0–250 g Cycle")
+                        </div>
+                    </div>
+                    <div id="finalYoungErrorBadge" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-emerald-300 font-bold text-[11px]">
+                        Y = (3 M g a l²) / (2 b d³ e)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: Elevation e (cm) vs. Load m (g) Linear Graph & Curriculum Tabs -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- Graph: Elevation e (cm) vs. Mass m (g) -->
+                <div class="lab-panel rounded-2xl p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Graph: Midpoint Elevation Δy (cm) vs. Load m (g)
+                        </h3>
+                        <span id="graphSlopeBadge" class="font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">
+                            Hookean Linear Plot
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[185px] rounded-xl overflow-hidden border border-slate-800 bg-[#050811]">
+                        <canvas id="elevationPlotCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Engineering Curriculum & Viva-Voce Modules -->
+                <div class="lab-panel rounded-2xl p-3.5 flex flex-col gap-2.5">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button data-tab="0" class="theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition">
+                            01 • Uniform Bending Theory
+                        </button>
+                        <button data-tab="1" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            02 • cm Vernier Least Count
+                        </button>
+                        <button data-tab="2" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            03 • Derivation of Y Formula
+                        </button>
+                        <button data-tab="3" class="theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition">
+                            04 • Viva-Voce Questions
+                        </button>
+                    </div>
+                    <div id="theoryContentBox" class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-[11.5px] text-slate-200 space-y-1.5 leading-relaxed min-h-[155px]">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
+        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * YOUNG'S MODULUS OF WOODEN SCALE BAR BY UNIFORM BENDING METHOD
+         * Travelling Microscope Calibrated in Centimetres (1 MSD = 0.5 cm, 50 VSD, LC = 0.01 cm)
+         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         * ============================================================================
+         */
+
+        const GRAVITY_G = 9.80; // m/s^2
+
+        const WOOD_SPECIMENS = {
+            teak: {
+                name: 'Teak Wood',
+                trueY: 1.15e10, // N/m^2
+                colorHex: 0xb45309,
+                grainHex: 0x78350f
+            },
+            rosewood: {
+                name: 'Rosewood (Sheesham)',
+                trueY: 1.35e10, // N/m^2
+                colorHex: 0x7c2d12,
+                grainHex: 0x451a03
+            },
+            pine: {
+                name: 'Pine Wood',
+                trueY: 0.90e10, // N/m^2
+                colorHex: 0xd97706,
+                grainHex: 0x92400e
+            },
+            unknown: {
+                name: 'Unknown Wooden Scale Bar',
+                trueY: 1.05e10, // Secret value randomized when selected
+                colorHex: 0x9a3412,
+                grainHex: 0x431407
+            }
+        };
+
+        const UNKNOWN_WOOD_POOL = [0.95e10, 1.05e10, 1.25e10, 1.40e10];
+
+        const THEORY_MODULES = [
+            {
+                title: '01 • Principle of Uniform Bending (Constant Bending Moment)',
+                html: `
+                    <p><strong class="text-amber-300">Why is it called Uniform Bending?</strong> When a rectangular wooden bar rests symmetrically on two knife edges separated by span <span class="font-mono-tech">l</span> and carries two equal weights <span class="font-mono-tech">mg</span> at equal overhangs <span class="font-mono-tech">a</span>, the bending moment at every cross-section between the two supports is strictly constant:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-cyan-300 font-bold">
+                        M = m · g · a = Constant  ⟹  Radius of Curvature R = (Y · I) / (m · g · a) = Constant
+                    </p>
+                    <p>Because <span class="font-mono-tech">R</span> is uniform, the wooden scale bar bends into a <strong>circular arc</strong> arching upward between the knife edges.</p>
+                `
+            },
+            {
+                title: '02 • Centimetre Vernier Scale Least Count (1 MSD = 0.5 cm, 50 VSD)',
+                html: `
+                    <p><strong class="text-sky-300">Least Count Calculation:</strong> On the vertical column of the Travelling Microscope calibrated in centimetres:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-amber-300 font-bold">
+                        1 MSD = 0.5 cm &nbsp;|&nbsp; Number of Vernier Divisions (N) = 50 &nbsp;⟹&nbsp; LC = 0.5 cm / 50 = 0.01 cm
+                    </p>
+                    <p><strong class="text-emerald-300">Reading Formula:</strong> <span class="font-mono-tech">Total Reading (cm) = MSR + (VSC × 0.01 cm)</span>, where <span class="font-mono-tech">MSR</span> is the Main Scale reading (in multiples of 0.5 cm) immediately below the 0th mark of the Vernier scale.</p>
+                `
+            },
+            {
+                title: '03 • Derivation of Young’s Modulus Formula Y = (3 M g a l²) / (2 b d³ e)',
+                html: `
+                    <p>By intersecting chords of a circle of radius <span class="font-mono-tech">R</span>, the central upward elevation <span class="font-mono-tech">e</span> over span <span class="font-mono-tech">l</span> satisfies <span class="font-mono-tech">(l/2)² = e(2R − e) ≈ 2Re</span>, so <span class="font-mono-tech">e = l² / (8R)</span>.</p>
+                    <p>Substituting <span class="font-mono-tech">R = YI / (Mga)</span> and rectangular geometric moment of inertia <span class="font-mono-tech">I = b d³ / 12</span> yields:</p>
+                    <p class="font-mono-tech text-center py-1 bg-slate-900 rounded border border-slate-800 text-amber-300 font-bold">
+                        e = (M g a l²) / (8 Y I) = (3 M g a l²) / (2 Y b d³) &nbsp;⟹&nbsp; Y = (3 M g a l²) / (2 b d³ e)
+                    </p>
+                `
+            },
+            {
+                title: '04 • Engineering Lab Viva-Voce Questions & Answers',
+                html: `
+                    <p><strong class="text-amber-300">Q1: Why is thickness (d) measured with a screw gauge/micrometer at several places?</strong><br>
+                    <span class="text-slate-300">A: Because Y is inversely proportional to d³; even a small error in thickness d gets magnified threefold in Y.</span></p>
+                    <p><strong class="text-cyan-300">Q2: Why do we record both Loading and Unloading readings?</strong><br>
+                    <span class="text-slate-300">A: Averaging Loading and Unloading readings eliminates elastic hysteresis (elastic after-effect) in the wooden fibers.</span></p>
+                `
+            }
+        ];
+
+        // Lab Simulation State
+        const labState = {
+            woodKey: 'teak',
+            trueY: 1.15e10,          // N/m^2
+            spanLCm: 60.0,           // Span between knife edges l (cm)
+            overhangACm: 15.0,       // Overhang distance a outside knife edges (cm)
+            breadthBCm: 2.50,        // Bar breadth b (cm)
+            thicknessDCm: 0.50,      // Bar thickness d (cm)
+            massPerHangerG: 0,       // Slotted mass m on each hanger (g: 0, 50, 100, 150, 200, 250)
+            cycleMode: 'loading',    // 'loading' | 'unloading'
+            basePinPosCm: 10.00,     // Initial microscope reading at m = 0 g (cm)
+            scopePosCm: 10.00,       // Current vertical position of travelling microscope cross-wire (cm)
+            showStressOverlay: true,
+            records: {}              // Map: mass (0..250) -> { loadingCm: number|null, unloadingCm: number|null }
+        };
+
+        /**
+         * Compute Geometric Moment of Inertia I = (b * d^3) / 12 in m^4
+         */
+        function getInertiaM4() {
+            const bM = labState.breadthBCm * 0.01;
+            const dM = labState.thicknessDCm * 0.01;
+            return (bM * Math.pow(dM, 3)) / 12.0;
+        }
+
+        /**
+         * Compute true upward central elevation e (in cm) for mass m (in grams):
+         * e = (3 * m * g * a * l^2) / (2 * Y * b * d^3)
+         */
+        function getTrueElevationCm(massGrams) {
+            if (massGrams <= 0) return 0;
+            const mKg = massGrams * 0.001;
+            const aM = labState.overhangACm * 0.01;
+            const lM = labState.spanLCm * 0.01;
+            const bM = labState.breadthBCm * 0.01;
+            const dM = labState.thicknessDCm * 0.01;
+
+            const eMeters = (3.0 * mKg * GRAVITY_G * aM * lM * lM) / (2.0 * labState.trueY * bM * Math.pow(dM, 3));
+            return eMeters * 100.0; // Convert metres to centimetres
+        }
+
+        /**
+         * Current vertical height of the pin tip on the centimetre scale (cm)
+         */
+        function getCurrentPinPosCm() {
+            return labState.basePinPosCm + getTrueElevationCm(labState.massPerHangerG);
+        }
+
+        /**
+         * Decompose a centimetre reading into Main Scale Reading (1 MSD = 0.5 cm) and
+         * 50-division Vernier Scale Coincidence (VSC = 0..49, LC = 0.5 cm / 50 = 0.01 cm)
+         */
+        function decomposeCmVernier(posCm) {
+            const totalHundredths = Math.round(posCm * 100);
+            const cleanTotalCm = totalHundredths / 100;
+            // Each 1 MSD = 0.5 cm = 50 hundredths of a cm
+            const msrHalfSteps = Math.floor(totalHundredths / 50);
+            const msrCm = msrHalfSteps * 0.5;
+            const vscDivisions = totalHundredths - msrHalfSteps * 50; // 0 to 49
+            return {
+                totalCm: cleanTotalCm,
+                msrCm,
+                vscDivisions,
+                vernierAddCm: vscDivisions * 0.01
+            };
+        }
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D UNIFORM BENDING APPARATUS & VERTICAL TRAVELLING MICROSCOPE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls;
+        let beamMesh, beamGeometry, leftKnifeGroup, rightKnifeGroup;
+        let leftHangerGroup, rightHangerGroup, leftWeightsGroup, rightWeightsGroup;
+        let centerPinGroup, scopeCarriageGroup, forceArrowsGroup, neutralAxisLine;
+
+        function initThreeUniformBending() {
+            const container = document.getElementById('threeBendingContainer');
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 495;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050811);
+            scene.fog = new THREE.FogExp2(0x050811, 0.016);
+
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 150);
+            camera.position.set(0.5, 4.8, 10.6);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.target.set(0, 2.2, 0);
+            controls.minDistance = 2.0;
+            controls.maxDistance = 24.0;
+
+            // Studio Engineering Lab Lighting
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+            const keyLight = new THREE.DirectionalLight(0xf8fafc, 0.95);
+            keyLight.position.set(6, 12, 9);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.PointLight(0x38bdf8, 0.5, 22);
+            rimLight.position.set(-7, 6, -5);
+            scene.add(rimLight);
+
+            // Lab Table
+            const table = new THREE.Mesh(
+                new THREE.BoxGeometry(15.5, 0.36, 7.8),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.35, roughness: 0.65 })
+            );
+            table.position.y = -0.18;
+            table.receiveShadow = true;
+            scene.add(table);
+
+            const grid = new THREE.GridHelper(32, 32, 0x1e293b, 0x0b1120);
+            grid.position.y = -0.37;
+            scene.add(grid);
+
+            build3DAcademicPlaque();
+            buildKnifeEdgeStands();
+            buildDeformableWoodenScaleBar();
+            buildSlottedWeightHangers();
+            buildVerticalTravellingMicroscope();
+            buildForceAndMomentArrows();
+
+            update3DApparatusGeometry();
+
+            window.addEventListener('resize', () => {
+                if (!container || !renderer || !camera) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+        }
+
+        function build3DAcademicPlaque() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, 1024, 128);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(6, 6, 1012, 116);
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 34px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 76);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const plaque = new THREE.Mesh(
+                new THREE.BoxGeometry(7.2, 0.50, 0.12),
+                new THREE.MeshBasicMaterial({ map: tex })
+            );
+            plaque.position.set(0, 0.26, 3.75);
+            scene.add(plaque);
+        }
+
+        /**
+         * Build Left and Right Rigid Knife-Edge Support Stands
+         */
+        function buildKnifeEdgeStands() {
+            const standMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.3 });
+            const wedgeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 });
+
+            function createSingleStand() {
+                const g = new THREE.Group();
+                const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.24, 1.4), standMat);
+                base.position.y = 0.12;
+                g.add(base);
+
+                const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.25, 20), standMat);
+                pillar.position.y = 1.35;
+                g.add(pillar);
+
+                // Sharp Triangular Knife-Edge Prism at top y = 2.60
+                const prism = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.9, 3), wedgeMat);
+                prism.rotation.x = Math.PI / 2;
+                prism.rotation.y = Math.PI / 2;
+                prism.position.y = 2.52;
+                g.add(prism);
+
+                return g;
+            }
+
+            leftKnifeGroup = createSingleStand();
+            rightKnifeGroup = createSingleStand();
+            scene.add(leftKnifeGroup);
+            scene.add(rightKnifeGroup);
+        }
+
+        /**
+         * Build High-Segment Deformable Wooden Scale Bar (100 cm length) + Midpoint Pin + Neutral Axis Line
+         */
+        function buildDeformableWoodenScaleBar() {
+            // 100 cm wooden scale bar mapped to 10.0 world units (1 world unit = 10 cm)
+            beamGeometry = new THREE.BoxGeometry(10.0, 0.14, 0.65, 80, 4, 2);
+            // Store original rest coordinates for smooth analytical deflection
+            beamGeometry.userData.origPositions = Float32Array.from(beamGeometry.attributes.position.array);
+
+            const woodTex = createWoodenScaleBarTexture();
+            const beamMat = new THREE.MeshStandardMaterial({
+                map: woodTex,
+                roughness: 0.55,
+                metalness: 0.08
+            });
+
+            beamMesh = new THREE.Mesh(beamGeometry, beamMat);
+            beamMesh.position.set(0, 2.68, 0);
+            beamMesh.castShadow = true;
+            scene.add(beamMesh);
+
+            // Neutral Axis Dashed/Glowing Line along side of bar
+            const lineGeo = new THREE.BufferGeometry();
+            const linePts = new Float32Array(81 * 3);
+            lineGeo.setAttribute('position', new THREE.BufferAttribute(linePts, 3));
+            neutralAxisLine = new THREE.Line(
+                lineGeo,
+                new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 })
+            );
+            scene.add(neutralAxisLine);
+
+            // Fine Brass Pin / Needle mounted vertically at the exact midpoint of the wooden scale bar
+            centerPinGroup = new THREE.Group();
+            const waxBase = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.08, 0.11, 0.08, 16),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
+            );
+            waxBase.position.y = 0.04;
+            centerPinGroup.add(waxBase);
+
+            const needle = new THREE.Mesh(
+                new THREE.ConeGeometry(0.025, 0.48, 16),
+                new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.9, roughness: 0.15 })
+            );
+            needle.position.y = 0.30;
+            centerPinGroup.add(needle);
+
+            scene.add(centerPinGroup);
+        }
+
+        function createWoodenScaleBarTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(0, 0, 1024, 128);
+
+            // Subtle wood grain streaks
+            ctx.fillStyle = 'rgba(69, 26, 3, 0.25)';
+            for (let y = 0; y < 128; y += 6) {
+                ctx.fillRect(0, y, 1024, 2);
+            }
+
+            // Centimetre markings (0 cm to 100 cm)
+            ctx.strokeStyle = '#fef3c7';
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = 'bold 18px monospace';
+            ctx.textAlign = 'center';
+            for (let cm = 0; cm <= 100; cm += 2) {
+                const px = 16 + (cm / 100) * 992;
+                ctx.lineWidth = cm % 10 === 0 ? 3 : 1.5;
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, cm % 10 === 0 ? 34 : 20);
+                ctx.stroke();
+                if (cm % 10 === 0) {
+                    ctx.fillText(`${cm}`, px, 56);
+                }
+            }
+            return new THREE.CanvasTexture(c);
+        }
+
+        /**
+         * Build Symmetrical Slotted Brass Weight Hangers at Overhangs (a)
+         */
+        function buildSlottedWeightHangers() {
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.22 });
+            const loopMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.3 });
+
+            function createHanger() {
+                const g = new THREE.Group();
+                // Suspension wire loop around wooden bar
+                const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.15, 12), loopMat);
+                wire.position.y = -0.55;
+                g.add(wire);
+
+                // Bottom hanger pan
+                const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24), brassMat);
+                pan.position.y = -1.12;
+                g.add(pan);
+
+                const weightsHolder = new THREE.Group();
+                weightsHolder.position.y = -1.09;
+                g.add(weightsHolder);
+
+                return { group: g, weightsHolder };
+            }
+
+            const leftObj = createHanger();
+            leftHangerGroup = leftObj.group;
+            leftWeightsGroup = leftObj.weightsHolder;
+            scene.add(leftHangerGroup);
+
+            const rightObj = createHanger();
+            rightHangerGroup = rightObj.group;
+            rightWeightsGroup = rightObj.weightsHolder;
+            scene.add(rightHangerGroup);
+        }
+
+        function rebuildSlottedBrassDiscs() {
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.88, roughness: 0.2 });
+            const numDiscs = Math.round(labState.massPerHangerG / 50);
+
+            [leftWeightsGroup, rightWeightsGroup].forEach(holder => {
+                while (holder.children.length > 0) {
+                    holder.remove(holder.children[0]);
+                }
+                for (let i = 0; i < numDiscs; i++) {
+                    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.09, 24), brassMat);
+                    disc.position.y = 0.045 + i * 0.095;
+                    holder.add(disc);
+                }
+            });
+        }
+
+        /**
+         * Build Vertical Travelling Microscope with Centimetre Graduated Pillar
+         */
+        function buildVerticalTravellingMicroscope() {
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.28 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.22 });
+
+            const scopeBaseGroup = new THREE.Group();
+            scopeBaseGroup.position.set(0, 0, -1.65);
+
+            // Heavy tripod/rectangular base
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.28, 1.5), darkMat);
+            base.position.y = 0.14;
+            scopeBaseGroup.add(base);
+
+            // Vertical Centimetre-Graduated Pillar
+            const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.4, 0.32), brassMat);
+            pillar.position.y = 2.45;
+            scopeBaseGroup.add(pillar);
+
+            // Sliding Carriage & Horizontal Optical Microscope Tube aimed directly at the Midpoint Pin
+            scopeCarriageGroup = new THREE.Group();
+            scopeCarriageGroup.position.set(0, 3.05, 0);
+
+            const vernierBlock = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.65, 0.46), darkMat);
+            scopeCarriageGroup.add(vernierBlock);
+
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 1.55, 24), darkMat);
+            barrel.rotation.x = Math.PI / 2;
+            barrel.position.set(0, 0.15, 0.65);
+            scopeCarriageGroup.add(barrel);
+
+            const eyepiece = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.32, 24), brassMat);
+            eyepiece.rotation.x = Math.PI / 2;
+            eyepiece.position.set(0, 0.15, -0.22);
+            scopeCarriageGroup.add(eyepiece);
+
+            scopeBaseGroup.add(scopeCarriageGroup);
+            scene.add(scopeBaseGroup);
+        }
+
+        /**
+         * Build Force & Uniform Bending Moment Arrows
+         */
+        function buildForceAndMomentArrows() {
+            forceArrowsGroup = new THREE.Group();
+            scene.add(forceArrowsGroup);
+        }
+
+        /**
+         * Analytical Euler-Bernoulli Deflection Curve y(x) for Uniform Bending:
+         * - Between supports (-l/2 <= x <= +l/2): upward circular/parabolic arch y(x) = e * [1 - (2x/l)^2]
+         * - Outside supports (|x| > l/2): downward cantilever slope continuation so overhangs dip realistically!
+         */
+        function computeBeamVisualY(xWorld, halfSpanWorld, visualE) {
+            if (Math.abs(xWorld) <= halfSpanWorld) {
+                const u = xWorld / halfSpanWorld;
+                return visualE * (1.0 - u * u);
+            } else {
+                const excess = Math.abs(xWorld) - halfSpanWorld;
+                const slopeAtKnife = (2.0 * visualE) / halfSpanWorld;
+                return -slopeAtKnife * excess - 0.18 * visualE * (excess * excess);
+            }
+        }
+
+        /**
+         * Update 3D Positions of Knife Edges, Beam Curvature, Hangers, Pin, and Travelling Microscope
+         */
+        function update3DApparatusGeometry() {
+            if (!beamGeometry) return;
+
+            const specimen = WOOD_SPECIMENS[labState.woodKey] || WOOD_SPECIMENS.teak;
+            beamMesh.material.color.setHex(specimen.colorHex);
+
+            // Scale factors: 10 cm = 1.0 world unit
+            const halfSpanWorld = (labState.spanLCm / 2.0) * 0.1;
+            const overhangWorld = labState.overhangACm * 0.1;
+            const hangerXWorld = halfSpanWorld + overhangWorld;
+
+            // Position Knife-Edge Stands
+            if (leftKnifeGroup) leftKnifeGroup.position.x = -halfSpanWorld;
+            if (rightKnifeGroup) rightKnifeGroup.position.x = halfSpanWorld;
+
+            // Exaggerate visual bending elevation slightly in 3D so students clearly observe the upward circular arc
+            const trueECm = getTrueElevationCm(labState.massPerHangerG);
+            const visualE = Math.min(0.68, trueECm * 1.45);
+
+            // Deform wooden scale bar vertices
+            const orig = beamGeometry.userData.origPositions;
+            const posAttr = beamGeometry.attributes.position;
+            const widthScale = labState.breadthBCm / 2.50;
+            const thickScale = labState.thicknessDCm / 0.50;
+
+            for (let i = 0; i < posAttr.count; i++) {
+                const ox = orig[i * 3];
+                const oy = orig[i * 3 + 1] * thickScale;
+                const oz = orig[i * 3 + 2] * widthScale;
+                const bendY = computeBeamVisualY(ox, halfSpanWorld, visualE);
+                posAttr.setXYZ(i, ox, oy + bendY, oz);
+            }
+            posAttr.needsUpdate = true;
+            beamGeometry.computeVertexNormals();
+
+            // Update Neutral Axis Curve
+            if (neutralAxisLine) {
+                neutralAxisLine.visible = labState.showStressOverlay;
+                const lineArr = neutralAxisLine.geometry.attributes.position.array;
+                for (let i = 0; i <= 80; i++) {
+                    const xW = -5.0 + (i / 80) * 10.0;
+                    const yW = 2.68 + computeBeamVisualY(xW, halfSpanWorld, visualE);
+                    lineArr[i * 3] = xW;
+                    lineArr[i * 3 + 1] = yW;
+                    lineArr[i * 3 + 2] = 0.34 * widthScale;
+                }
+                neutralAxisLine.geometry.attributes.position.needsUpdate = true;
+            }
+
+            // Update Midpoint Pin Tip
+            const centerTopY = 2.68 + 0.07 * thickScale + visualE;
+            if (centerPinGroup) {
+                centerPinGroup.position.set(0, centerTopY, 0);
+            }
+
+            // Update Left & Right Slotted Weight Hangers at Overhangs
+            const hangerAttachY = 2.68 + computeBeamVisualY(hangerXWorld, halfSpanWorld, visualE);
+            if (leftHangerGroup) leftHangerGroup.position.set(-hangerXWorld, hangerAttachY, 0);
+            if (rightHangerGroup) rightHangerGroup.position.set(hangerXWorld, hangerAttachY, 0);
+            rebuildSlottedBrassDiscs();
+
+            // Update Travelling Microscope Vertical Carriage Position
+            if (scopeCarriageGroup) {
+                const scopeDeltaCm = labState.scopePosCm - labState.basePinPosCm;
+                scopeCarriageGroup.position.y = 3.05 + scopeDeltaCm * 1.45;
+            }
+
+            // Update Force Vectors (Downward mg at overhangs, Upward reactions mg at knife edges)
+            if (forceArrowsGroup) {
+                while (forceArrowsGroup.children.length > 0) {
+                    forceArrowsGroup.remove(forceArrowsGroup.children[0]);
+                }
+                forceArrowsGroup.visible = labState.showStressOverlay && labState.massPerHangerG > 0;
+                if (forceArrowsGroup.visible) {
+                    const arrowLen = 0.55 + (labState.massPerHangerG / 250) * 0.45;
+                    // Downward load arrows at overhangs
+                    forceArrowsGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-hangerXWorld, hangerAttachY - 0.1, 0.4), arrowLen, 0xf43f5e, 0.18, 0.12));
+                    forceArrowsGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(hangerXWorld, hangerAttachY - 0.1, 0.4), arrowLen, 0xf43f5e, 0.18, 0.12));
+                    // Upward reaction arrows at knife edges
+                    forceArrowsGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-halfSpanWorld, 2.55 - arrowLen, 0.4), arrowLen, 0x10b981, 0.18, 0.12));
+                    forceArrowsGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(halfSpanWorld, 2.55 - arrowLen, 0.4), arrowLen, 0x10b981, 0.18, 0.12));
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CANVAS A: TRAVELLING MICROSCOPE EYEPIECE VIEW & PIN TIP
+         * ============================================================================
+         */
+        function renderEyepiecePinCanvas() {
+            const canvas = document.getElementById('eyepiecePinCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(300, Math.floor(rect.width));
+            const H = Math.max(200, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#03060d';
+            ctx.fillRect(0, 0, W, H);
+
+            const cx = W / 2;
+            const cy = H / 2;
+            const apertureRadius = Math.min(W, H) * 0.44;
+
+            // Illuminated microscope field of view
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, apertureRadius, 0, Math.PI * 2);
+            ctx.clip();
+
+            const fieldGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, apertureRadius);
+            fieldGrad.addColorStop(0, '#1e293b');
+            fieldGrad.addColorStop(1, '#090d16');
+            ctx.fillStyle = fieldGrad;
+            ctx.fillRect(cx - apertureRadius, cy - apertureRadius, apertureRadius * 2, apertureRadius * 2);
+
+            // Relative vertical offset between Pin Tip (y_pin) and Microscope Cross-Wire (y_scope)
+            // Scale: 1 cm = 145 px so even 0.01 cm (1 Vernier division) is visibly crisp!
+            const pxPerCm = 145;
+            const pinPosCm = getCurrentPinPosCm();
+            const deltaYCm = pinPosCm - labState.scopePosCm; // Positive if pin is higher than cross-wire
+            const pinTipY = cy - deltaYCm * pxPerCm;
+
+            // Draw Sharp Metallic Pin Silhouette rising from bottom of field of view
+            const pinGrad = ctx.createLinearGradient(cx - 16, pinTipY, cx + 16, pinTipY + 120);
+            pinGrad.addColorStop(0, '#fef08a');
+            pinGrad.addColorStop(0.5, '#f59e0b');
+            pinGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = pinGrad;
+            ctx.beginPath();
+            ctx.moveTo(cx, pinTipY);
+            ctx.lineTo(cx - 18, pinTipY + 180);
+            ctx.lineTo(cx + 18, pinTipY + 180);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glowing Pin Tip Target Marker
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(cx, pinTipY, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Fixed Eyepiece Cross-Wires (+) at exact center (cx, cy)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - apertureRadius, cy);
+            ctx.lineTo(cx + apertureRadius, cy);
+            ctx.moveTo(cx, cy - apertureRadius);
+            ctx.lineTo(cx, cy + apertureRadius);
+            ctx.stroke();
+
+            ctx.restore();
+
+            // Brass Eyepiece Bezel
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, apertureRadius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Corner Readouts
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Pin Tip y_pin = ${pinPosCm.toFixed(2)} cm`, 12, 18);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText(`Cross-Wire y  = ${labState.scopePosCm.toFixed(2)} cm`, 12, H - 10);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = Math.abs(deltaYCm) < 0.005 ? '#34d399' : '#fb7185';
+            ctx.fillText(
+                Math.abs(deltaYCm) < 0.005 ? 'ALIGNED (Δy = 0.00 cm)' : `OFFSET Δy = ${deltaYCm >= 0 ? '+' : ''}${deltaYCm.toFixed(2)} cm`,
+                W - 12,
+                H - 10
+            );
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D CANVAS B: MAGNIFIED CENTIMETRE VERNIER SCALE
+         * 1 Main Scale Division (1 MSD) = 0.5 cm | 50 Vernier Scale Divisions | LC = 0.01 cm
+         * ============================================================================
+         */
+        function renderCmVernierCanvas() {
+            const canvas = document.getElementById('cmVernierCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(300, Math.floor(rect.width));
+            const H = Math.max(195, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, W, H);
+
+            const reading = decomposeCmVernier(labState.scopePosCm);
+
+            // Scale resolution so all 50 Vernier divisions (24.5 cm = 49 MSD) fit legibly inside the canvas
+            const pxPerCm = (W - 44) / 26.5;
+            const zeroVernierX = 36 + (reading.totalCm - reading.msrCm) * pxPerCm + 16;
+            const scaleStartCm = Math.floor(reading.msrCm - 1.5);
+
+            // Top Plate: Main Scale in Centimetres (1 MSD = 0.5 cm)
+            const mainTopY = 22;
+            const mainHeight = 66;
+            const mainGrad = ctx.createLinearGradient(0, mainTopY, 0, mainTopY + mainHeight);
+            mainGrad.addColorStop(0, '#1e293b');
+            mainGrad.addColorStop(1, '#334155');
+            ctx.fillStyle = mainGrad;
+            ctx.fillRect(10, mainTopY, W - 20, mainHeight);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(10, mainTopY, W - 20, mainHeight);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('MAIN SCALE (cm) • 1 MSD = 0.5 cm', 16, mainTopY + 14);
+
+            const baselineY = mainTopY + mainHeight;
+            for (let halfStep = scaleStartCm * 2; halfStep <= (scaleStartCm + 28) * 2; halfStep++) {
+                const cmVal = halfStep * 0.5;
+                if (cmVal < 0 || cmVal > 40) continue;
+                const tickX = zeroVernierX + (cmVal - reading.totalCm) * pxPerCm;
+                if (tickX < 14 || tickX > W - 14) continue;
+
+                const isWholeCm = halfStep % 2 === 0;
+                const isFiveCm = halfStep % 10 === 0;
+                const tickLen = isFiveCm ? 28 : (isWholeCm ? 20 : 13);
+
+                const isMsrTick = Math.abs(cmVal - reading.msrCm) < 0.001;
+                ctx.strokeStyle = isMsrTick ? '#fbbf24' : '#f8fafc';
+                ctx.lineWidth = isMsrTick ? 2.4 : (isWholeCm ? 1.5 : 1.0);
+
+                ctx.beginPath();
+                ctx.moveTo(tickX, baselineY);
+                ctx.lineTo(tickX, baselineY - tickLen);
+                ctx.stroke();
+
+                if (isWholeCm && (isFiveCm || pxPerCm > 16)) {
+                    ctx.fillStyle = isMsrTick ? '#fde047' : '#e2e8f0';
+                    ctx.font = isFiveCm ? 'bold 10.5px monospace' : '9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${cmVal.toFixed(0)}`, tickX, baselineY - tickLen - 4);
+                }
+            }
+
+            // Bottom Plate: Sliding 50-Division Vernier Scale (50 VSD = 49 MSD = 24.5 cm -> LC = 0.5 cm / 50 = 0.01 cm)
+            const vernierTopY = baselineY + 2;
+            const vernierHeight = 68;
+            const vernierGrad = ctx.createLinearGradient(0, vernierTopY, 0, vernierTopY + vernierHeight);
+            vernierGrad.addColorStop(0, '#451a03');
+            vernierGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = vernierGrad;
+            ctx.fillRect(10, vernierTopY, W - 20, vernierHeight);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(10, vernierTopY, W - 20, vernierHeight);
+
+            const vsdSpacingCm = 0.49; // 49 MSD / 50 VSD = 0.49 cm per Vernier division
+            for (let v = 0; v <= 50; v++) {
+                const vx = zeroVernierX + v * vsdSpacingCm * pxPerCm;
+                if (vx < 14 || vx > W - 14) continue;
+
+                const isMajor = v % 10 === 0;
+                const isFive = v % 5 === 0;
+                const isCoinciding = v === reading.vscDivisions;
+                const vTickLen = isMajor ? 25 : (isFive ? 18 : 12);
+
+                ctx.strokeStyle = isCoinciding ? '#38bdf8' : (v === 0 ? '#fde047' : '#fef3c7');
+                ctx.lineWidth = isCoinciding ? 2.6 : (isMajor ? 1.6 : 1.0);
+
+                ctx.beginPath();
+                ctx.moveTo(vx, vernierTopY);
+                ctx.lineTo(vx, vernierTopY + vTickLen);
+                ctx.stroke();
+
+                if (isMajor) {
+                    ctx.fillStyle = isCoinciding ? '#38bdf8' : '#fde68a';
+                    ctx.font = 'bold 9.5px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${v}`, vx, vernierTopY + vTickLen + 11);
+                }
+
+                if (isCoinciding) {
+                    ctx.save();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.setLineDash([3, 2]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(vx, mainTopY + 18);
+                    ctx.lineTo(vx, vernierTopY + vernierHeight - 4);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Vernier Zero Pointer Triangle
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(zeroVernierX, vernierTopY + vernierHeight - 16);
+            ctx.lineTo(zeroVernierX - 5, vernierTopY + vernierHeight - 5);
+            ctx.lineTo(zeroVernierX + 5, vernierTopY + vernierHeight - 5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Formula Bar inside Canvas
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(10, H - 30, W - 20, 24);
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 10.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                `MSR = ${reading.msrCm.toFixed(2)} cm  +  (VSC ${reading.vscDivisions} × 0.01 cm)  =  ${reading.totalCm.toFixed(2)} cm`,
+                W / 2,
+                H - 14
+            );
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-DPI 2D GRAPH: CENTRAL ELEVATION Δy (cm) vs. LOAD m (g)
+         * ============================================================================
+         */
+        function renderElevationPlotCanvas() {
+            const canvas = document.getElementById('elevationPlotCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = Math.max(280, Math.floor(rect.width));
+            const H = Math.max(165, Math.floor(rect.height));
+
+            if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, W, H);
+
+            const padL = 46, padR = 16, padT = 16, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const masses = [0, 50, 100, 150, 200, 250];
+            const pts = [];
+            let baseR = null;
+
+            masses.forEach(m => {
+                const rec = labState.records[m];
+                if (rec && (rec.loadingCm !== null || rec.unloadingCm !== null)) {
+                    const vals = [];
+                    if (rec.loadingCm !== null) vals.push(rec.loadingCm);
+                    if (rec.unloadingCm !== null) vals.push(rec.unloadingCm);
+                    const meanR = vals.reduce((a, b) => a + b, 0) / vals.length;
+                    if (m === 0) baseR = meanR;
+                    pts.push({ m, meanR });
+                }
+            });
+
+            if (baseR === null && pts.length > 0) baseR = pts[0].meanR;
+            const relPts = pts.map(p => ({ m: p.m, dy: Math.max(0, p.meanR - baseR) }));
+
+            const maxM = 275;
+            const maxDy = Math.max(0.5, ...relPts.map(p => p.dy * 1.25));
+
+            const toX = m => padL + (m / maxM) * plotW;
+            const toY = dy => padT + plotH - (dy / maxDy) * plotH;
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.font = '9.5px monospace';
+            ctx.fillStyle = '#94a3b8';
+
+            masses.forEach(m => {
+                const gx = toX(m);
+                ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(`${m}`, gx, padT + plotH + 12);
+            });
+
+            for (let i = 0; i <= 4; i++) {
+                const dyVal = (maxDy / 4) * i;
+                const gy = toY(dyVal);
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(`${dyVal.toFixed(2)}`, padL - 6, gy + 3);
+            }
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Load per Hanger m (g)', padL + plotW / 2, H - 5);
+            ctx.save();
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Elevation Δy (cm)', 0, 0);
+            ctx.restore();
+
+            if (relPts.length >= 2) {
+                let sumXY = 0, sumXX = 0;
+                relPts.forEach(p => {
+                    sumXY += p.m * p.dy;
+                    sumXX += p.m * p.m;
+                });
+                const slopeCmPerG = sumXX > 0 ? sumXY / sumXX : 0;
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.moveTo(toX(0), toY(0));
+                ctx.lineTo(toX(260), toY(slopeCmPerG * 260));
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 9.5px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Slope = ${(slopeCmPerG * 1000).toFixed(3)} cm/kg`, padL + 8, padT + 13);
+            } else {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Record ≥ 2 loads to plot Elevation vs. Mass', padL + plotW / 2, padT + plotH / 2);
+            }
+
+            relPts.forEach(p => {
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(toX(p.m), toY(p.dy), 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+            });
+        }
+
+        /**
+         * ============================================================================
+         * OBSERVATION TABLE & YOUNG'S MODULUS (Y) CALCULATION
+         * ============================================================================
+         */
+        function refreshObservationTableAndYoungsModulus() {
+            const tbody = document.getElementById('bendingTableBody');
+            tbody.innerHTML = '';
+
+            const masses = [0, 50, 100, 150, 200, 250];
+            const meanMap = {};
+
+            masses.forEach(m => {
+                const rec = labState.records[m];
+                if (rec && (rec.loadingCm !== null || rec.unloadingCm !== null)) {
+                    const vals = [];
+                    if (rec.loadingCm !== null) vals.push(rec.loadingCm);
+                    if (rec.unloadingCm !== null) vals.push(rec.unloadingCm);
+                    meanMap[m] = vals.reduce((a, b) => a + b, 0) / vals.length;
+                }
+            });
+
+            // Step mass M = 150 g (0.150 kg) -> pairs: (0, 150), (50, 200), (100, 250)
+            const stepMassKg = 0.150;
+            const aM = labState.overhangACm * 0.01;
+            const lM = labState.spanLCm * 0.01;
+            const bM = labState.breadthBCm * 0.01;
+            const dM = labState.thicknessDCm * 0.01;
+            const yEstimates = [];
+
+            masses.forEach(m => {
+                const rec = labState.records[m] || { loadingCm: null, unloadingCm: null };
+                const meanR = meanMap[m] !== undefined ? meanMap[m] : null;
+
+                let elevFor150gCm = null;
+                let calcY = null;
+                if (meanR !== null && meanMap[m + 150] !== undefined) {
+                    elevFor150gCm = meanMap[m + 150] - meanR;
+                    if (elevFor150gCm > 0.0001) {
+                        const eMeters = elevFor150gCm * 0.01;
+                        calcY = (3.0 * stepMassKg * GRAVITY_G * aM * lM * lM) / (2.0 * bM * Math.pow(dM, 3) * eMeters);
+                        yEstimates.push(calcY);
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/45';
+                tr.innerHTML = `
+                    <td class="py-1.5 px-1.5 font-bold text-white">${m}</td>
+                    <td class="py-1.5 px-1.5 text-cyan-300">${rec.loadingCm !== null ? rec.loadingCm.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-emerald-300">${rec.unloadingCm !== null ? rec.unloadingCm.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-white font-bold">${meanR !== null ? meanR.toFixed(2) : '—'}</td>
+                    <td class="py-1.5 px-1.5 text-amber-300">${elevFor150gCm !== null ? elevFor150gCm.toFixed(2) : (m >= 150 ? 'Upper Pair' : '—')}</td>
+                    <td class="py-1.5 px-1.5 text-sky-300 font-bold">${calcY !== null ? (calcY / 1e10).toFixed(3) : '—'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const resultText = document.getElementById('finalYoungResultText');
+            const errorBadge = document.getElementById('finalYoungErrorBadge');
+
+            if (yEstimates.length > 0) {
+                const meanY = yEstimates.reduce((a, b) => a + b, 0) / yEstimates.length;
+                const pctErr = Math.abs(((meanY - labState.trueY) / labState.trueY) * 100).toFixed(2);
+                resultText.textContent = `Y_exp = ${(meanY / 1e10).toFixed(3)} × 10¹⁰ N/m²`;
+                errorBadge.textContent = labState.woodKey === 'unknown'
+                    ? `Unknown Specimen Identified! True Y = ${(labState.trueY / 1e10).toFixed(2)}×10¹⁰ N/m² (Err: ${pctErr}%)`
+                    : `Standard Y = ${(labState.trueY / 1e10).toFixed(2)}×10¹⁰ N/m² • Error = ${pctErr}%`;
+            } else {
+                resultText.textContent = 'Record Loading & Unloading readings (or click "Auto-Run 0–250 g Cycle")';
+                errorBadge.textContent = 'Y = (3 M g a l²) / (2 b d³ e)';
+            }
+        }
+
+        /**
+         * Master UI Refresh
+         */
+        function refreshUI() {
+            const spec = WOOD_SPECIMENS[labState.woodKey] || WOOD_SPECIMENS.teak;
+            const trueECm = getTrueElevationCm(labState.massPerHangerG);
+            const inertiaM4 = getInertiaM4();
+            const mKg = labState.massPerHangerG * 0.001;
+            const aM = labState.overhangACm * 0.01;
+            const momentNm = mKg * GRAVITY_G * aM;
+
+            // Specimen & Geometry Readouts
+            document.getElementById('specimenBadge').textContent = labState.woodKey === 'unknown'
+                ? 'Unknown Wood (Y = ? N/m²)'
+                : `${spec.name} (Y = ${(spec.trueY / 1e10).toFixed(2)}×10¹⁰ N/m²)`;
+
+            document.getElementById('spanLVal').textContent = `${labState.spanLCm.toFixed(1)} cm`;
+            document.getElementById('overhangAVal').textContent = `${labState.overhangACm.toFixed(1)} cm`;
+            document.getElementById('breadthBVal').textContent = `${labState.breadthBCm.toFixed(2)} cm`;
+            document.getElementById('thicknessDVal').textContent = `${labState.thicknessDCm.toFixed(2)} cm`;
+
+            // Load & Moment Telemetry
+            document.getElementById('massReadoutText').textContent = `${labState.massPerHangerG} g (${mKg.toFixed(3)} kg)`;
+            document.getElementById('momentReadoutText').textContent = `${momentNm.toFixed(3)} N·m`;
+            document.getElementById('trueElevationText').textContent = `${trueECm.toFixed(2)} cm (${(trueECm * 10).toFixed(2)} mm)`;
+
+            // 3D HUD Telemetry
+            document.getElementById('hudWoodTitle').textContent = `${spec.name} (100 cm × ${labState.breadthBCm.toFixed(2)} cm × ${labState.thicknessDCm.toFixed(2)} cm)`;
+            document.getElementById('hudInertiaVal').textContent = `${(inertiaM4 * 1e10).toFixed(3)}×10⁻¹⁰ m⁴`;
+            if (momentNm > 0) {
+                const radiusCurvM = (labState.trueY * inertiaM4) / momentNm;
+                document.getElementById('hudRadiusRVal').textContent = `${radiusCurvM.toFixed(2)} m`;
+            } else {
+                document.getElementById('hudRadiusRVal').textContent = '∞ (Unloaded Flat)';
+            }
+
+            // Microscope Screw Readout
+            const reading = decomposeCmVernier(labState.scopePosCm);
+            document.getElementById('scopePosReadout').textContent = `${reading.totalCm.toFixed(2)} cm`;
+            document.getElementById('vernierLiveBadge').textContent = `y = ${reading.totalCm.toFixed(2)} cm`;
+
+            const pinPosCm = getCurrentPinPosCm();
+            const deltaYCm = pinPosCm - reading.totalCm;
+            const alignBadge = document.getElementById('eyepieceAlignBadge');
+            if (Math.abs(deltaYCm) < 0.005) {
+                alignBadge.textContent = 'Aligned (Δy = 0.00 cm)';
+                alignBadge.className = 'font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
+            } else {
+                alignBadge.textContent = `Pin Offset: ${deltaYCm >= 0 ? '+' : ''}${deltaYCm.toFixed(2)} cm`;
+                alignBadge.className = 'font-mono-tech text-[10.5px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold';
+            }
+
+            update3DApparatusGeometry();
+            refreshObservationTableAndYoungsModulus();
+            renderEyepiecePinCanvas();
+            renderCmVernierCanvas();
+            renderElevationPlotCanvas();
+        }
+
+        function setScopePosCm(val) {
+            const clamped = Math.max(9.50, Math.min(12.50, Math.round(val * 100) / 100));
+            labState.scopePosCm = clamped;
+            document.getElementById('scopeElevSlider').value = clamped.toFixed(2);
+            refreshUI();
+        }
+
+        function setCameraPreset(preset) {
+            if (!camera || !controls) return;
+            if (preset === 'overview') {
+                camera.position.set(0.5, 4.8, 10.6);
+                controls.target.set(0, 2.2, 0);
+            } else if (preset === 'sidebend') {
+                camera.position.set(0, 3.0, 9.2);
+                controls.target.set(0, 2.45, 0);
+            } else if (preset === 'pinzoom') {
+                camera.position.set(1.6, 3.3, 2.8);
+                controls.target.set(0, 2.85, -0.35);
+            } else if (preset === 'knifeedge') {
+                const halfSpanWorld = (labState.spanLCm / 2.0) * 0.1;
+                camera.position.set(halfSpanWorld + 1.4, 3.2, 3.8);
+                controls.target.set(halfSpanWorld + 0.6, 2.3, 0);
+            }
+            controls.update();
+        }
+
+        function selectTheoryTab(idx) {
+            const mod = THEORY_MODULES[idx] || THEORY_MODULES[0];
+            document.getElementById('theoryContentBox').innerHTML = `
+                <h4 class="font-extrabold text-amber-300 text-xs">${mod.title}</h4>
+                ${mod.html}
+            `;
+            document.querySelectorAll('.theory-tab-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'theory-tab-btn active py-1.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px] text-left transition'
+                    : 'theory-tab-btn py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-left transition';
+            });
+        }
+
+        function bindEvents() {
+            // Wood Specimen Selector
+            document.querySelectorAll('.wood-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.wood;
+                    labState.woodKey = key;
+                    if (key === 'unknown') {
+                        labState.trueY = UNKNOWN_WOOD_POOL[Math.floor(Math.random() * UNKNOWN_WOOD_POOL.length)];
+                    } else {
+                        labState.trueY = WOOD_SPECIMENS[key].trueY;
+                    }
+                    document.querySelectorAll('.wood-btn').forEach(b => {
+                        if (b === btn) {
+                            b.className = key === 'unknown'
+                                ? 'wood-btn active py-1.5 px-1 rounded-xl bg-fuchsia-600/35 border-2 border-fuchsia-400 text-white font-extrabold text-[11px] transition text-center shadow-md shadow-fuchsia-500/20'
+                                : 'wood-btn active py-1.5 px-1 rounded-xl bg-amber-500/25 border-2 border-amber-400 text-white font-extrabold text-[11px] transition text-center shadow-md shadow-amber-500/15';
+                        } else {
+                            b.className = b.dataset.wood === 'unknown'
+                                ? 'wood-btn py-1.5 px-1 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 border border-fuchsia-500/50 text-fuchsia-200 font-extrabold text-[11px] transition text-center'
+                                : 'wood-btn py-1.5 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] transition text-center';
+                        }
+                    });
+                    labState.records = {};
+                    refreshUI();
+                });
+            });
+
+            // Geometry Sliders
+            document.getElementById('spanLSlider').addEventListener('input', e => {
+                labState.spanLCm = parseFloat(e.target.value);
+                labState.records = {};
+                refreshUI();
+            });
+            document.getElementById('overhangASlider').addEventListener('input', e => {
+                labState.overhangACm = parseFloat(e.target.value);
+                labState.records = {};
+                refreshUI();
+            });
+            document.getElementById('breadthBSlider').addEventListener('input', e => {
+                labState.breadthBCm = parseFloat(e.target.value);
+                labState.records = {};
+                refreshUI();
+            });
+            document.getElementById('thicknessDSlider').addEventListener('input', e => {
+                labState.thicknessDCm = parseFloat(e.target.value);
+                labState.records = {};
+                refreshUI();
+            });
+
+            // Slotted Mass Buttons
+            document.querySelectorAll('.mass-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    labState.massPerHangerG = parseInt(btn.dataset.mass, 10);
+                    document.querySelectorAll('.mass-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'mass-btn active py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition'
+                            : 'mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition';
+                    });
+                    refreshUI();
+                });
+            });
+
+            // Toggle Loading / Unloading Mode
+            document.getElementById('btnToggleCycle').addEventListener('click', () => {
+                labState.cycleMode = labState.cycleMode === 'loading' ? 'unloading' : 'loading';
+                const badge = document.getElementById('cycleModeBadge');
+                const btn = document.getElementById('btnToggleCycle');
+                if (labState.cycleMode === 'loading') {
+                    badge.textContent = 'Mode: Loading ↑';
+                    btn.textContent = 'Switch to Unloading ↓';
+                } else {
+                    badge.textContent = 'Mode: Unloading ↓';
+                    btn.textContent = 'Switch to Loading ↑';
+                }
+            });
+
+            // Toggle Bending Arc & Stress Overlay
+            document.getElementById('btnToggleStressOverlay').addEventListener('click', (e) => {
+                labState.showStressOverlay = !labState.showStressOverlay;
+                e.currentTarget.textContent = labState.showStressOverlay ? '✓ Bending Arc & Stress' : 'Bending Arc & Stress';
+                refreshUI();
+            });
+
+            // Travelling Microscope Vertical Screw Slider & Step Buttons
+            document.getElementById('scopeElevSlider').addEventListener('input', e => {
+                setScopePosCm(parseFloat(e.target.value));
+            });
+            document.getElementById('btnScopeMinus05').addEventListener('click', () => setScopePosCm(labState.scopePosCm - 0.05));
+            document.getElementById('btnScopeMinus01').addEventListener('click', () => setScopePosCm(labState.scopePosCm - 0.01));
+            document.getElementById('btnScopePlus01').addEventListener('click', () => setScopePosCm(labState.scopePosCm + 0.01));
+            document.getElementById('btnScopePlus05').addEventListener('click', () => setScopePosCm(labState.scopePosCm + 0.05));
+
+            // Auto-Align Cross-Wire to Pin Tip
+            document.getElementById('btnAutoAlignPin').addEventListener('click', () => {
+                setScopePosCm(getCurrentPinPosCm());
+            });
+
+            // Record Reading in Centimetres
+            document.getElementById('btnRecordReading').addEventListener('click', () => {
+                const m = labState.massPerHangerG;
+                if (!labState.records[m]) labState.records[m] = { loadingCm: null, unloadingCm: null };
+                const valCm = decomposeCmVernier(labState.scopePosCm).totalCm;
+                if (labState.cycleMode === 'loading') {
+                    labState.records[m].loadingCm = valCm;
+                } else {
+                    labState.records[m].unloadingCm = valCm;
+                }
+                refreshUI();
+            });
+
+            // Auto-Run Full 0–250 g Loading & Unloading Cycle
+            document.getElementById('btnAutoRunFullCycle').addEventListener('click', () => {
+                const masses = [0, 50, 100, 150, 200, 250];
+                masses.forEach(m => {
+                    const exactCm = Math.round((labState.basePinPosCm + getTrueElevationCm(m)) * 100) / 100;
+                    labState.records[m] = {
+                        loadingCm: exactCm,
+                        unloadingCm: exactCm
+                    };
+                });
+                labState.massPerHangerG = 150;
+                document.querySelectorAll('.mass-btn').forEach(b => {
+                    b.className = parseInt(b.dataset.mass, 10) === 150
+                        ? 'mass-btn active py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition'
+                        : 'mass-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition';
+                });
+                setScopePosCm(labState.basePinPosCm + getTrueElevationCm(150));
+            });
+
+            // Clear Observation Table
+            document.getElementById('btnClearBendingTable').addEventListener('click', () => {
+                labState.records = {};
+                refreshUI();
+            });
+
+            // Camera Angle Presets
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'cam-btn px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition'
+                            : 'cam-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition';
+                    });
+                    setCameraPreset(btn.dataset.cam);
+                });
+            });
+
+            // Curriculum Tabs
+            document.querySelectorAll('.theory-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectTheoryTab(parseInt(btn.dataset.tab, 10)));
+            });
+        }
+
+        function mainLoop() {
+            requestAnimationFrame(mainLoop);
+            if (controls) controls.update();
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.onload = function () {
+            initThreeUniformBending();
+            bindEvents();
+            selectTheoryTab(0);
+            refreshUI();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>

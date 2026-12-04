@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Physics & Applications: Types of Optical Fibers — Dr. Keshavamurthy K, DSCE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for True 3D Interactive Waveguide Rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070d19;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .glow-card {
+            box-shadow: 0 10px 35px -10px rgba(6, 182, 212, 0.18);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.85);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #22d3ee;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #67e8f9;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-[#0b1326] to-indigo-950">
+
+    <!-- Top Academic Header Banner -->
+    <header class="glass-panel border-b border-slate-800/90 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+                    <!-- 3-Mode Waveguide SVG Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M2 7c4 0 6 10 10 10s6-10 10-10M2 17l5-10 5 10 5-10 5 10" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Quantum Physics &amp; Applications
+                        </span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">• 3D Optical Waveguide Simulation</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
+                        Types of Optical Fibers: Single Mode, Step-Index &amp; Graded-Index
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Prominent Creator Credentials Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/35 rounded-xl px-4 py-2 shadow-md">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
+                    Dr. K
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
+                        Creator
+                    </p>
+                    <p class="text-sm font-bold text-white leading-tight mt-0.5">
+                        Dr. Keshavamurthy K
+                    </p>
+                    <p class="text-xs text-slate-300 leading-tight">
+                        DSCE, Bengaluru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Fiber Type Navigation Tabs -->
+        <nav aria-label="Optical Fiber Types" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button data-mode="smf" class="mode-tab active text-left p-3 rounded-xl border transition-all bg-cyan-500/20 border-cyan-400 shadow-lg shadow-cyan-500/10">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Type 01</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-200 border border-cyan-500/30">Core ~9 µm</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">1. Single Mode Fiber (SMF)</div>
+                <div class="text-xs text-slate-300 mt-0.5">Axial LP₀₁ mode • Zero modal dispersion</div>
+            </button>
+
+            <button data-mode="step" class="mode-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-indigo-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Type 02</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-200 border border-indigo-500/30">Core ~50 µm</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">2. Step Index Multimode</div>
+                <div class="text-xs text-slate-400 mt-0.5">Sharp zig-zag TIR • High dispersion</div>
+            </button>
+
+            <button data-mode="grin" class="mode-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-emerald-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Type 03</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-200 border border-emerald-500/30">Parabolic n(r)</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">3. Graded Index Multimode</div>
+                <div class="text-xs text-slate-400 mt-0.5">Smooth sinusoidal paths • Equalized delay</div>
+            </button>
+
+            <button data-mode="compare" class="mode-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-amber-400/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Side-by-Side</span>
+                    <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-500/30">3D Stack</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">Compare All 3 Fibers</div>
+                <div class="text-xs text-slate-400 mt-0.5">Simultaneous geometry &amp; pulse timing</div>
+            </button>
+        </nav>
+
+        <!-- Core Simulation Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left 8 Columns: 3D Interactive Stage + Refractive Index & Pulse Dispersion Graphs -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+
+                <!-- 3D Viewport Card -->
+                <section class="glass-panel rounded-2xl overflow-hidden glow-card flex flex-col">
+                    <div class="px-4 sm:px-5 py-3 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 bg-slate-900/50">
+                        <div>
+                            <h2 id="stageTitle" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                                <span>1. Single Mode Optical Fiber (SMF) — 3D Waveguide View</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">Drag to orbit in 3D • Scroll to zoom • Observe photon packet trajectories</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnCutaway" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/30 transition">
+                                Cutaway: ON
+                            </button>
+                            <button id="btnExplode" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 transition">
+                                Exploded: ON
+                            </button>
+                            <button id="btnResetView" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                Reset 3D
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3D Canvas Container -->
+                    <div id="threeViewport" class="relative w-full h-[340px] sm:h-[400px] bg-gradient-to-b from-slate-950 via-[#091122] to-slate-900 cursor-grab active:cursor-grabbing">
+                        <!-- Layer Color Legend -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-cyan-400 inline-block shadow shadow-cyan-400/50"></span>
+                                <span id="legendCoreText" class="text-slate-200 font-medium">Core (~9 µm, n₁ = 1.48)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-indigo-400 inline-block shadow shadow-indigo-400/50"></span>
+                                <span class="text-slate-200 font-medium">Cladding (~125 µm, n₂ = 1.46)</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
+                                <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block shadow shadow-amber-500/50"></span>
+                                <span class="text-slate-200 font-medium">Polyurethane Jacket (~250 µm)</span>
+                            </div>
+                        </div>
+
+                        <!-- Compare Mode Row Labels Overlay (Visible only in Compare All 3 mode) -->
+                        <div id="compareOverlayLabels" class="hidden absolute top-3 right-3 flex-col gap-1.5 pointer-events-none z-10 text-right">
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-950/85 border border-cyan-500/40 text-cyan-300 text-xs font-bold">
+                                Top: Single Mode (SMF)
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-950/85 border border-indigo-500/40 text-indigo-300 text-xs font-bold">
+                                Middle: Step-Index MMF
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-950/85 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                                Bottom: Graded-Index (GRIN)
+                            </span>
+                        </div>
+
+                        <!-- Creator Watermark inside 3D Viewport -->
+                        <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
+                            <span class="text-[11px] font-semibold text-amber-200/90 bg-slate-950/75 px-3 py-1 rounded-lg border border-amber-500/30 shadow">
+                                Creator: Dr. Keshavamurthy K, DSCE, Bengaluru
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bottom Dual Analytical Plots: Refractive Index Profile n(r) + Output Pulse Broadening -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <!-- Plot A: Refractive Index Profile n(r) -->
+                    <section class="glass-panel rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Refractive Index Profile n(r)</h3>
+                                <p id="profileSubtitle" class="text-[11px] text-slate-400">Step-index radial variation across core &amp; cladding</p>
+                            </div>
+                            <span id="profileFormulaBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                n(r) = n₁ (r &lt; a)
+                            </span>
+                        </div>
+                        <div id="profileCanvasWrap" class="w-full h-[185px] bg-slate-950/90 rounded-xl border border-slate-800/90 overflow-hidden">
+                            <canvas id="profileCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Plot B: Input vs Output Optical Pulse Broadening (Modal Dispersion) -->
+                    <section class="glass-panel rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Input vs. Output Pulse (Dispersion)</h3>
+                                <p id="dispersionSubtitle" class="text-[11px] text-slate-400">Temporal arrival spread of quantum photon packets</p>
+                            </div>
+                            <span id="dispersionBadge" class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Minimal Broadening
+                            </span>
+                        </div>
+                        <div id="pulseCanvasWrap" class="w-full h-[185px] bg-slate-950/90 rounded-xl border border-slate-800/90 overflow-hidden">
+                            <canvas id="pulseCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Right 4 Columns: Interactive Simulation Controls & Physics Explanation -->
+            <aside class="lg:col-span-4 flex flex-col gap-4">
+
+                <!-- Interactive Controls Panel -->
+                <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                            Simulation Controls
+                        </h3>
+                        <button id="btnPlayPause" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                            <span id="playIcon">❚❚</span>
+                            <span id="playText">Pause</span>
+                        </button>
+                    </div>
+
+                    <!-- Pulse Velocity Slider -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderSpeed" class="font-medium text-slate-200">Photon Pulse Speed</label>
+                            <span id="labelSpeed" class="font-mono-tech font-bold text-cyan-300">1.0x</span>
+                        </div>
+                        <input id="sliderSpeed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full">
+                    </div>
+
+                    <!-- Cutaway / Exploded Separation Slider -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderExplode" class="font-medium text-slate-200">3D Layer Stepped Cutaway</label>
+                            <span id="labelExplode" class="font-mono-tech font-bold text-amber-300">100%</span>
+                        </div>
+                        <input id="sliderExplode" type="range" min="0" max="100" step="1" value="100" class="w-full">
+                    </div>
+
+                    <!-- Cladding / Jacket Opacity Slider -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <label for="sliderOpacity" class="font-medium text-slate-200">Outer Layer Transparency</label>
+                            <span id="labelOpacity" class="font-mono-tech font-bold text-indigo-300">55%</span>
+                        </div>
+                        <input id="sliderOpacity" type="range" min="15" max="95" step="5" value="55" class="w-full">
+                    </div>
+
+                    <!-- Ray / Mode Count Selector -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-slate-200">Multimode Ray Count</span>
+                            <span id="labelRayCount" class="font-mono-tech font-bold text-emerald-300">5 Modes</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-rays="3" class="ray-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 transition">
+                                3 Modes
+                            </button>
+                            <button data-rays="5" class="ray-btn active py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 border border-cyan-400 text-white transition">
+                                5 Modes
+                            </button>
+                            <button data-rays="7" class="ray-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 transition">
+                                7 Modes
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic Educational Physics Specification Card -->
+                <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span id="specTag" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
+                            Single Mode Waveguide
+                        </span>
+                        <span id="specVNumber" class="font-mono-tech text-xs font-bold text-amber-300">V &lt; 2.405</span>
+                    </div>
+
+                    <h3 id="specHeading" class="text-base font-bold text-white leading-snug">
+                        1. Single Mode Optical Fiber (SMF)
+                    </h3>
+
+                    <p id="specDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Features an ultra-narrow core (<strong>8–10 µm</strong>) surrounded by a thick cladding (<strong>125 µm</strong>) and polyurethane jacket. Because the normalized frequency <strong>V &lt; 2.405</strong>, only the fundamental axial mode (<strong>LP₀₁</strong>) propagates cleanly along the axis.
+                    </p>
+
+                    <!-- Technical Metrics Grid -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Core / Cladding Ø</span>
+                            <span id="metricDims" class="font-mono-tech text-xs font-bold text-cyan-300">9 µm / 125 µm</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Modal Dispersion</span>
+                            <span id="metricDispersion" class="font-mono-tech text-xs font-bold text-emerald-300">Zero (Negligible)</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Light Source</span>
+                            <span id="metricSource" class="font-mono-tech text-xs font-bold text-indigo-300">Laser Diode (LD)</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">Bandwidth / Range</span>
+                            <span id="metricBandwidth" class="font-mono-tech text-xs font-bold text-amber-300">Ultra-High (&gt;100 km)</span>
+                        </div>
+                    </div>
+
+                    <ul id="specBullets" class="space-y-1.5 text-xs text-slate-300 border-t border-slate-800/90 pt-3">
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 font-bold">•</span>
+                            <span><strong>Zero Intermodal Dispersion:</strong> All photons follow a single axial trajectory, preserving sharp digital pulses over long-haul telecom networks.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 font-bold">•</span>
+                            <span><strong>Quantum Optics Use:</strong> Ideal for quantum key distribution (QKD) and single-photon transmission.</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Governing Quantum & Waveguide Equations -->
+                <section class="glass-panel rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-indigo-950/60 border border-indigo-500/20">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">
+                        Governing Waveguide Formulas
+                    </h4>
+                    <div class="space-y-1.5 font-mono-tech text-xs text-slate-200 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                        <div>V = (2πa / λ) √(n₁² − n₂²)</div>
+                        <div>NA = √(n₁² − n₂²) = n₁√(2Δ)</div>
+                        <div>n(r) = n₁√[1 − 2Δ(r/a)<sup>α</sup>]</div>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Academic Footer -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
+        Quantum Physics &amp; Applications • 3D Optical Waveguide Educational Module • <span class="text-amber-300 font-semibold">Creator: Dr. Keshavamurthy K, DSCE, Bengaluru</span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * EDUCATIONAL METADATA FOR THE THREE TYPES OF OPTICAL FIBERS
+         * Creator: Dr. Keshavamurthy K, DSCE, Bengaluru
+         * ============================================================================
+         */
+        const FIBER_DATA = {
+            smf: {
+                stageTitle: "1. Single Mode Optical Fiber (SMF) — 3D Waveguide View",
+                legendCore: "Core (~9 µm, n₁ = 1.48)",
+                profileSub: "Sharp step-index transition across ultra-thin 9 µm core",
+                profileFormula: "n(r) = n₁ (r < a)",
+                dispSub: "Single axial mode preserves narrow input pulse width",
+                dispBadge: "Zero Modal Dispersion",
+                dispBadgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+                specTag: "Single Mode Waveguide",
+                specTagClass: "bg-cyan-500/15 text-cyan-300",
+                vNumber: "V < 2.405",
+                heading: "1. Single Mode Optical Fiber (SMF)",
+                desc: "Features an ultra-narrow core (<strong>8–10 µm</strong>) surrounded by a thick cladding (<strong>125 µm</strong>) and polyurethane jacket. Because the normalized frequency <strong>V &lt; 2.405</strong>, only the fundamental axial mode (<strong>LP₀₁</strong>) propagates cleanly along the axis.",
+                dims: "9 µm / 125 µm",
+                dispersion: "Zero (Negligible)",
+                source: "Laser Diode (LD)",
+                bandwidth: "Ultra-High (>100 km)",
+                bullets: [
+                    "<strong>Zero Intermodal Dispersion:</strong> All photons travel straight along the central axis, preventing pulse spreading.",
+                    "<strong>Quantum Physics Application:</strong> Used in long-haul submarine cables and Quantum Key Distribution (QKD)."
+                ]
+            },
+            step: {
+                stageTitle: "2. Step Index Multimode Fiber (MMF) — 3D Waveguide View",
+                legendCore: "Large Core (~50 µm, n₁ = 1.48)",
+                profileSub: "Uniform core index n₁ with abrupt step down to cladding n₂",
+                profileFormula: "α = ∞ (Step)",
+                dispSub: "Higher-angle zig-zag rays travel longer paths & lag behind",
+                dispBadge: "High Modal Dispersion",
+                dispBadgeClass: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+                specTag: "Step-Index Multimode",
+                specTagClass: "bg-indigo-500/20 text-indigo-300",
+                vNumber: "V ≫ 2.405",
+                heading: "2. Step Index Multimode Optical Fiber",
+                desc: "Possesses a large core diameter (<strong>50–62.5 µm</strong>) with a uniform refractive index <strong>n₁</strong> that drops abruptly to <strong>n₂</strong> at the cladding interface. Hundreds of guided modes propagate via sharp zig-zag <strong>Total Internal Reflection (TIR)</strong>.",
+                dims: "50 µm / 125 µm",
+                dispersion: "High (Δt ≈ n₁ΔL/c)",
+                source: "LED / VCSEL",
+                bandwidth: "Moderate (< 2 km)",
+                bullets: [
+                    "<strong>Modal Dispersion:</strong> Steep rays undergo more reflections and cover a longer geometric path than axial rays, broadening the output pulse.",
+                    "<strong>Simple Coupling:</strong> Large core radius allows easy light coupling from low-cost LEDs."
+                ]
+            },
+            grin: {
+                stageTitle: "3. Graded Index Multimode Fiber (GRIN) — 3D Waveguide View",
+                legendCore: "Graded Core (~50 µm, n(r) Parabolic)",
+                profileSub: "Parabolic refractive index n(r) decreasing smoothly from axis to cladding",
+                profileFormula: "α ≈ 2 (Parabolic)",
+                dispSub: "Outer rays travel faster in lower-index regions, arriving together",
+                dispBadge: "Minimized Dispersion",
+                dispBadgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+                specTag: "Graded-Index Multimode",
+                specTagClass: "bg-emerald-500/20 text-emerald-300",
+                vNumber: "N ≈ V² / 4",
+                heading: "3. Graded Index Multimode Fiber (GRIN)",
+                desc: "The core refractive index decreases parabolically from a maximum <strong>n₁</strong> at the center to <strong>n₂</strong> at the cladding boundary. Light rays continuously refract in smooth <strong>sinusoidal / helical trajectories</strong> without hitting the cladding wall abruptly.",
+                dims: "50 µm / 125 µm",
+                dispersion: "Low (Equalized Delay)",
+                source: "VCSEL / Laser",
+                bandwidth: "High (Campus LANs)",
+                bullets: [
+                    "<strong>Self-Focusing Waveguide:</strong> Outer rays travel a longer physical arc, but move faster (<em>v = c/n(r)</em>) in the lower-index outer core, equalizing arrival time.",
+                    "<strong>Reduced Pulse Broadening:</strong> Improves bandwidth-distance product by ~100× over step-index multimode fiber."
+                ]
+            },
+            compare: {
+                stageTitle: "Side-by-Side 3D Comparison: SMF vs. Step-Index vs. Graded-Index",
+                legendCore: "Core Geometry & Index Profile Comparison",
+                profileSub: "Overlay of Step-Index (SMF/MMF) vs. Parabolic GRIN Profile n(r)",
+                profileFormula: "SMF vs MMF vs GRIN",
+                dispSub: "Direct comparison of output pulse broadening across all 3 fibers",
+                dispBadge: "Dispersion Comparison",
+                dispBadgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+                specTag: "Comparative Overview",
+                specTagClass: "bg-amber-500/20 text-amber-300",
+                vNumber: "All 3 Modes",
+                heading: "Comparative Analysis of Optical Fibers",
+                desc: "Observe all three optical fiber architectures simultaneously in 3D: <strong>Single Mode (top)</strong> guides one axial ray; <strong>Step-Index MMF (middle)</strong> exhibits sharp zig-zag reflections and strong pulse spreading; <strong>Graded-Index MMF (bottom)</strong> bends rays sinusoidally to re-focus photon arrival times.",
+                dims: "9 µm vs 50 µm",
+                dispersion: "SMF < GRIN ≪ Step",
+                source: "LD / LED / VCSEL",
+                bandwidth: "SMF > GRIN > Step",
+                bullets: [
+                    "<strong>Top (SMF):</strong> Narrowest pulse output; highest data rate and transmission distance.",
+                    "<strong>Middle vs. Bottom:</strong> GRIN eliminates sharp core-cladding bounces and dramatically reduces modal dispersion compared to Step-Index MMF."
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * APPLICATION STATE
+         * ============================================================================
+         */
+        const state = {
+            mode: 'smf',          // 'smf' | 'step' | 'grin' | 'compare'
+            isPlaying: true,
+            speed: 1.0,
+            explode: 1.0,         // 0 to 1
+            cutaway: true,
+            outerOpacity: 0.55,
+            rayCount: 5,
+            time: 0
+        };
+
+        /**
+         * ============================================================================
+         * THREE.JS 3D SCENE & PROCEDURAL FIBER ASSEMBLIES
+         * ============================================================================
+         */
+        let scene, camera, renderer, rootGroup;
+        let activeAssemblies = [];
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let targetRot = { x: 0.24, y: -0.34 };
+        let currentRot = { x: 0.24, y: -0.34 };
+        let targetZoom = 9.2;
+        let currentZoom = 9.2;
+
+        function createFloatingLabel(text, bgHex, borderHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 112;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgHex;
+            ctx.beginPath();
+            ctx.roundRect(14, 14, 484, 84, 22);
+            ctx.fill();
+
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = borderHex;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 256, 56);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(2.35, 0.52, 1);
+            return sprite;
+        }
+
+        /**
+         * Builds a complete 3D optical fiber assembly for a given fiber type ('smf', 'step', 'grin')
+         */
+        function buildFiberAssembly(type, scaleFactor = 1.0, showLabels = true) {
+            const group = new THREE.Group();
+            group.scale.setScalar(scaleFactor);
+
+            const isSMF = type === 'smf';
+            const isGRIN = type === 'grin';
+
+            // Radii in 3D world units
+            const coreR = isSMF ? 0.22 : 0.62;
+            const cladR = 1.05;
+            const jacketR = 1.42;
+
+            // Lengths for stepped cutaway
+            const coreLen = 6.8;
+            const cladLen = 5.6;
+            const jacketLen = 4.4;
+
+            // Open-ended or half-cutaway cylinder thetaLength
+            const thetaLen = state.cutaway ? Math.PI * 1.42 : Math.PI * 2;
+            const thetaStart = state.cutaway ? Math.PI * 0.28 : 0;
+
+            // 1. OUTER POLYURETHANE JACKET (Amber Polymer)
+            const jacketGeo = new THREE.CylinderGeometry(jacketR, jacketR, jacketLen, 48, 1, true, thetaStart, thetaLen);
+            jacketGeo.rotateZ(Math.PI / 2);
+            const jacketMat = new THREE.MeshPhongMaterial({
+                color: 0xd97706,
+                emissive: 0x78350f,
+                emissiveIntensity: 0.22,
+                shininess: 40,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: Math.min(0.95, state.outerOpacity + 0.28)
+            });
+            const jacketMesh = new THREE.Mesh(jacketGeo, jacketMat);
+            group.add(jacketMesh);
+
+            // End ring for jacket
+            const jacketRingGeo = new THREE.TorusGeometry(jacketR, 0.024, 14, 48, thetaLen);
+            jacketRingGeo.rotateY(Math.PI / 2);
+            jacketRingGeo.rotateX(-thetaStart);
+            const jacketRing = new THREE.Mesh(jacketRingGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+            jacketRing.position.x = jacketLen / 2;
+            jacketMesh.add(jacketRing);
+
+            // 2. CLADDING LAYER (Indigo Silica)
+            const cladGeo = new THREE.CylinderGeometry(cladR, cladR, cladLen, 48, 1, true, thetaStart, thetaLen);
+            cladGeo.rotateZ(Math.PI / 2);
+            const cladMat = new THREE.MeshPhongMaterial({
+                color: 0x6366f1,
+                emissive: 0x312e81,
+                emissiveIntensity: 0.25,
+                shininess: 85,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: state.outerOpacity
+            });
+            const cladMesh = new THREE.Mesh(cladGeo, cladMat);
+            group.add(cladMesh);
+
+            const cladRingGeo = new THREE.TorusGeometry(cladR, 0.02, 14, 48, thetaLen);
+            cladRingGeo.rotateY(Math.PI / 2);
+            cladRingGeo.rotateX(-thetaStart);
+            const cladRing = new THREE.Mesh(cladRingGeo, new THREE.MeshBasicMaterial({ color: 0xa5b4fc }));
+            cladRing.position.x = cladLen / 2;
+            cladMesh.add(cladRing);
+
+            // 3. CORE LAYER (Single Mode thin cyan, Step-Index wide cyan, or GRIN concentric gradient shells)
+            const coreGroup = new THREE.Group();
+            group.add(coreGroup);
+
+            if (isGRIN) {
+                // Graded-index radial shells representing parabolic n(r) profile
+                const shells = [
+                    { r: coreR * 0.36, color: 0x10b981, emissive: 0x059669, op: 0.55 },
+                    { r: coreR * 0.68, color: 0x06b6d4, emissive: 0x0284c7, op: 0.36 },
+                    { r: coreR * 1.00, color: 0x38bdf8, emissive: 0x0369a1, op: 0.24 }
+                ];
+                shells.forEach((s, idx) => {
+                    const g = new THREE.CylinderGeometry(s.r, s.r, coreLen, 40, 1, true, thetaStart, thetaLen);
+                    g.rotateZ(Math.PI / 2);
+                    const m = new THREE.MeshPhongMaterial({
+                        color: s.color,
+                        emissive: s.emissive,
+                        emissiveIntensity: 0.35,
+                        side: THREE.DoubleSide,
+                        transparent: true,
+                        opacity: s.op
+                    });
+                    const mesh = new THREE.Mesh(g, m);
+                    coreGroup.add(mesh);
+
+                    if (idx === shells.length - 1) {
+                        const rGeo = new THREE.TorusGeometry(s.r, 0.018, 12, 48, thetaLen);
+                        rGeo.rotateY(Math.PI / 2);
+                        rGeo.rotateX(-thetaStart);
+                        const rMesh = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+                        rMesh.position.x = coreLen / 2;
+                        mesh.add(rMesh);
+                    }
+                });
+            } else {
+                const cGeo = new THREE.CylinderGeometry(coreR, coreR, coreLen, 40, 1, true, thetaStart, thetaLen);
+                cGeo.rotateZ(Math.PI / 2);
+                const cMat = new THREE.MeshPhongMaterial({
+                    color: 0x06b6d4,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.45,
+                    shininess: 110,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: isSMF ? 0.72 : 0.32
+                });
+                const cMesh = new THREE.Mesh(cGeo, cMat);
+                coreGroup.add(cMesh);
+
+                const rGeo = new THREE.TorusGeometry(coreR, 0.018, 12, 48, thetaLen);
+                rGeo.rotateY(Math.PI / 2);
+                rGeo.rotateX(-thetaStart);
+                const rMesh = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+                rMesh.position.x = coreLen / 2;
+                cMesh.add(rMesh);
+            }
+
+            // 4. OPTICAL RAY PATHS & ANIMATED QUANTUM PHOTON PACKETS
+            const raysGroup = new THREE.Group();
+            coreGroup.add(raysGroup);
+
+            const rayConfigs = generateRayConfigs(type, coreR, coreLen);
+            const photonMeshes = [];
+
+            rayConfigs.forEach((cfg) => {
+                // Draw static glowing guide curve for each mode
+                const curve = new THREE.CatmullRomCurve3(cfg.points);
+                const tubeGeo = new THREE.TubeGeometry(curve, 120, isSMF ? 0.026 : 0.018, 8, false);
+                const tubeMat = new THREE.MeshBasicMaterial({
+                    color: cfg.color,
+                    transparent: true,
+                    opacity: 0.75
+                });
+                const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+                raysGroup.add(tubeMesh);
+
+                // Create 2 animated photon wave-packets per mode ray
+                for (let p = 0; p < 2; p++) {
+                    const pGeo = new THREE.SphereGeometry(isSMF ? 0.075 : 0.06, 14, 14);
+                    const pMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                    const pMesh = new THREE.Mesh(pGeo, pMat);
+
+                    // Outer halo sprite/sphere
+                    const haloGeo = new THREE.SphereGeometry(isSMF ? 0.14 : 0.11, 12, 12);
+                    const haloMat = new THREE.MeshBasicMaterial({
+                        color: cfg.color,
+                        transparent: true,
+                        opacity: 0.45
+                    });
+                    pMesh.add(new THREE.Mesh(haloGeo, haloMat));
+
+                    raysGroup.add(pMesh);
+                    photonMeshes.push({
+                        mesh: pMesh,
+                        curve: curve,
+                        velocityFactor: cfg.velocityFactor,
+                        phaseOffset: p * 0.5
+                    });
+                }
+            });
+
+            // 5. Optional 3D Floating Callout Sprites
+            let labelSprites = null;
+            if (showLabels) {
+                const coreLabelText = isSMF ? "Core (~9 µm, LP₀₁)" : isGRIN ? "Graded Core (~50 µm)" : "Step Core (~50 µm)";
+                const sCore = createFloatingLabel(coreLabelText, "rgba(8, 51, 68, 0.92)", "#22d3ee");
+                const sClad = createFloatingLabel("Cladding (125 µm)", "rgba(30, 27, 75, 0.92)", "#818cf8");
+                const sJack = createFloatingLabel("Polyurethane Jacket", "rgba(69, 26, 3, 0.92)", "#f59e0b");
+                group.add(sCore, sClad, sJack);
+                labelSprites = { sCore, sClad, sJack };
+            }
+
+            return {
+                group,
+                jacketMesh,
+                cladMesh,
+                coreGroup,
+                photonMeshes,
+                labelSprites
+            };
+        }
+
+        /**
+         * Generates accurate 3D trajectory points and relative group velocities for each fiber type
+         */
+        function generateRayConfigs(type, coreR, coreLen) {
+            const xStart = -coreLen / 2 + 0.15;
+            const xEnd = coreLen / 2 - 0.15;
+            const span = xEnd - xStart;
+
+            if (type === 'smf') {
+                // Single axial fundamental mode (LP01)
+                return [{
+                    color: 0x22d3ee,
+                    velocityFactor: 1.0,
+                    points: [
+                        new THREE.Vector3(xStart, 0, 0),
+                        new THREE.Vector3(0, 0, 0),
+                        new THREE.Vector3(xEnd, 0, 0)
+                    ]
+                }];
+            }
+
+            const count = state.rayCount;
+            const configs = [];
+            const palette = [0x22d3ee, 0x34d399, 0xfbbf24, 0xf472b6, 0xa78bfa, 0x38bdf8, 0xfb7185];
+
+            if (type === 'step') {
+                // Step-Index Multimode: Sharp zig-zag reflections at the core-cladding boundary
+                // Higher angle rays bounce more times and have a slower effective axial velocity (modal dispersion!)
+                for (let i = 0; i < count; i++) {
+                    const norm = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; // -1 to +1
+                    const absNorm = Math.abs(norm);
+                    const bounces = Math.round(absNorm * 4); // 0 bounces for axial ray, up to 4 bounces for steep rays
+                    const maxAmp = coreR * 0.92;
+                    const planeAngle = (i * 0.65); // slight 3D azimuthal tilt so modes separate nicely in 3D
+
+                    const pts = [];
+                    if (bounces === 0) {
+                        pts.push(new THREE.Vector3(xStart, 0, 0));
+                        pts.push(new THREE.Vector3(0, 0, 0));
+                        pts.push(new THREE.Vector3(xEnd, 0, 0));
+                    } else {
+                        const halfPeriods = bounces * 2;
+                        for (let s = 0; s <= halfPeriods; s++) {
+                            const t = s / halfPeriods;
+                            const x = xStart + t * span;
+                            // Triangle wave peaking sharply at +/- maxAmp
+                            const tri = (s % 2 === 0) ? 0 : ((s % 4 === 1 ? 1 : -1) * Math.sign(norm || 1) * maxAmp);
+                            const y = tri * Math.cos(planeAngle * 0.45);
+                            const z = tri * Math.sin(planeAngle * 0.45);
+                            pts.push(new THREE.Vector3(x, y, z));
+                        }
+                    }
+
+                    // Longer geometric zig-zag path -> slower effective axial speed (creates visible modal dispersion!)
+                    const velocityFactor = 1.0 - absNorm * 0.34;
+                    configs.push({
+                        color: palette[i % palette.length],
+                        velocityFactor,
+                        points: pts
+                    });
+                }
+                return configs;
+            }
+
+            if (type === 'grin') {
+                // Graded-Index Multimode: Smooth sinusoidal/helical curves confined within core
+                // Outer rays travel faster in lower-index region -> nearly identical axial velocity!
+                for (let i = 0; i < count; i++) {
+                    const norm = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+                    const absNorm = Math.abs(norm);
+                    const amp = absNorm * coreR * 0.88;
+                    const periods = 2.0; // constant spatial pitch characteristic of parabolic GRIN lens!
+                    const planeAngle = i * 0.65;
+
+                    const pts = [];
+                    const samples = 64;
+                    for (let s = 0; s <= samples; s++) {
+                        const t = s / samples;
+                        const x = xStart + t * span;
+                        const wave = Math.sin(t * Math.PI * 2 * periods) * amp * Math.sign(norm || 1);
+                        const y = wave * Math.cos(planeAngle * 0.45);
+                        const z = wave * Math.sin(planeAngle * 0.45);
+                        pts.push(new THREE.Vector3(x, y, z));
+                    }
+
+                    // Equalized transit time across all modes (tiny residual dispersion ~2%)
+                    const velocityFactor = 1.0 - absNorm * 0.03;
+                    configs.push({
+                        color: palette[i % palette.length],
+                        velocityFactor,
+                        points: pts
+                    });
+                }
+                return configs;
+            }
+
+            return configs;
+        }
+
+        function rebuildThreeScene() {
+            if (!rootGroup) return;
+
+            // Dispose previous meshes cleanly
+            while (rootGroup.children.length > 0) {
+                rootGroup.remove(rootGroup.children[0]);
+            }
+            activeAssemblies = [];
+
+            if (state.mode === 'compare') {
+                // Stack all 3 fibers vertically in 3D space for side-by-side comparison
+                const configs = [
+                    { type: 'smf', y: 1.75 },
+                    { type: 'step', y: 0.0 },
+                    { type: 'grin', y: -1.75 }
+                ];
+                configs.forEach(cfg => {
+                    const asm = buildFiberAssembly(cfg.type, 0.56, false);
+                    asm.group.position.y = cfg.y;
+                    rootGroup.add(asm.group);
+                    activeAssemblies.push(asm);
+                });
+            } else {
+                const asm = buildFiberAssembly(state.mode, 1.05, true);
+                rootGroup.add(asm.group);
+                activeAssemblies.push(asm);
+            }
+
+            applyExplodeOffset();
+        }
+
+        function applyExplodeOffset() {
+            const e = state.explode;
+            activeAssemblies.forEach(asm => {
+                asm.jacketMesh.position.x = -1.15 * e;
+                asm.cladMesh.position.x = 0.0 * e;
+                asm.coreGroup.position.x = 1.15 * e;
+
+                if (asm.labelSprites) {
+                    asm.labelSprites.sJack.position.set(-1.35 * e, 1.88, 0);
+                    asm.labelSprites.sClad.position.set(0.25 * e, -1.52, 0.35);
+                    asm.labelSprites.sCore.position.set(2.55 * e, 1.25, 0);
+                }
+            });
+        }
+
+        function initThree() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth || 640;
+            const h = container.clientHeight || 380;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            camera.position.set(0, 0.35, currentZoom);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            // Three-point studio lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            keyLight.position.set(6, 9, 8);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+            rimLight.position.set(-6, -5, 6);
+            scene.add(rimLight);
+
+            rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            rebuildThreeScene();
+            attachViewportControls(container);
+        }
+
+        function attachViewportControls(container) {
+            const startDrag = (x, y) => {
+                isDragging = true;
+                prevMouse = { x, y };
+            };
+            const moveDrag = (x, y) => {
+                if (!isDragging) return;
+                const dx = x - prevMouse.x;
+                const dy = y - prevMouse.y;
+                targetRot.y += dx * 0.008;
+                targetRot.x = Math.max(-1.05, Math.min(1.05, targetRot.x + dy * 0.008));
+                prevMouse = { x, y };
+            };
+            const endDrag = () => { isDragging = false; };
+
+            container.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endDrag);
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchend', endDrag);
+
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetZoom = Math.max(5.5, Math.min(14.0, targetZoom + e.deltaY * 0.005));
+            }, { passive: false });
+        }
+
+        /**
+         * ============================================================================
+         * 2D ANALYTICAL PLOTS:
+         * 1) REFRACTIVE INDEX PROFILE n(r)
+         * 2) INPUT VS OUTPUT PULSE BROADENING (MODAL DISPERSION)
+         * ============================================================================
+         */
+        const profileCanvas = document.getElementById('profileCanvas');
+        const profileCtx = profileCanvas.getContext('2d');
+        const pulseCanvas = document.getElementById('pulseCanvas');
+        const pulseCtx = pulseCanvas.getContext('2d');
+
+        function resizePlotCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const pWrap = document.getElementById('profileCanvasWrap');
+            profileCanvas.width = pWrap.clientWidth * dpr;
+            profileCanvas.height = pWrap.clientHeight * dpr;
+            profileCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const tWrap = document.getElementById('pulseCanvasWrap');
+            pulseCanvas.width = tWrap.clientWidth * dpr;
+            pulseCanvas.height = tWrap.clientHeight * dpr;
+            pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawRefractiveProfile() {
+            const wrap = document.getElementById('profileCanvasWrap');
+            const W = wrap.clientWidth;
+            const H = wrap.clientHeight;
+            profileCtx.clearRect(0, 0, W, H);
+
+            const padL = 44, padR = 20, padT = 22, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const midX = padL + plotW / 2;
+
+            // Subtle grid lines
+            profileCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            profileCtx.lineWidth = 1;
+            profileCtx.beginPath();
+            profileCtx.moveTo(padL, padT);
+            profileCtx.lineTo(padL, padT + plotH);
+            profileCtx.lineTo(padL + plotW, padT + plotH);
+            // Center r = 0 dashed axis
+            profileCtx.moveTo(midX, padT);
+            profileCtx.lineTo(midX, padT + plotH);
+            profileCtx.stroke();
+
+            // Y levels for n1 (core max) and n2 (cladding)
+            const yN1 = padT + plotH * 0.18;
+            const yN2 = padT + plotH * 0.76;
+
+            // Helper to draw a profile curve
+            const renderCurve = (type, color, dashed = false) => {
+                const coreHalfW = type === 'smf' ? plotW * 0.08 : plotW * 0.28;
+                profileCtx.save();
+                profileCtx.strokeStyle = color;
+                profileCtx.lineWidth = dashed ? 2 : 2.8;
+                if (dashed) profileCtx.setLineDash([5, 4]);
+
+                profileCtx.beginPath();
+                profileCtx.moveTo(padL, yN2);
+                profileCtx.lineTo(midX - coreHalfW, yN2);
+
+                if (type === 'grin') {
+                    // Parabolic n(r) curve across [-a, +a]
+                    const steps = 40;
+                    for (let i = 0; i <= steps; i++) {
+                        const u = (i / steps) * 2 - 1; // -1 to +1
+                        const x = midX + u * coreHalfW;
+                        const y = yN1 + (yN2 - yN1) * (u * u);
+                        profileCtx.lineTo(x, y);
+                    }
+                } else {
+                    // Sharp step function
+                    profileCtx.lineTo(midX - coreHalfW, yN1);
+                    profileCtx.lineTo(midX + coreHalfW, yN1);
+                    profileCtx.lineTo(midX + coreHalfW, yN2);
+                }
+
+                profileCtx.lineTo(padL + plotW, yN2);
+                profileCtx.stroke();
+                profileCtx.restore();
+            };
+
+            if (state.mode === 'compare') {
+                renderCurve('step', '#818cf8', true);
+                renderCurve('grin', '#34d399', false);
+                renderCurve('smf', '#22d3ee', false);
+            } else if (state.mode === 'smf') {
+                renderCurve('smf', '#22d3ee', false);
+            } else if (state.mode === 'step') {
+                renderCurve('step', '#818cf8', false);
+            } else if (state.mode === 'grin') {
+                renderCurve('grin', '#34d399', false);
+            }
+
+            // Axis Labels
+            profileCtx.fillStyle = '#94a3b8';
+            profileCtx.font = '600 10px JetBrains Mono, monospace';
+            profileCtx.textAlign = 'right';
+            profileCtx.fillText('n₁', padL - 6, yN1 + 4);
+            profileCtx.fillText('n₂', padL - 6, yN2 + 4);
+
+            profileCtx.textAlign = 'center';
+            profileCtx.fillText('-a', midX - plotW * 0.28, padT + plotH + 14);
+            profileCtx.fillText('r = 0', midX, padT + plotH + 14);
+            profileCtx.fillText('+a', midX + plotW * 0.28, padT + plotH + 14);
+            profileCtx.fillText('Cladding', padL + plotW * 0.12, yN2 - 6);
+            profileCtx.fillText('Cladding', padL + plotW * 0.88, yN2 - 6);
+        }
+
+        function drawPulseBroadeningPlot() {
+            const wrap = document.getElementById('pulseCanvasWrap');
+            const W = wrap.clientWidth;
+            const H = wrap.clientHeight;
+            pulseCtx.clearRect(0, 0, W, H);
+
+            const padL = 24, padR = 20, padT = 24, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const baseY = padT + plotH;
+
+            // Baseline
+            pulseCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            pulseCtx.lineWidth = 1.2;
+            pulseCtx.beginPath();
+            pulseCtx.moveTo(padL, baseY);
+            pulseCtx.lineTo(padL + plotW, baseY);
+            pulseCtx.stroke();
+
+            // Helper to draw Gaussian optical power pulse P(t)
+            const drawGaussian = (centerFrac, sigmaFrac, ampFrac, color, fillAlpha, label) => {
+                const cx = padL + plotW * centerFrac;
+                const sigma = plotW * sigmaFrac;
+                const amp = plotH * ampFrac;
+
+                pulseCtx.save();
+                pulseCtx.beginPath();
+                pulseCtx.moveTo(padL, baseY);
+                for (let x = padL; x <= padL + plotW; x += 2) {
+                    const z = (x - cx) / sigma;
+                    const y = baseY - amp * Math.exp(-0.5 * z * z);
+                    pulseCtx.lineTo(x, y);
+                }
+                pulseCtx.lineTo(padL + plotW, baseY);
+                pulseCtx.closePath();
+
+                pulseCtx.fillStyle = fillAlpha;
+                pulseCtx.fill();
+
+                pulseCtx.strokeStyle = color;
+                pulseCtx.lineWidth = 2.4;
+                pulseCtx.stroke();
+
+                if (label) {
+                    pulseCtx.fillStyle = color;
+                    pulseCtx.font = 'bold 10px Inter, sans-serif';
+                    pulseCtx.textAlign = 'center';
+                    pulseCtx.fillText(label, cx, baseY - amp - 7);
+                }
+                pulseCtx.restore();
+            };
+
+            // Animated pulse shimmer
+            const ripple = 1 + Math.sin(state.time * 4) * 0.03;
+
+            // 1. Sharp Input Pulse (Left)
+            drawGaussian(0.22, 0.042, 0.78 * ripple, '#38bdf8', 'rgba(56, 189, 248, 0.16)', 'Input Pulse');
+
+            // 2. Output Pulse(s) on Right depending on fiber type
+            if (state.mode === 'smf') {
+                drawGaussian(0.76, 0.046, 0.74 * ripple, '#22d3ee', 'rgba(34, 211, 238, 0.22)', 'SMF Output (Sharp)');
+            } else if (state.mode === 'step') {
+                drawGaussian(0.74, 0.145, 0.34 * ripple, '#fb7185', 'rgba(251, 113, 133, 0.22)', 'Step-Index (Broadened)');
+            } else if (state.mode === 'grin') {
+                drawGaussian(0.76, 0.062, 0.64 * ripple, '#34d399', 'rgba(52, 211, 153, 0.22)', 'GRIN Output (Focused)');
+            } else if (state.mode === 'compare') {
+                drawGaussian(0.74, 0.145, 0.30, '#fb7185', 'rgba(251, 113, 133, 0.12)', '');
+                drawGaussian(0.76, 0.062, 0.58, '#34d399', 'rgba(52, 211, 153, 0.14)', '');
+                drawGaussian(0.77, 0.045, 0.75 * ripple, '#22d3ee', 'rgba(34, 211, 238, 0.18)', 'SMF / GRIN / Step');
+            }
+
+            // Time axis caption
+            pulseCtx.fillStyle = '#94a3b8';
+            pulseCtx.font = '600 10px JetBrains Mono, monospace';
+            pulseCtx.textAlign = 'center';
+            pulseCtx.fillText('Time (t) → Propagation Delay & Pulse Spread', padL + plotW / 2, baseY + 16);
+        }
+
+        /**
+         * ============================================================================
+         * UI MODE SWITCHING & INTERACTIVE EVENT BINDINGS
+         * ============================================================================
+         */
+        function setFiberMode(newMode) {
+            state.mode = newMode;
+            const info = FIBER_DATA[newMode];
+
+            // Update Tab Styles
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                const isSelected = tab.dataset.mode === newMode;
+                if (isSelected) {
+                    tab.className = "mode-tab active text-left p-3 rounded-xl border transition-all bg-cyan-500/20 border-cyan-400 shadow-lg shadow-cyan-500/10";
+                } else {
+                    tab.className = "mode-tab text-left p-3 rounded-xl border transition-all bg-slate-900/75 border-slate-800 hover:border-slate-600";
+                }
+            });
+
+            // Update Viewport & Analytical Headers
+            document.querySelector('#stageTitle span:last-child').textContent = info.stageTitle;
+            document.getElementById('legendCoreText').textContent = info.legendCore;
+            document.getElementById('profileSubtitle').textContent = info.profileSub;
+            document.getElementById('profileFormulaBadge').textContent = info.profileFormula;
+            document.getElementById('dispersionSubtitle').textContent = info.dispSub;
+
+            const dispBadge = document.getElementById('dispersionBadge');
+            dispBadge.textContent = info.dispBadge;
+            dispBadge.className = `font-mono-tech text-[11px] px-2 py-0.5 rounded border ${info.dispBadgeClass}`;
+
+            // Show/Hide Compare Overlay Badges
+            const compOverlay = document.getElementById('compareOverlayLabels');
+            if (newMode === 'compare') {
+                compOverlay.classList.remove('hidden');
+                compOverlay.classList.add('flex');
+            } else {
+                compOverlay.classList.add('hidden');
+                compOverlay.classList.remove('flex');
+            }
+
+            // Update Right-hand Physics Specification Panel
+            const specTag = document.getElementById('specTag');
+            specTag.textContent = info.specTag;
+            specTag.className = `text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded ${info.specTagClass}`;
+
+            document.getElementById('specVNumber').textContent = info.vNumber;
+            document.getElementById('specHeading').textContent = info.heading;
+            document.getElementById('specDescription').innerHTML = info.desc;
+            document.getElementById('metricDims').textContent = info.dims;
+            document.getElementById('metricDispersion').textContent = info.dispersion;
+            document.getElementById('metricSource').textContent = info.source;
+            document.getElementById('metricBandwidth').textContent = info.bandwidth;
+
+            document.getElementById('specBullets').innerHTML = info.bullets.map(b => `
+                <li class="flex items-start gap-2">
+                    <span class="text-cyan-400 font-bold">•</span>
+                    <span>${b}</span>
+                </li>
+            `).join('');
+
+            rebuildThreeScene();
+        }
+
+        function initControls() {
+            // Mode tabs
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.addEventListener('click', () => setFiberMode(tab.dataset.mode));
+            });
+
+            // Play/Pause
+            const btnPlay = document.getElementById('btnPlayPause');
+            btnPlay.addEventListener('click', () => {
+                state.isPlaying = !state.isPlaying;
+                document.getElementById('playIcon').textContent = state.isPlaying ? '❚❚' : '▶';
+                document.getElementById('playText').textContent = state.isPlaying ? 'Pause' : 'Play';
+                btnPlay.className = state.isPlaying
+                    ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+                    : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20";
+            });
+
+            // Cutaway toggle button
+            const btnCutaway = document.getElementById('btnCutaway');
+            btnCutaway.addEventListener('click', () => {
+                state.cutaway = !state.cutaway;
+                btnCutaway.textContent = state.cutaway ? "Cutaway: ON" : "Cutaway: OFF";
+                rebuildThreeScene();
+            });
+
+            // Exploded toggle button
+            const btnExplode = document.getElementById('btnExplode');
+            const sliderExplode = document.getElementById('sliderExplode');
+            btnExplode.addEventListener('click', () => {
+                const next = state.explode > 0.2 ? 0 : 100;
+                sliderExplode.value = next;
+                state.explode = next / 100;
+                document.getElementById('labelExplode').textContent = `${next}%`;
+                btnExplode.textContent = next > 20 ? "Exploded: ON" : "Exploded: OFF";
+                applyExplodeOffset();
+            });
+
+            // Reset 3D camera
+            document.getElementById('btnResetView').addEventListener('click', () => {
+                targetRot = { x: 0.24, y: -0.34 };
+                targetZoom = 9.2;
+            });
+
+            // Sliders
+            document.getElementById('sliderSpeed').addEventListener('input', (e) => {
+                state.speed = parseFloat(e.target.value);
+                document.getElementById('labelSpeed').textContent = `${state.speed.toFixed(1)}x`;
+            });
+
+            sliderExplode.addEventListener('input', (e) => {
+                const v = parseInt(e.target.value, 10);
+                state.explode = v / 100;
+                document.getElementById('labelExplode').textContent = `${v}%`;
+                btnExplode.textContent = v > 20 ? "Exploded: ON" : "Exploded: OFF";
+                applyExplodeOffset();
+            });
+
+            document.getElementById('sliderOpacity').addEventListener('input', (e) => {
+                const v = parseInt(e.target.value, 10);
+                state.outerOpacity = v / 100;
+                document.getElementById('labelOpacity').textContent = `${v}%`;
+                rebuildThreeScene();
+            });
+
+            // Multimode ray count buttons
+            document.querySelectorAll('.ray-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.rayCount = parseInt(btn.dataset.rays, 10);
+                    document.getElementById('labelRayCount').textContent = `${state.rayCount} Modes`;
+                    document.querySelectorAll('.ray-btn').forEach(b => {
+                        b.className = b === btn
+                            ? "ray-btn active py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 border border-cyan-400 text-white transition"
+                            : "ray-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400 transition";
+                    });
+                    rebuildThreeScene();
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * MAIN ANIMATION LOOP & RESIZE HANDLER
+         * ============================================================================
+         */
+        let lastTime = 0;
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+
+            const dt = lastTime ? Math.min(0.05, (timestamp - lastTime) / 1000) : 0.016;
+            lastTime = timestamp;
+
+            if (state.isPlaying) {
+                state.time += dt * state.speed;
+            }
+
+            if (rootGroup && renderer && scene && camera) {
+                currentRot.x += (targetRot.x - currentRot.x) * 0.1;
+                currentRot.y += (targetRot.y - currentRot.y) * 0.1;
+                currentZoom += (targetZoom - currentZoom) * 0.1;
+
+                rootGroup.rotation.x = currentRot.x;
+                rootGroup.rotation.y = currentRot.y + Math.sin(state.time * 0.35) * 0.04;
+                camera.position.z = currentZoom;
+
+                // Animate quantum photon wave-packets along each 3D mode trajectory
+                activeAssemblies.forEach(asm => {
+                    asm.photonMeshes.forEach(pObj => {
+                        const u = (state.time * 0.42 * pObj.velocityFactor + pObj.phaseOffset) % 1;
+                        const pt = pObj.curve.getPointAt(u);
+                        pObj.mesh.position.copy(pt);
+                    });
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            drawRefractiveProfile();
+            drawPulseBroadeningPlot();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (container && renderer && camera) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            resizePlotCanvases();
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        window.onload = function () {
+            initThree();
+            resizePlotCanvases();
+            initControls();
+            setFiberMode('smf');
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
