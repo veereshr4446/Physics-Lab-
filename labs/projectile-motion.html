@@ -10,8 +10,18 @@ function dot(x,y){c.fillStyle='#f28c6a';c.beginPath();c.arc(x,y,11,0,7);c.fill()
 function table(h,r){$('tb').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}
 function draw(p){const u=V('u'),r=V('a')*Math.PI/180,g=V('g'),vx=u*Math.cos(r),vy=u*Math.sin(r),T=2*vy/g,R=vx*T,H=vy*vy/(2*g),k=Math.min(630/R,340/H),X=t=>50+vx*t*k,Y=t=>380-(vy*t-g*t*t/2)*k;frame();const q=[];for(let i=0;i<=100;i++){const t=T*p*i/100;q.push([X(t),Y(t)])}line(q,'#1f7a5a');dot(...q[100]);c.fillText('height vs distance',60,30);
 $('out').innerHTML='Time of flight: <b>'+f(T)+' s</b><br>Maximum height: <b>'+f(H)+' m</b><br>Range: <b>'+f(R)+' m</b>';table(['t (s)','x (m)','y (m)','speed (m/s)'],[...Array(11)].map((_,i)=>{const t=T*i/10;return[f(t),f(vx*t),f(Math.abs(vy*t-g*t*t/2)),f(Math.hypot(vx,vy-g*t))]}))}
-function show(p){for(const e of document.querySelectorAll('input'))$(e.id+'v').textContent=e.value;draw(p)}
+function show(p){for(const e of document.querySelectorAll('input[type=range]'))$(e.id+'v').textContent=e.value;draw(p)}
 function stop(){cancelAnimationFrame(raf)}
 for(const e of document.querySelectorAll('input'))e.oninput=()=>{stop();show(1)};
 $('go').onclick=()=>{stop();let s;const step=t=>{s??=t;const p=Math.min((t-s)/4000,1);show(p);if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};show(1)
+</script><style>.num{font:inherit;width:100%;padding:10px 14px;border:1px solid #bcd0c4;border-radius:14px;margin:6px 0;color:inherit;background:#f6f8f4}#rs{background:#dfe8e1;margin-top:8px}#msg{color:#a63a1b;font-size:.85rem;min-height:1.2em;margin:6px 0}</style><script>
+(()=>{const L={"u": [1, 500], "a": [1, 89], "g": [0.5, 30]},list=[];for(const [id,[lo,hi]] of Object.entries(L)){const r=$(id),st=+r.step,start=r.value,box=document.createElement('input');r.min=lo;r.max=hi;r.step=id=='n'?1:'any';r.value=start;
+Object.assign(box,{type:'number',className:'num',min:lo,max:hi,step:id=='n'?1:'any',value:start,inputMode:'decimal'});box.setAttribute('aria-label',r.parentElement.textContent.trim()+' typed value');
+const name=r.parentElement.firstChild.textContent;r.parentElement.firstChild.textContent=name.trim()+' ('+lo+' to '+hi+'): ';r.before(box);
+const apply=x=>{stop();r.value=x;show(1)};
+r.oninput=()=>{const x=id=='n'?+r.value:+(Math.round(r.value/st)*st).toFixed(3);apply(Math.min(hi,Math.max(lo,x)));box.value=r.value;$('msg').textContent=''};
+box.oninput=()=>{const x=+box.value,ok=box.value!==''&&x>=lo&&x<=hi&&(id!='n'||Number.isInteger(x));$('msg').textContent=ok?'':'Enter '+(id=='n'?'a whole number':'a value')+' from '+lo+' to '+hi+'.';if(ok)apply(x)};
+box.onchange=()=>{let x=box.value===''?+r.value:Math.min(hi,Math.max(lo,+box.value));if(id=='n')x=Math.round(x);box.value=x;apply(x);$('msg').textContent=''};
+list.push(()=>{box.value=start;apply(start)})}
+const m=document.createElement('p');m.id='msg';m.setAttribute('role','status');const b=document.createElement('button');b.id='rs';b.textContent='↺ Reset values';b.onclick=()=>{list.forEach(f=>f());$('msg').textContent=''};$('go').before(m);$('go').after(b);show(1)})()
 </script></body></html>

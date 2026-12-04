@@ -10,8 +10,18 @@ function dot(x,y){c.fillStyle='#f28c6a';c.beginPath();c.arc(x,y,11,0,7);c.fill()
 function table(h,r){$('tb').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}
 function draw(p){const h=V('h'),k=V('k'),n=V('n'),H=[...Array(n)].map((_,i)=>h*k**i),w=630/n;frame();const q=[],m=Math.max(1,Math.round(p*n*30));for(let j=0;j<=m;j++){const z=Math.min(j/30,n-1e-6),i=Math.floor(z),s=z-i;const y=i==0?H[0]*(1-s*s):H[i]*4*s*(1-s);q.push([50+z*w,380-340*y/h])}line(q,'#1f7a5a');dot(...q[q.length-1]);c.fillText('height vs bounce (not to time scale)',250,30);
 $('out').innerHTML='Height in row '+n+': <b>'+H[n-1].toFixed(3)+' m</b>';table(['Row','Height (m)'],H.map((x,i)=>[i+1,x.toFixed(3)]))}
-function show(p){for(const e of document.querySelectorAll('input'))$(e.id+'v').textContent=e.value;draw(p)}
+function show(p){for(const e of document.querySelectorAll('input[type=range]'))$(e.id+'v').textContent=e.value;draw(p)}
 function stop(){cancelAnimationFrame(raf)}
 for(const e of document.querySelectorAll('input'))e.oninput=()=>{stop();show(1)};
 $('go').onclick=()=>{stop();let s;const step=t=>{s??=t;const p=Math.min((t-s)/4000,1);show(p);if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};show(1)
+</script><style>.num{font:inherit;width:100%;padding:10px 14px;border:1px solid #bcd0c4;border-radius:14px;margin:6px 0;color:inherit;background:#f6f8f4}#rs{background:#dfe8e1;margin-top:8px}#msg{color:#a63a1b;font-size:.85rem;min-height:1.2em;margin:6px 0}</style><script>
+(()=>{const L={"h": [0.1, 1000], "k": [0.01, 0.99], "n": [2, 30]},list=[];for(const [id,[lo,hi]] of Object.entries(L)){const r=$(id),st=+r.step,start=r.value,box=document.createElement('input');r.min=lo;r.max=hi;r.step=id=='n'?1:'any';r.value=start;
+Object.assign(box,{type:'number',className:'num',min:lo,max:hi,step:id=='n'?1:'any',value:start,inputMode:'decimal'});box.setAttribute('aria-label',r.parentElement.textContent.trim()+' typed value');
+const name=r.parentElement.firstChild.textContent;r.parentElement.firstChild.textContent=name.trim()+' ('+lo+' to '+hi+'): ';r.before(box);
+const apply=x=>{stop();r.value=x;show(1)};
+r.oninput=()=>{const x=id=='n'?+r.value:+(Math.round(r.value/st)*st).toFixed(3);apply(Math.min(hi,Math.max(lo,x)));box.value=r.value;$('msg').textContent=''};
+box.oninput=()=>{const x=+box.value,ok=box.value!==''&&x>=lo&&x<=hi&&(id!='n'||Number.isInteger(x));$('msg').textContent=ok?'':'Enter '+(id=='n'?'a whole number':'a value')+' from '+lo+' to '+hi+'.';if(ok)apply(x)};
+box.onchange=()=>{let x=box.value===''?+r.value:Math.min(hi,Math.max(lo,+box.value));if(id=='n')x=Math.round(x);box.value=x;apply(x);$('msg').textContent=''};
+list.push(()=>{box.value=start;apply(start)})}
+const m=document.createElement('p');m.id='msg';m.setAttribute('role','status');const b=document.createElement('button');b.id='rs';b.textContent='↺ Reset values';b.onclick=()=>{list.forEach(f=>f());$('msg').textContent=''};$('go').before(m);$('go').after(b);show(1)})()
 </script></body></html>
