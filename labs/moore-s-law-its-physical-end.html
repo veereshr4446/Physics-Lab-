@@ -60,6 +60,9 @@
     </style>
 <style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
 <script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
+<style id="fit">html,body{max-width:100%;overflow-x:hidden}body *{min-width:0}img,svg,video,canvas{max-width:100%}.vb-row,.vb-msg{box-sizing:border-box;flex:0 0 100%;max-width:100%}.vb-msg:empty{display:none!important}@media(max-width:640px){header,main,section,footer{max-width:100%;overflow-wrap:anywhere}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap}}</style>
+<script id="fit-js">(()=>{function fit(){const W=document.documentElement.clientWidth;if(W>640)return;for(const e of document.body.querySelectorAll('*')){if(e.closest('svg,table')||e.getBoundingClientRect().right<=W+1)continue;const p=e.parentElement,s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX))continue;if(s.display.includes('flex')&&s.flexDirection.startsWith('row'))p.style.flexWrap='wrap';const c=getComputedStyle(e);if(c.display.includes('grid'))e.style.gridTemplateColumns='minmax(0,1fr)';if(c.display.includes('flex'))e.style.flexWrap='wrap';if(c.whiteSpace==='nowrap')e.style.whiteSpace='normal';e.style.maxWidth='100%'}}
+addEventListener('load',()=>{setTimeout(fit,400);setTimeout(fit,1500)});addEventListener('resize',fit);addEventListener('click',()=>setTimeout(fit,200))})();</script>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#050811] via-[#070b14] to-[#0d1424]">
 
@@ -1334,7 +1337,7 @@ const whole=Number.isInteger(+(step??1))&&Number.isInteger(+def)&&Number.isInteg
 box.oninput=()=>{const v=+box.value,ok=box.value!==''&&v>=+(r.min||min)&&v<=+(r.max||max)&&(!whole||Number.isInteger(v));msg.textContent=ok?'':'Enter '+(whole?'a whole number ':'a value ')+'from '+(r.min||min)+' to '+(r.max||max);if(ok)send(v)};
 box.onchange=()=>{let v=box.value===''?+r.value:Math.min(+(r.max||max),Math.max(+(r.min||min),+box.value));if(whole)v=Math.round(v);send(v);box.value=r.value;msg.textContent=''};
 rs.onclick=()=>{send(def);box.value=r.value;msg.textContent=''};
-row.append(box,rs);r.after(row);row.after(msg);items.push([r,box])}
+row.className='vb-row';msg.className='vb-msg';if(getComputedStyle(r.parentElement).display.includes('flex'))r.parentElement.style.flexWrap='wrap';row.append(box,rs);r.after(row);row.after(msg);items.push([r,box])}
 const scan=()=>document.querySelectorAll('input[type=range]').forEach(add);
 addEventListener('load',()=>{scan();setInterval(()=>{scan();for(const [r,b] of items)if(document.activeElement!==b&&b.value!==r.value)b.value=r.value},300)})})();
 </script>

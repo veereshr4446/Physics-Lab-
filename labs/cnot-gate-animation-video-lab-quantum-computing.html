@@ -32,6 +32,9 @@
     </script>
 <style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
 <script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
+<style id="fit">html,body{max-width:100%;overflow-x:hidden}body *{min-width:0}img,svg,video,canvas{max-width:100%}.vb-row,.vb-msg{box-sizing:border-box;flex:0 0 100%;max-width:100%}.vb-msg:empty{display:none!important}@media(max-width:640px){header,main,section,footer{max-width:100%;overflow-wrap:anywhere}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap}}</style>
+<script id="fit-js">(()=>{function fit(){const W=document.documentElement.clientWidth;if(W>640)return;for(const e of document.body.querySelectorAll('*')){if(e.closest('svg,table')||e.getBoundingClientRect().right<=W+1)continue;const p=e.parentElement,s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX))continue;if(s.display.includes('flex')&&s.flexDirection.startsWith('row'))p.style.flexWrap='wrap';const c=getComputedStyle(e);if(c.display.includes('grid'))e.style.gridTemplateColumns='minmax(0,1fr)';if(c.display.includes('flex'))e.style.flexWrap='wrap';if(c.whiteSpace==='nowrap')e.style.whiteSpace='normal';e.style.maxWidth='100%'}}
+addEventListener('load',()=>{setTimeout(fit,400);setTimeout(fit,1500)});addEventListener('resize',fit);addEventListener('click',()=>setTimeout(fit,200))})();</script>
 </head>
 <body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-violet-500/30 selection:text-violet-200">
 
