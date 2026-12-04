@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classical Computing: 3D Architecture &amp; Execution Simulation — Dr. Keshavamurthy K, DSCE</title>
+    <title>Classical Computing: 3D Architecture &amp; Execution Simulation</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 & OrbitControls -->
@@ -68,6 +68,8 @@
             border-radius: 999px;
         }
     </style>
+<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+<script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#040710] via-[#070d1b] to-[#0c162e]">
 
@@ -98,15 +100,12 @@
 
             <!-- Prominent Creator Credentials Badge -->
             <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/50 rounded-xl px-4 py-2 shadow-md">
-                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
-                    Dr. K
-                </div>
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0" data-credit></div>
                 <div>
                     <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
-                        Created by
-                    </p>
+                        </p>
                     <p class="text-sm font-bold text-white leading-tight mt-0.5">
-                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                        
                     </p>
                     <p class="text-[11px] text-emerald-300 font-medium leading-tight">
                         • Free Educational Resource
@@ -231,7 +230,7 @@
                         <!-- Prominent Creator Credentials Overlay inside 3D Viewport -->
                         <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
                             <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/90 px-3 py-1 rounded-lg border border-amber-500/45 shadow-lg">
-                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+                                
                             </span>
                         </div>
                     </div>
@@ -353,15 +352,13 @@
     </main>
 
     <!-- Academic Footer -->
-    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
-        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource</span>
-    </footer>
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">Engineering Physics Virtual Lab</footer>
 
     <script>
         /**
          * ============================================================================
          * CLASSICAL COMPUTING SIMULATION STATE & VON NEUMANN ARCHITECTURE ENGINE
-         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         
          * ============================================================================
          */
         const OPCODES = {
@@ -618,7 +615,7 @@
 
             ctx.fillStyle = '#fcd34d';
             ctx.font = 'bold 32px Inter, sans-serif';
-            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 110);
+            ctx.fillText('', 512, 110);
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.needsUpdate = true;
@@ -1310,7 +1307,7 @@
                         <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
                             From Classical Computing to Quantum Information Science
                         </h3>
-                        <span class="font-mono-tech text-xs text-amber-300">Dr. Keshavamurthy K • Quantum Physics Curriculum</span>
+                        <span class="font-mono-tech text-xs text-amber-300"></span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
                         <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">

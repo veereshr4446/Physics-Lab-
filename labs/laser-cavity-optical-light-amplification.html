@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laser Cavity & Optical Light Amplification — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <title>Laser Cavity & Optical Light Amplification</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -68,6 +68,8 @@
             box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
         }
     </style>
+<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+<script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 </head>
 <body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-rose-500/30 selection:text-rose-200">
 
@@ -82,11 +84,11 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Laser Cavity & Optical Light Amplification Lab</h1>
                         <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-                            DSCE Quantum Physics & Applications
+                            Quantum Physics & Applications
                         </span>
                     </div>
                     <p class="text-xs text-amber-300 font-medium mt-0.5">
-                        Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                        
                     </p>
                 </div>
             </div>
@@ -210,9 +212,7 @@
                             <h3 class="text-sm sm:text-base font-bold text-white">Fabry–Pérot Optical Resonator &amp; Stimulated Emission Cascade</h3>
                             <p class="text-xs text-slate-400">Left: 3-Level Energy Pumping ($E_1 \rightarrow E_3 \rightarrow E_2$) • Right: Optical Cavity ($R_1 = 100\%$ HR Mirror &amp; $R_2$ Output Coupler)</p>
                         </div>
-                        <div class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-300">
-                            Dr. Keshavamurthy K, DSCE
-                        </div>
+                        
                     </div>
 
                     <div class="relative w-full h-96 sm:h-[420px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
@@ -251,7 +251,7 @@
 
             </div>
 
-            <!-- Right 4 Cols: Cavity Controls & DSCE Photonics Notes -->
+            <!-- Right 4 Cols: Cavity Controls & Photonics Notes -->
             <div class="lg:col-span-4 flex flex-col gap-6">
 
                 <!-- Interactive Cavity Controls -->
@@ -315,10 +315,10 @@
                     </div>
                 </div>
 
-                <!-- DSCE Quantum Physics & Applications Notes -->
+                <!-- Quantum Physics & Applications Notes -->
                 <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs sm:text-sm">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm sm:text-base font-bold text-white">DSCE Quantum Physics &amp; Applications</h3>
+                        <h3 class="text-sm sm:text-base font-bold text-white">Quantum Physics &amp; Applications</h3>
                         <span class="text-[11px] font-mono text-indigo-300">Module: Lasers</span>
                     </div>
 
@@ -334,8 +334,8 @@
                     </ul>
 
                     <div class="pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400 flex items-center justify-between">
-                        <span>Creator: <strong class="text-amber-300">Dr. Keshavamurthy K</strong></span>
-                        <span>DSCE, Bengaluru</span>
+                        <span><strong class="text-amber-300"></strong></span>
+                        <span></span>
                     </div>
                 </div>
 
@@ -346,8 +346,8 @@
     <script>
         /**
          * LASER CAVITY & OPTICAL LIGHT AMPLIFICATION ANIMATION LAB
-         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
-         * DSCE Quantum Physics & Applications
+         
+         * Quantum Physics & Applications
          */
 
         const cavState = {
@@ -891,7 +891,7 @@
             ctx.textAlign = 'right';
             ctx.fillStyle = 'rgba(253, 230, 138, 0.78)';
             ctx.font = '600 10.5px "JetBrains Mono", monospace';
-            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru • DSCE Quantum Physics & Applications', width - 14, height - 10);
+            ctx.fillText('', width - 14, height - 10);
             ctx.restore();
         }
 
@@ -1061,7 +1061,7 @@
                         const blob = new Blob(cavState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
                         const url = URL.createObjectURL(blob);
                         dlLink.href = url;
-                        dlLink.download = 'Laser_Cavity_Amplification_Dr_Keshavamurthy_K.webm';
+                        dlLink.download = 'Laser_Cavity_Amplification.webm';
                         dlLink.classList.remove('hidden');
                         setCavVideoStatus('Recording complete. Click "Save .webm" to download your Laser Cavity animation video.');
                     };

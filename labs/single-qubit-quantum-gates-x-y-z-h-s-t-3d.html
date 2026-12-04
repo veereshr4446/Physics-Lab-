@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Single-Qubit Quantum Gates (X, Y, Z, H, S, T) — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <title>Single-Qubit Quantum Gates (X, Y, Z, H, S, T)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 & OrbitControls -->
@@ -59,6 +59,8 @@
             touch-action: none;
         }
     </style>
+<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+<script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#04070f] via-[#060a14] to-[#0d1424]">
 
@@ -91,15 +93,12 @@
 
             <!-- Prominent Creator Credentials Badge -->
             <div class="flex items-center gap-3 bg-slate-950/90 border border-amber-500/50 rounded-xl px-4 py-2 shadow-md">
-                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
-                    Dr. K
-                </div>
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0" data-credit></div>
                 <div>
                     <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
-                        Created by
-                    </p>
+                        </p>
                     <p class="text-sm font-bold text-white leading-tight mt-0.5">
-                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                        
                     </p>
                     <p class="text-[11px] text-emerald-300 font-medium leading-tight">
                         • Free Educational Resource
@@ -184,7 +183,7 @@
                         <!-- Bottom-Right Prominent Creator Credentials Overlay -->
                         <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
                             <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/90 px-3 py-1 rounded-lg border border-amber-500/45 shadow-lg">
-                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+                                
                             </span>
                         </div>
                     </div>
@@ -427,15 +426,13 @@
     </main>
 
     <!-- Academic Footer -->
-    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
-        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
-    </footer>
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">Engineering Physics Virtual Lab</footer>
 
     <script>
         /**
          * ============================================================================
          * COMPLEX NUMBER & 2x2 UNITARY MATRIX ENGINE
-         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         
          * ============================================================================
          */
         function c(re, im = 0) {
@@ -749,7 +746,7 @@
 
             ctx.fillStyle = '#fde68a';
             ctx.font = 'bold 34px system-ui, sans-serif';
-            ctx.fillText('Dr. Keshavamurthy K • DSCE, Bengaluru', 512, 102);
+            ctx.fillText('', 512, 102);
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.needsUpdate = true;

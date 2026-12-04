@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turing Machine: 3D Architecture &amp; Computation Simulation — Dr. Keshavamurthy K, DSCE</title>
+    <title>Turing Machine: 3D Architecture &amp; Computation Simulation</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 & OrbitControls -->
@@ -69,6 +69,8 @@
             border-radius: 999px;
         }
     </style>
+<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+<script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#050811] via-[#070b14] to-[#0c152c]">
 
@@ -97,18 +99,15 @@
 
             <!-- Prominent Creator Credentials Badge -->
             <div class="flex items-center gap-3 bg-slate-900/95 border border-amber-500/45 rounded-xl px-4 py-2 shadow-md">
-                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
-                    Dr. K
-                </div>
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0" data-credit></div>
                 <div>
                     <p class="text-[10px] uppercase tracking-widest text-amber-400 font-bold leading-none">
-                        Created by
-                    </p>
+                        </p>
                     <p class="text-sm font-bold text-white leading-tight mt-0.5">
-                        Dr. Keshavamurthy K
+                        
                     </p>
                     <p class="text-xs text-slate-300 leading-tight">
-                        DSCE, Bengaluru
+                        
                     </p>
                 </div>
             </div>
@@ -222,7 +221,7 @@
                         <!-- Prominent Creator Credentials Overlay inside 3D Viewport -->
                         <div class="absolute bottom-2.5 right-3 pointer-events-none z-10">
                             <span class="text-[11px] font-semibold text-amber-200 bg-slate-950/85 px-3 py-1 rounded-lg border border-amber-500/40 shadow-lg">
-                                Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                                
                             </span>
                         </div>
                     </div>
@@ -382,15 +381,13 @@
     </main>
 
     <!-- Academic Footer -->
-    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">
-        Created by <span class="text-amber-300 font-semibold">Dr. Keshavamurthy K, DSCE, Bengaluru</span> • Free Educational Resource
-    </footer>
+    <footer class="border-t border-slate-800/90 bg-slate-950/95 py-3 px-4 text-center text-xs text-slate-400">Engineering Physics Virtual Lab</footer>
 
     <script>
         /**
          * ============================================================================
          * TURING MACHINE FORMAL PROGRAMS (7-TUPLE DEFINITIONS)
-         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+         
          * ============================================================================
          */
         const BLANK = 'B';
@@ -683,7 +680,7 @@
 
             ctx.fillStyle = '#fcd34d';
             ctx.font = 'bold 34px Inter, sans-serif';
-            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 114);
+            ctx.fillText('', 512, 114);
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.needsUpdate = true;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Young's Modulus by Uniform Bending Method | Dr. Keshavamurthy K, DSCE</title>
+    <title>Young's Modulus by Uniform Bending Method</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -51,14 +51,14 @@
             height: 100%;
         }
     </style>
+<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+<script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-[#060a13] text-slate-200">
 
     <!-- Top Academic Banner & Header -->
     <header class="bg-[#0a101f]/95 backdrop-blur-md border-b border-amber-500/25 sticky top-0 z-30 shadow-xl">
-        <div class="bg-gradient-to-r from-slate-950 via-amber-950/75 to-slate-950 text-amber-300 text-xs font-semibold py-1.5 px-4 text-center tracking-wide border-b border-amber-500/30">
-            Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
-        </div>
+        
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div class="flex items-start sm:items-center gap-3">
@@ -84,15 +84,12 @@
 
             <!-- Prominent Creator Attribution Badge -->
             <div class="flex items-center gap-3 bg-amber-500/10 border border-amber-400/40 rounded-xl px-4 py-2 shadow-sm">
-                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">
-                    Dr. K
-                </div>
+                <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0" data-credit></div>
                 <div>
                     <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold leading-none">
-                        Created by
-                    </p>
+                        </p>
                     <p class="text-sm font-extrabold text-white leading-tight mt-0.5">
-                        Dr. Keshavamurthy K, DSCE, Bengaluru
+                        
                     </p>
                 </div>
             </div>
@@ -297,7 +294,7 @@
                     <!-- Prominent Creator Attribution Plaque inside 3D Viewport -->
                     <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-md border border-amber-400/60 rounded-lg px-3.5 py-1 text-center shadow-lg">
                         <span class="text-[11px] sm:text-xs font-extrabold text-amber-300 tracking-wide">
-                            Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                            
                         </span>
                     </div>
                 </div>
@@ -437,16 +434,14 @@
     </main>
 
     <!-- Academic Footer -->
-    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">
-        Created by <span class="text-amber-300 font-bold">Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource for Engineering Students</span>
-    </footer>
+    <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-3.5 px-4 text-center text-xs">Engineering Physics Virtual Lab</footer>
 
     <script>
         /**
          * ============================================================================
          * YOUNG'S MODULUS OF WOODEN SCALE BAR BY UNIFORM BENDING METHOD
          * Travelling Microscope Calibrated in Centimetres (1 MSD = 0.5 cm, 50 VSD, LC = 0.01 cm)
-         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru • Free Educational Resource
+         
          * ============================================================================
          */
 
@@ -682,7 +677,7 @@
             ctx.fillStyle = '#fcd34d';
             ctx.font = 'bold 34px system-ui, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('Created by Dr. Keshavamurthy K, DSCE, Bengaluru', 512, 76);
+            ctx.fillText('', 512, 76);
 
             const tex = new THREE.CanvasTexture(canvas);
             const plaque = new THREE.Mesh(

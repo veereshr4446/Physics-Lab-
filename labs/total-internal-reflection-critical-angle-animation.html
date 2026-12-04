@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Total Internal Reflection & Critical Angle Animation — Dr. Keshavamurthy K, DSCE, Bengaluru</title>
+    <title>Total Internal Reflection & Critical Angle Animation</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -68,6 +68,8 @@
             box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
         }
     </style>
+<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+<script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 </head>
 <body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
@@ -82,11 +84,11 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Total Internal Reflection & Critical Angle Lab</h1>
                         <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-                            DSCE Photonics
+                            Photonics
                         </span>
                     </div>
                     <p class="text-xs text-amber-300 font-medium mt-0.5">
-                        Created by Dr. Keshavamurthy K, DSCE, Bengaluru
+                        
                     </p>
                 </div>
             </div>
@@ -207,9 +209,7 @@
                             <h3 class="text-sm sm:text-base font-bold text-white">Denser Medium ($n_1$) $\rightarrow$ Rarer Medium ($n_2$) Interface</h3>
                             <p class="text-xs text-slate-400">Drag the Incident Angle slider or click directly on the lower denser medium to aim the laser ray</p>
                         </div>
-                        <div class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-300">
-                            Dr. Keshavamurthy K, DSCE
-                        </div>
+                        
                     </div>
 
                     <div class="relative w-full h-96 sm:h-[430px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden cursor-crosshair">
@@ -281,9 +281,9 @@
                         </div>
                     </div>
 
-                    <!-- Quick DSCE Photonics Lab Material Pairs -->
+                    <!-- Quick Photonics Lab Material Pairs -->
                     <div class="space-y-2">
-                        <div class="text-xs font-medium text-slate-300">Standard DSCE Photonics Lab Media Pairs</div>
+                        <div class="text-xs font-medium text-slate-300">Standard Photonics Lab Media Pairs</div>
                         <div class="grid grid-cols-3 gap-2 font-mono text-xs">
                             <button onclick="setMediaPair(1.50, 1.00)" class="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-sky-300 border border-slate-800 transition">
                                 Glass→Air<br><span class="text-[10px] text-slate-400">θc=41.8°</span>
@@ -298,10 +298,10 @@
                     </div>
                 </div>
 
-                <!-- DSCE Photonics Derivation & Conditions Summary -->
+                <!-- Photonics Derivation & Conditions Summary -->
                 <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 text-xs sm:text-sm">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm sm:text-base font-bold text-white">DSCE Photonics Notes</h3>
+                        <h3 class="text-sm sm:text-base font-bold text-white">Photonics Notes</h3>
                         <span class="text-[11px] font-mono text-indigo-300">Module: Optical Fibres</span>
                     </div>
 
@@ -317,8 +317,8 @@
                     </ul>
 
                     <div class="pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400 flex items-center justify-between">
-                        <span>Creator: <strong class="text-amber-300">Dr. Keshavamurthy K</strong></span>
-                        <span>DSCE, Bengaluru</span>
+                        <span><strong class="text-amber-300"></strong></span>
+                        <span></span>
                     </div>
                 </div>
 
@@ -329,8 +329,8 @@
     <script>
         /**
          * TOTAL INTERNAL REFLECTION & CRITICAL ANGLE ANIMATION LAB
-         * Created by Dr. Keshavamurthy K, DSCE, Bengaluru
-         * Tailored for DSCE Photonics Students
+         
+         * Tailored for Photonics Students
          */
 
         const tirState = {
@@ -611,7 +611,7 @@
             ctx.textAlign = 'right';
             ctx.fillStyle = 'rgba(253, 230, 138, 0.75)';
             ctx.font = '600 10.5px "JetBrains Mono", monospace';
-            ctx.fillText('Dr. Keshavamurthy K, DSCE Photonics, Bengaluru', width - 16, height - 10);
+            ctx.fillText('', width - 16, height - 10);
 
             // 3. Critical Angle Reference Dashed Guide Lines in Denser Medium (±θc from downward normal)
             const critLeftX = cx - rayLen * 0.92 * Math.sin(phys.thetaCRad);
@@ -856,7 +856,7 @@
                         const blob = new Blob(tirState.recordedChunks, { type: recorder.mimeType || 'video/webm' });
                         const url = URL.createObjectURL(blob);
                         dlLink.href = url;
-                        dlLink.download = 'TIR_Critical_Angle_Dr_Keshavamurthy_K.webm';
+                        dlLink.download = 'TIR_Critical_Angle.webm';
                         dlLink.classList.remove('hidden');
                         setTirVideoStatus('Recording complete. Click "Save .webm" to download your TIR lesson video.');
                     };
