@@ -98,7 +98,22 @@ body input[type=range]{accent-color:#1f7a5a}body header *{text-transform:none}</
                 </div>
             </div>
         </div>
-    </header>
+    </header><section id="rymfx"><style>#rymfx{max-width:600px;margin:14px auto;padding:16px;width:calc(100% - 24px);box-sizing:border-box;border-radius:26px;background:#0b241c;color:#fff}#rymfx h2{margin:0 0 4px;font:700 1.1rem Sora,system-ui;color:#fff}#rymfx p{margin:6px 0;font-size:.9rem;color:#e2f2ea}#rymfx canvas{display:block;width:100%}#rymfx input[type=range]{width:100%;accent-color:#f28c6a}#rymfx .vb-row,#rymfx .vb-msg{display:none!important}</style>
+<h2>✨ Light up the LED</h2><p id="plmsg" aria-live="polite"></p><canvas id="plc" width="720" height="360" role="img" aria-label="An LED circuit and its current-voltage graph"></canvas><p>Drag to raise the voltage. Pick another LED in the panel below.</p><input type="range" id="plv" min="0" max="3.5" step="0.01" value="0" aria-label="Voltage in LED view"></section>
+<script>addEventListener('load',()=>{const $=i=>document.getElementById(i),c=$('plc').getContext('2d'),A=$('voltageSlider'),S=$('plv');
+S.oninput=()=>{A.value=S.value;A.dispatchEvent(new Event('input',{bubbles:true}))};let ph=0,prev;
+function draw(ms){const led=getActiveLed(),V=labState.voltageV,I=computeDiodeCurrentMa(led,V),b=Math.min(1,I/25),col=led.colorCss,dt=prev?ms-prev:16;prev=ms;ph+=dt*I*.006;if(document.activeElement!==S)S.value=V;c.clearRect(0,0,720,360);
+c.strokeStyle='#9bd6b8';c.lineWidth=4;c.strokeRect(40,110,260,200);
+c.fillStyle='#12604a';c.fillRect(120,286,100,48);c.fillStyle='#fff';c.font='700 20px Nunito,system-ui';c.textAlign='center';c.fillText(V.toFixed(2)+' V',170,317);
+const g=c.createRadialGradient(170,100,5,170,100,105);g.addColorStop(0,col);g.addColorStop(1,col+'00');c.globalAlpha=b;c.fillStyle=g;c.beginPath();c.arc(170,100,105,0,7);c.fill();c.globalAlpha=1;
+c.fillStyle='#1c3a30';c.beginPath();c.arc(170,100,38,Math.PI,0);c.lineTo(208,130);c.lineTo(132,130);c.fill();c.globalAlpha=.25+.75*b;c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+if(b>0){c.strokeStyle=col;c.lineWidth=3;c.globalAlpha=b;for(let k=0;k<7;k++){const a=Math.PI+k*Math.PI/6,r=52+(ms/25+k*7)%34;c.beginPath();c.moveTo(170+r*Math.cos(a),100+r*Math.sin(a));c.lineTo(170+(r+14)*Math.cos(a),100+(r+14)*Math.sin(a));c.stroke()}c.globalAlpha=1}
+if(I>0){c.fillStyle='#ffd9a0';for(let k=0;k<14;k++){let d=(ph+k*920/14)%920,x,y;if(d<260){x=40+d;y=110}else if(d<460){x=300;y=d-150}else if(d<720){x=760-d;y=310}else{x=40;y=1030-d}if(!(y==110&&x>128&&x<212)&&!(y==310&&x>118&&x<222)){c.beginPath();c.arc(x,y,6,0,7);c.fill()}}}
+const X=v=>390+v/3.5*300,Y=i=>310-i/45*250;c.strokeStyle='#ffffff88';c.lineWidth=2;c.beginPath();c.moveTo(390,50);c.lineTo(390,310);c.lineTo(700,310);c.stroke();c.fillStyle='#fff';c.font='16px Nunito,system-ui';c.fillText('current (mA)',440,40);c.fillText('voltage (V)',545,345);
+c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(X(0),Y(0));for(let v=0;v<=V;v+=.01)c.lineTo(X(v),Y(computeDiodeCurrentMa(led,v)));c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(X(V),Y(I),7,0,7);c.fill();
+const msg=led.name+'  •  '+V.toFixed(2)+' V  •  '+I.toFixed(2)+' mA  •  '+(I<=0?'off: raise the voltage':I<1?'just turning on':led.isIR?'emitting infrared, invisible to the eye (shown in purple)':'glowing');if($('plmsg').textContent!=msg)$('plmsg').textContent=msg;requestAnimationFrame(draw)}
+requestAnimationFrame(draw)})</script>
+
 
     <!-- Main Interactive Laboratory Workspace -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
