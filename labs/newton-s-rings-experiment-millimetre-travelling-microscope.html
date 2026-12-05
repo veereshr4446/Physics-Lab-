@@ -99,7 +99,15 @@ body input[type=range]{accent-color:#1f7a5a}body header *{text-transform:none}</
                 </div>
             </div>
         </div>
-    </header>
+    </header><section id="rymfx"><style>#rymfx{max-width:600px;margin:14px auto;padding:16px;width:calc(100% - 24px);box-sizing:border-box;border-radius:26px;background:#0b241c;color:#fff}#rymfx h2{margin:0 0 4px;font:700 1.1rem Sora,system-ui;color:#fff}#rymfx p{margin:6px 0;font-size:.9rem;color:#e2f2ea}#rymfx canvas{display:block;width:100%;max-width:420px;margin:8px auto;border-radius:50%}</style>
+<h2>✨ Watch the rings respond</h2><p id="nrmsg" aria-live="polite"></p><canvas id="nrc" width="360" height="360" role="img" aria-label="Newton's rings pattern with a dark centre"></canvas><p>Change the lens radius R or the wavelength below. A larger value spreads the rings out. The white circle steps through dark rings 1 to 6.</p></section>
+<script>addEventListener('load',()=>{const $=i=>document.getElementById(i),cv=$('nrc'),c=cv.getContext('2d'),img=c.createImageData(360,360),H=3.2;let R,L,last='';
+function draw(ms){const s=labState,un=s.selectedPreset=='unknown',tr=un?s.unknownTrueRadiusMm:s.trueRadiusMm,tl=s.wavelengthNm;R??=tr;L??=tl;R+=(tr-R)*.08;L+=(tl-L)*.08;if(Math.abs(tr-R)<.5)R=tr;if(Math.abs(tl-L)<.1)L=tl;
+const k=R+'|'+L,col=tl>600?[255,80,70]:tl<560?[110,255,120]:[255,196,60];if(k!==last){last=k;const l=L*1e-6,d=img.data;for(let y=0;y<360;y++)for(let x=0;x<360;x++){const a=(x-180)/180*H,b=(y-180)/180*H,q=a*a+b*b,I=Math.sin(Math.PI*q/(l*R))**2*Math.max(.35,1-q/22),i=(y*360+x)*4;d[i]=col[0]*I;d[i+1]=col[1]*I;d[i+2]=col[2]*I;d[i+3]=255}}
+c.putImageData(img,0,0);const n=1+Math.floor(ms/1200)%6,r=Math.sqrt(n*L*1e-6*R),px=r/H*180;c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();c.arc(180,180,px,0,7);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(180,180);c.lineTo(180+px,180);c.stroke();c.fillStyle='#000a';c.fillRect(130,18,100,28);c.fillStyle='#fff';c.font='700 16px Nunito,system-ui';c.textAlign='center';c.fillText('ring n = '+n,180,38);
+const msg='λ = '+tl+' nm  •  '+(un?'R = unknown lens: find it using the microscope':'R = '+tr+' mm  •  first dark ring radius = '+Math.sqrt(tl*1e-6*tr).toFixed(3)+' mm');if($('nrmsg').textContent!=msg)$('nrmsg').textContent=msg;requestAnimationFrame(draw)}
+requestAnimationFrame(draw)})</script>
+
 
     <!-- Main Interactive Workspace -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow flex flex-col gap-4">
