@@ -51,12 +51,14 @@
             height: 100%;
         }
     </style>
-<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+
 <script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 <style id="fit">html,body{max-width:100%;overflow-x:hidden}body *{min-width:0}img,svg,video,canvas{max-width:100%}.vb-row,.vb-msg{box-sizing:border-box;flex:0 0 100%;max-width:100%}.vb-msg:empty{display:none!important}@media(max-width:640px){header,main,section,footer{max-width:100%;overflow-wrap:anywhere}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap}}</style>
 <script id="fit-js">(()=>{function fit(){const W=document.documentElement.clientWidth;if(W>640)return;for(const e of document.body.querySelectorAll('*')){if(e.closest('svg,table')||e.getBoundingClientRect().right<=W+1)continue;const p=e.parentElement,s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX))continue;if(s.display.includes('flex')&&s.flexDirection.startsWith('row'))p.style.flexWrap='wrap';const c=getComputedStyle(e);if(c.display.includes('grid'))e.style.gridTemplateColumns='minmax(0,1fr)';if(c.display.includes('flex'))e.style.flexWrap='wrap';if(c.whiteSpace==='nowrap')e.style.whiteSpace='normal';e.style.maxWidth='100%'}}
 addEventListener('load',()=>{setTimeout(fit,400);setTimeout(fit,1500)});addEventListener('resize',fit);addEventListener('click',()=>setTimeout(fit,200))})();</script>
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap"><style id="rym-font">body,body button,body input,body p,body li,body span,body div,body label,body small,body .font-mono{font-family:'Nunito',system-ui,sans-serif!important}body h1,body h2,body h3,body h4,body #none,#none{font-family:'Sora',system-ui,sans-serif!important;letter-spacing:-.01em}body .font-mono{font-variant-numeric:tabular-nums}body .katex,body .katex *{font-family:KaTeX_Main,serif!important}body .katex .mathnormal{font-family:KaTeX_Math,serif!important}</style><style id="rym-all">html body{background:#eef7f1!important;color:#17332b}
+html body>header,html body header:first-of-type{background:linear-gradient(150deg,#0f4c3a,#1f7a5a)!important;border:0!important;border-radius:0 0 28px 28px;position:static!important;color:#fff}
+body input[type=range]{accent-color:#1f7a5a}body header *{text-transform:none}</style></head>
 <body class="min-h-screen flex flex-col justify-between bg-[#060a13] text-slate-200">
 
     <!-- Top Academic Banner & Header -->
@@ -1609,6 +1611,24 @@ const scan=()=>document.querySelectorAll('input[type=range]').forEach(add);
 addEventListener('load',()=>{scan();setInterval(()=>{scan();for(const [r,b] of items)if(document.activeElement!==b&&b.value!==r.value)b.value=r.value},300)})})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
-<style id="tabfix">.overflow-x-auto>*{flex-shrink:0!important;min-width:max-content!important;white-space:nowrap}header div:has(>span:only-child){flex-shrink:0}header div>span:only-child{overflow-wrap:normal;white-space:nowrap}</style><div id="author-credit" style="filter:invert(1) hue-rotate(180deg);clear:both;width:100%;box-sizing:border-box;grid-column:1/-1;flex-basis:100%;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">App created and designed by Mr. Viresh R, II Year CSE A, RYMEC<br>Reference: Dr. Keshavamurthy K, DSCE, Bengaluru</div>
-</body>
+<style id="tabfix">.overflow-x-auto>*{flex-shrink:0!important;min-width:max-content!important;white-space:nowrap}header div:has(>span:only-child){flex-shrink:0}header div>span:only-child{overflow-wrap:normal;white-space:nowrap}</style><div id="author-credit" style="clear:both;width:100%;box-sizing:border-box;grid-column:1/-1;flex-basis:100%;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">App created and designed by Mr. Viresh R, II Year CSE A, RYMEC<br>Reference: Dr. Keshavamurthy K, DSCE, Bengaluru</div>
+<script id="rym-js">addEventListener('load',()=>{const done=new Map();
+const rgb=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).map(Number);return[a[0],a[1],a[2],a[3]??1]};
+const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+function set(e,k,v){if(!done.has(e))done.set(e,[]);done.get(e).push([k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important')}
+function undo(){for(const [e,l] of done)for(const [k,v,p] of l.reverse())v?e.style.setProperty(k,v,p):e.style.removeProperty(k);done.clear()}
+function walk(e,light,head){if(/^(SCRIPT|STYLE|CANVAS|svg|VIDEO|IMG)$/.test(e.tagName)||/^(author-credit|dev-credit)$/.test(e.id))return;const s=getComputedStyle(e);
+if(e.tagName=='HEADER'){head=true;light=false}
+const big=e.querySelector(':scope>canvas,:scope>div>canvas');if(big&&e!==document.body&&e.offsetHeight<innerHeight*1.2){set(e,'color','#e2e8f0');set(e,'-webkit-text-fill-color','currentcolor');set(e,'background','#0b241c');return}
+let c=rgb(s.backgroundColor);if((!c||c[3]<.2)&&s.backgroundImage.includes('gradient'))c=rgb(s.backgroundImage);
+const text=rgb(s.color);
+if(head){if(c&&c[3]>.2&&e.tagName!='HEADER'){const hot=e.tagName=='BUTTON'&&Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3))>90;set(e,'background',hot?'#f28c6a':'rgba(255,255,255,.12)')}if(e.tagName!='HEADER')set(e,'color','#fff');if(s.webkitTextFillColor!=s.color)set(e,'-webkit-text-fill-color','#fff')}
+else if(e!==document.body){if(c&&c[3]>.2){const l=lum(c),sat=Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3));if(l<.35&&(sat<80||l<.2)){const small=/^(BUTTON|INPUT|SELECT|SPAN|TD|TH)$/.test(e.tagName);set(e,'background',small||!light?'#f6fcf8':'linear-gradient(165deg,#e3f4ea,#d3ecdf)');set(e,'border-color','#a9d5bd');light=!small&&light?false:true}else light=l>.6}
+const bgDark=c&&c[3]>.5&&lum(c)<.6&&!done.has(e);
+if(text&&!bgDark&&lum(text)>.45){const m=Math.max(...text.slice(0,3)),n=Math.min(...text.slice(0,3));const col=m-n<70?'#25443a':'rgb('+text.slice(0,3).map(v=>Math.round((v-n*.7)*.5))+')';set(e,'color',col);set(e,'-webkit-text-fill-color',col)}
+else if(s.webkitTextFillColor=='rgba(0, 0, 0, 0)'){set(e,'-webkit-text-fill-color','#0f4c3a');set(e,'background','none')}}
+for(const k of e.children)walk(k,light,head)}
+let t;const run=()=>{mo.disconnect();const nt=document.createElement('style');nt.textContent='*{transition:none!important}';document.head.append(nt);undo();document.body.offsetHeight;walk(document.body,true,false);document.body.offsetHeight;requestAnimationFrame(()=>nt.remove());mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})};
+const later=()=>{clearTimeout(t);t=setTimeout(run,250)};const mo=new MutationObserver(m=>{if(m.some(x=>x.type=='attributes'?x.target.tagName=='BUTTON':[...x.addedNodes].some(n=>n.nodeType==1)))later()});
+run();setTimeout(run,1200);addEventListener('click',later)})</script></body>
 </html>
