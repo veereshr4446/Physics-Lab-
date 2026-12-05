@@ -68,11 +68,22 @@
             box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
         }
     </style>
-<style id="light-theme">html{filter:invert(1) hue-rotate(180deg);background:#070b14;min-height:100%}img,video{filter:invert(1) hue-rotate(180deg)}</style>
+
 <script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("[data-credit]").forEach(e=>e.parentElement.remove()))</script>
 <style id="fit">html,body{max-width:100%;overflow-x:hidden}body *{min-width:0}img,svg,video,canvas{max-width:100%}.vb-row,.vb-msg{box-sizing:border-box;flex:0 0 100%;max-width:100%}.vb-msg:empty{display:none!important}@media(max-width:640px){header,main,section,footer{max-width:100%;overflow-wrap:anywhere}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap}}</style>
 <script id="fit-js">(()=>{function fit(){const W=document.documentElement.clientWidth;if(W>640)return;for(const e of document.body.querySelectorAll('*')){if(e.closest('svg,table')||e.getBoundingClientRect().right<=W+1)continue;const p=e.parentElement,s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX))continue;if(s.display.includes('flex')&&s.flexDirection.startsWith('row'))p.style.flexWrap='wrap';const c=getComputedStyle(e);if(c.display.includes('grid'))e.style.gridTemplateColumns='minmax(0,1fr)';if(c.display.includes('flex'))e.style.flexWrap='wrap';if(c.whiteSpace==='nowrap')e.style.whiteSpace='normal';e.style.maxWidth='100%'}}
 addEventListener('load',()=>{setTimeout(fit,400);setTimeout(fit,1500)});addEventListener('resize',fit);addEventListener('click',()=>setTimeout(fit,200))})();</script>
+<style id="rym">html,body{background:#f6f8f4!important;color:#17332b!important}
+body header{position:static!important;background:linear-gradient(150deg,#0f4c3a,#1f7a5a)!important;border:0!important;border-radius:0 0 28px 28px;padding-top:6px;padding-bottom:10px}body header *{color:#fff!important}body header button,body header span,body header div{background-color:transparent!important;border-color:#ffffff40!important}body header button[class*="bg-sky"]{background:#f28c6a!important;color:#2b130b!important;border-color:#f28c6a!important}
+body [class*="bg-slate-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body [class*="from-slate-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *){background:#fff!important;border-color:#dfe8e1!important}
+body [class*="rounded-2xl"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *){border-radius:24px!important;box-shadow:0 8px 26px #0f4c3a14}
+body [class*="text-slate-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body .text-white:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *){color:#3d5a50!important}
+body [class*="text-sky-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body [class*="text-cyan-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body [class*="text-emerald-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *){color:#0f6b4f!important}
+body [class*="text-amber-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body [class*="text-rose-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body [class*="text-indigo-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *),body [class*="text-purple-"]:not(header):not(header *):not(.stage):not(.stage *):not(#fib3d *){color:#a5431f!important}
+body #tirPlayBtn{background:#f28c6a!important;color:#2b130b!important;border-radius:99px!important}body button{border-radius:99px}
+body input[type=range]{accent-color:#1f7a5a}
+.stage{background:#0b241c!important;border:6px solid #1f7a5a!important;border-radius:24px!important}
+#fib3d{max-width:960px;margin:14px auto;padding:16px;background:linear-gradient(160deg,#0f4c3a,#0b241c);border-radius:26px;color:#fff;width:calc(100% - 24px);box-sizing:border-box}#fib3d h2{margin:0 0 4px;font:700 1.1rem system-ui}#fib3d canvas{width:100%;display:block}#fib3d p{margin:6px 0 10px;font:.9rem system-ui}#fib3d input{width:100%;accent-color:#f28c6a}#fib3d .vb-row,#fib3d .vb-msg{display:none!important}</style>
 </head>
 <body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
@@ -112,7 +123,22 @@ addEventListener('load',()=>{setTimeout(fit,400);setTimeout(fit,1500)});addEvent
                 </button>
             </div>
         </div>
-    </header>
+    </header><section id="fib3d"><h2>✨ Inside an optical fibre (3D view)</h2><p id="fibmsg" aria-live="polite"></p><canvas id="fibc" width="720" height="360" role="img" aria-label="Light pulses travelling through a fibre"></canvas><p>Drag to change the angle of incidence at the core wall</p><input type="range" id="fibang" min="0" max="85" step="0.5" aria-label="Angle of incidence in fibre view"></section>
+<script>addEventListener('load',()=>{const $=i=>document.getElementById(i),sec=$('fib3d'),cv=$('fibc'),c=cv.getContext('2d'),A=$('sliderThetaI'),S=$('fibang');$('tirCanvas').parentElement.classList.add('stage');
+S.oninput=()=>{A.value=S.value;A.dispatchEvent(new Event('input',{bubbles:true}))};
+const top=110,bot=250,x0=60,x1=660;
+function tube(y0,y1,a,b){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(.35,b);g.addColorStop(1,a);c.fillStyle=g;const r=(y1-y0)/2,m=y0+r;c.fillRect(x0,y0,x1-x0,2*r);for(const x of[x0,x1]){c.beginPath();c.ellipse(x,m,r*.3,r,0,0,7);c.fill()}c.strokeStyle='#ffffff55';c.beginPath();c.ellipse(x1,m,r*.3,r,0,0,7);c.stroke()}
+function draw(ms){const th=+A.value,n1=+$('sliderN1').value,n2=+$('sliderN2').value,r=th*Math.PI/180,s=n1/n2*Math.sin(r),tir=s>=1;let R=1,tr=0;if(!tir){tr=Math.asin(s);const ci=Math.cos(r),ct=Math.cos(tr);R=(((n1*ci-n2*ct)/(n1*ci+n2*ct))**2+((n2*ci-n1*ct)/(n2*ci+n1*ct))**2)/2}
+if(document.activeElement!==S)S.value=th;c.clearRect(0,0,720,360);tube(top-35,bot+35,'#1f7a5a33','#9bd6b833');tube(top,bot,'#12604a','#3fae8a88');
+const pts=[[x0,(top+bot)/2]],dx=(bot-top)*Math.tan(r);let x=x0+dx/2,y=top,I=1;const exits=[];while(x<x1&&pts.length<70){pts.push([x,y]);if(!tir){exits.push([x,y,I*(1-R)]);I*=R}x+=Math.max(dx,4);y=y==top?bot:top}
+const l=pts[pts.length-1],ty=pts.length==1?top:y,end=pts.length==1?[x0+dx/2,top]:[x,y],f=Math.min(1,(x1-l[0])/Math.max(1,end[0]-l[0]));pts.push([l[0]+(end[0]-l[0])*f,l[1]+(end[1]-l[1])*f]);
+c.lineCap='round';let k=1;const al=[];for(let i=1;i<pts.length;i++){al.push(k);c.globalAlpha=Math.max(.06,k);c.strokeStyle='#ffd9a0';c.shadowColor='#f28c6a';c.shadowBlur=12;c.lineWidth=4;c.beginPath();c.moveTo(...pts[i-1]);c.lineTo(...pts[i]);c.stroke();if(!tir&&i<pts.length-1)k*=R}
+if(!tir)for(const [ex,ey,p] of exits){if(p<.01)continue;const d=ey==top?-1:1;c.globalAlpha=Math.min(1,.2+p);c.strokeStyle='#7fd8ff';c.beginPath();c.moveTo(ex,ey);c.lineTo(ex+70*Math.sin(tr),ey+d*70*Math.cos(tr));c.stroke()}
+const L=pts.slice(1).map((q,i)=>Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1])),T=L.reduce((a,b)=>a+b,0);for(let j=0;j<6;j++){let d=((ms*.18)+j*T/6)%T,i=0;while(d>L[i]&&i<L.length-1){d-=L[i];i++}const u=d/L[i];c.globalAlpha=Math.max(.08,al[i]);c.fillStyle='#fff';c.beginPath();c.arc(pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u,7,0,7);c.fill()}
+c.globalAlpha=1;c.shadowBlur=0;c.fillStyle='#fff';c.font='22px system-ui';c.fillText('cladding n₂ = '+n2.toFixed(2),60,40);c.fillText('core n₁ = '+n1.toFixed(2),60,340);
+const msg=n2>=n1?'n₂ must be smaller than n₁ for total internal reflection.':tir?'✅ θ = '+th.toFixed(1)+'°: total internal reflection, light stays in the core.':'⚠️ θ = '+th.toFixed(1)+'° is below θc = '+(Math.asin(n2/n1)*180/Math.PI).toFixed(1)+'°: light leaks, '+((1-R)*100).toFixed(0)+'% escapes at each bounce.';if($('fibmsg').textContent!=msg)$('fibmsg').textContent=msg;requestAnimationFrame(draw)}
+requestAnimationFrame(draw)})</script>
+
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -996,6 +1022,6 @@ const scan=()=>document.querySelectorAll('input[type=range]').forEach(add);
 addEventListener('load',()=>{scan();setInterval(()=>{scan();for(const [r,b] of items)if(document.activeElement!==b&&b.value!==r.value)b.value=r.value},300)})})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
-<style id="tabfix">.overflow-x-auto>*{flex-shrink:0!important;min-width:max-content!important;white-space:nowrap}header div:has(>span:only-child){flex-shrink:0}header div>span:only-child{overflow-wrap:normal;white-space:nowrap}</style><div id="author-credit" style="filter:invert(1) hue-rotate(180deg);clear:both;width:100%;box-sizing:border-box;grid-column:1/-1;flex-basis:100%;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">Original simulation by Dr. Keshavamurthy K, DSCE, Bengaluru<br>Adapted for RYMEC Physics Virtual Lab</div>
+<style id="tabfix">.overflow-x-auto>*{flex-shrink:0!important;min-width:max-content!important;white-space:nowrap}header div:has(>span:only-child){flex-shrink:0}header div>span:only-child{overflow-wrap:normal;white-space:nowrap}</style><div id="author-credit" style="clear:both;width:100%;box-sizing:border-box;grid-column:1/-1;flex-basis:100%;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">Based on a simulation by Dr. Keshavamurthy K, DSCE, Bengaluru<br>Restyled for RYMEC Physics Virtual Lab</div>
 </body>
 </html>
