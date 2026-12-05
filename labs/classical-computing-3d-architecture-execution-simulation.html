@@ -1495,6 +1495,6 @@ row.className='vb-row';msg.className='vb-msg';if(getComputedStyle(r.parentElemen
 const scan=()=>document.querySelectorAll('input[type=range]').forEach(add);
 addEventListener('load',()=>{scan();setInterval(()=>{scan();for(const [r,b] of items)if(document.activeElement!==b&&b.value!==r.value)b.value=r.value},300)})})();
 </script>
-<a id="home-btn" href="../index.html" aria-label="Back to lab home" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#1f7a5a;color:#fff;font:600 14px system-ui;padding:11px 18px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px #0005;filter:invert(1) hue-rotate(180deg)">⌂ Home</a><script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
-</body>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
+<style id="tabfix">.overflow-x-auto>*{flex-shrink:0!important;min-width:max-content!important;white-space:nowrap}header div:has(>span:only-child){flex-shrink:0}header div>span:only-child{overflow-wrap:normal;white-space:nowrap}</style></body>
 </html>
