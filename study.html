@@ -29,5 +29,5 @@ $('add').onclick=()=>{const v=inputs.map(i=>i.value===''?NaN:+i.value),ok=v.ever
 $('undo').onclick=()=>{rows.pop();show()};$('print').onclick=()=>print();show();
 let score=0,done=0;
 x.quiz.forEach(([q,o])=>{const box=el($('quiz'),'div',null,'q');el(box,'p',q);const bs=o.map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(([_,a])=>{const b=el(box,'button',a);b.onclick=()=>{bs.forEach(z=>{z.disabled=true;if(z.textContent===o[0])z.className='ok'});if(a===o[0])score++;else b.className='no';if(++done===x.quiz.length){let best=score;try{best=Math.max(score,+localStorage.getItem('qz-'+id)||0);localStorage.setItem('qz-'+id,best)}catch(_){}$('score').textContent='Score '+score+'/'+done+' · Best '+best+'/'+done}};return b})});
-</script><div id="dev-credit" style="clear:both;width:100%;box-sizing:border-box;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">App developed by Viresh R, II Year CSE A, RYMEC</div>
+</script><div id="dev-credit" style="clear:both;width:100%;box-sizing:border-box;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">App created and designed by Mr. Viresh R, II Year CSE A, RYMEC</div>
 </body></html>

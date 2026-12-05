@@ -13,5 +13,5 @@ F.forEach((x,i)=>$('s').add(new Option(x[0],i)));
 function pick(){const x=F[$('s').value];$('f').innerHTML='';$('out').innerHTML='';x[2].forEach(n=>{const l=document.createElement('label'),i=document.createElement('input');l.textContent=n;i.type='number';i.step='any';l.append(i);$('f').append(l)})}
 $('s').onchange=pick;pick();
 $('go').onclick=()=>{const x=F[$('s').value],v=[...$('f').querySelectorAll('input')].map(i=>i.value===''?NaN:+i.value),r=v.every(Number.isFinite)&&x[3](v);$('out').innerHTML='';for(const t of r?['Formula: '+x[1],...r]:['Check the values: fill every box with physically sensible numbers.']){const p=document.createElement('p');p.textContent=t;$('out').append(p)}};
-</script><div id="dev-credit" style="clear:both;width:100%;box-sizing:border-box;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">App developed by Viresh R, II Year CSE A, RYMEC</div>
+</script><div id="dev-credit" style="clear:both;width:100%;box-sizing:border-box;text-align:center;padding:18px 16px;font:13px/1.6 system-ui,sans-serif;background:#f6f8f4;color:#17332b;border-top:1px solid #dfe8e1">App created and designed by Mr. Viresh R, II Year CSE A, RYMEC</div>
 </body></html>
